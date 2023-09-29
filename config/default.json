@@ -1,0 +1,10 @@
+{
+  "port": "3001",
+  "envVariables": {
+    "dev": "development",
+    "staging": "staging",
+    "prod": "production"
+  },
+  "tokenVariable": "x-auth-token",
+  "awakeJobFrequencyInMinutes": "10"
+}
