@@ -27,6 +27,8 @@ const usersSchema = new Schema(
       maxlength: 2048,
     },
     isVerified: {type: Boolean, default: false},
+    verificationToken: {type: String},
+    loginResetToken: {type: String},
   },
   {timestamps: true, toObject: {virtuals: true}, toJSON: {virtuals: true}}
 );
