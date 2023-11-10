@@ -32,7 +32,7 @@ module.exports = class UsersController {
 
       return next(
         UsersResponsesFactory.singleUserInfoRetrievedRes({
-          user: UsersEntityFactory.cleanUserObj({user}),
+          user,
         })
       );
     } catch (err) {
