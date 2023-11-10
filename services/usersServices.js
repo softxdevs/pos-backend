@@ -10,8 +10,16 @@ module.exports = class UsersServices {
   }
 
   static async getUserById({id}) {
-    const {doc: user} = await MongosFactory.findOne(UsersModel, {_id: id});
-    return user;
+    try {
+      const query = {_id: id};
+      const {doc: user, success} = await MongosFactory.findOne(
+        UsersModel,
+        query
+      );
+      return {success, user};
+    } catch (err) {
+      return {success: false, err};
+    }
   }
 
   static async createUser(data) {

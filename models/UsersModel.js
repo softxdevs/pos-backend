@@ -15,7 +15,6 @@ const usersSchema = new Schema(
     lastName: {type: String, required: [true, 'User must have a last name']},
     email: {
       type: String,
-      required: true,
       required: [true, 'User must have a email'],
       minlength: 4,
       maxlength: 255,
@@ -28,6 +27,8 @@ const usersSchema = new Schema(
       maxlength: 2048,
     },
     isVerified: {type: Boolean, default: false},
+    verificationToken: {type: String},
+    loginResetToken: {type: String},
   },
   {timestamps: true, toObject: {virtuals: true}, toJSON: {virtuals: true}}
 );
