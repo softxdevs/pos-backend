@@ -26,18 +26,19 @@ module.exports = class UsersController {
   }
 
   static async getLoggedInUserInformation(req, res, next) {
-    try {
-      let user = await UsersServices.getUserById({id: req.jwtToken.user.id});
-      if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+    const {success, err, user} = await UsersServices.getUserById({
+      id: req.jwtToken.user.id,
+    });
 
-      return next(
-        UsersResponsesFactory.singleUserInfoRetrievedRes({
-          user,
-        })
-      );
-    } catch (err) {
-      return next(GeneralErrorsFactory.internalErr({err}));
-    }
+    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+
+    if (!success) throw err;
+
+    return next(
+      UsersResponsesFactory.singleUserInfoRetrievedRes({
+        user,
+      })
+    );
   }
 
   static async loginUser(req, res, next) {
