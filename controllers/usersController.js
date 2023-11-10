@@ -112,11 +112,11 @@ module.exports = class UsersController {
     const decodedToken = jwtUtils.verifyToken({token});
     if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
 
-    const retrievedUser = await UsersServices.getUserById({
+    const {user} = await UsersServices.getUserById({
       id: decodedToken.id,
     });
 
-    if (retrievedUser.isVerified)
+    if (user.isVerified)
       return next(UsersErrorsFactory.userAlreadyVerifiedErr());
 
     const {success, err} = await UsersServices.verifyUser(decodedToken);
