@@ -48,27 +48,25 @@ module.exports = class UsersController {
 
     if (!userToLogin) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
 
-    if (!userToLogin.isVerified)
-      return next(UsersErrorsFactory.userNotVerifiedErr());
-
     const {success, err} = await UsersServices.verifyUserPassword({
       inputPassword: inputData.password,
       dbPassword: userToLogin.password,
     });
 
+    if (!success) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+
+    if (!userToLogin.isVerified)
+      return next(UsersErrorsFactory.userNotVerifiedErr());
+
     if (err) throw err;
 
-    if (success) {
-      const user = UsersEntityFactory.cleanUserObj({
-        user: userToLogin,
-      });
+    const user = UsersEntityFactory.cleanUserObj({
+      user: userToLogin,
+    });
 
-      const data = {user};
+    const data = {user};
 
-      return next(UsersResponsesFactory.userLoggedInSuccessfully({user: data}));
-    } else {
-      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
-    }
+    return next(UsersResponsesFactory.userLoggedInSuccessfully({user: data}));
   }
 
   static async forgetPassword(req, res, next) {
