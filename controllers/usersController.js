@@ -26,18 +26,19 @@ module.exports = class UsersController {
   }
 
   static async getLoggedInUserInformation(req, res, next) {
-    try {
-      let user = await UsersServices.getUserById({id: req.jwtToken.user.id});
-      if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+    const {success, err, user} = await UsersServices.getUserById({
+      id: req.jwtToken.user.id,
+    });
 
-      return next(
-        UsersResponsesFactory.singleUserInfoRetrievedRes({
-          user: UsersEntityFactory.cleanUserObj({user}),
-        })
-      );
-    } catch (err) {
-      return next(GeneralErrorsFactory.internalErr({err}));
-    }
+    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+
+    if (!success) throw err;
+
+    return next(
+      UsersResponsesFactory.singleUserInfoRetrievedRes({
+        user,
+      })
+    );
   }
 
   static async loginUser(req, res, next) {
@@ -47,27 +48,25 @@ module.exports = class UsersController {
 
     if (!userToLogin) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
 
-    if (!userToLogin.isVerified)
-      return next(UsersErrorsFactory.userNotVerifiedErr());
-
     const {success, err} = await UsersServices.verifyUserPassword({
       inputPassword: inputData.password,
       dbPassword: userToLogin.password,
     });
 
+    if (!success) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+
+    if (!userToLogin.isVerified)
+      return next(UsersErrorsFactory.userNotVerifiedErr());
+
     if (err) throw err;
 
-    if (success) {
-      const user = UsersEntityFactory.cleanUserObj({
-        user: userToLogin,
-      });
+    const user = UsersEntityFactory.cleanUserObj({
+      user: userToLogin,
+    });
 
-      const data = {user};
+    const data = {user};
 
-      return next(UsersResponsesFactory.userLoggedInSuccessfully({user: data}));
-    } else {
-      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
-    }
+    return next(UsersResponsesFactory.userLoggedInSuccessfully({user: data}));
   }
 
   static async forgetPassword(req, res, next) {
@@ -113,11 +112,11 @@ module.exports = class UsersController {
     const decodedToken = jwtUtils.verifyToken({token});
     if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
 
-    const retrievedUser = await UsersServices.getUserById({
+    const {user} = await UsersServices.getUserById({
       id: decodedToken.id,
     });
 
-    if (retrievedUser.isVerified)
+    if (user.isVerified)
       return next(UsersErrorsFactory.userAlreadyVerifiedErr());
 
     const {success, err} = await UsersServices.verifyUser(decodedToken);

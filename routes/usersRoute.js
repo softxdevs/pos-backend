@@ -6,7 +6,11 @@ const {usersSchema} = require('../schemas');
 
 const router = express.Router();
 
-router.get('/me', authMiddleware, UsersController.getLoggedInUserInformation);
+router.get(
+  '/me',
+  authMiddleware,
+  catchAsync(UsersController.getLoggedInUserInformation)
+);
 
 router.post(
   '/login',
