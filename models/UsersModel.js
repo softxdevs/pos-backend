@@ -15,7 +15,6 @@ const usersSchema = new Schema(
     lastName: {type: String, required: [true, 'User must have a last name']},
     email: {
       type: String,
-      required: true,
       required: [true, 'User must have a email'],
       minlength: 4,
       maxlength: 255,
