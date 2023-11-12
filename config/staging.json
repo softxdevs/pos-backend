@@ -1,4 +1,4 @@
 {
-  "frontendURL": "https://projectName-staging.vercel.app",
-  "hostURL": "https://projectName-staging.herokuapp.com"
+  "frontendURL": "projectName-staging.desolint.com",
+  "hostURL": "projectName-staging-api.desolint.com"
 }
