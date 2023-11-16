@@ -18,7 +18,7 @@ module.exports = class UsersErrorsFactory {
   static wrongEmailOrPasswordErr() {
     return new AppError({
       message: 'wrong credentials',
-      statusCode: 403,
+      statusCode: 401,
     });
   }
 
