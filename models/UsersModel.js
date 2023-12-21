@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const {jwtUtils} = require('../utils');
+const {jwtUtils, passwordsUtils} = require('../utils');
 const {usersConstants, generalConstant} = require('../constants');
 
 const Schema = mongoose.Schema;
@@ -32,6 +32,15 @@ const usersSchema = new Schema(
   },
   {timestamps: true, toObject: {virtuals: true}, toJSON: {virtuals: true}}
 );
+
+usersSchema.pre('save', async function (next) {
+  // Only run this function if password was actually modified
+  if (!this.isModified('password')) return next();
+
+  // Hash the password
+  this.password = await passwordsUtils.saltHashPassword(this.password);
+  next();
+});
 
 usersSchema.methods = {
   generateResetToken: function () {

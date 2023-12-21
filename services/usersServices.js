@@ -25,7 +25,7 @@ module.exports = class UsersServices {
   static async createUser(data) {
     try {
       data.email = data.email.toLowerCase();
-      data.password = await passwordsUtils.saltHashPassword(data.password);
+      // remove password encryption from here because we have to define password encryption in user model pre save middleware
 
       const user = await UsersModel.create(data); // can't use mongooseFactory here because we need the user to generate the verification token for them.
 
