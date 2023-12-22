@@ -53,9 +53,11 @@ app.use(Sentry.Handlers.errorHandler());
 app.use(errorMiddleware);
 app.use(finalResponseMiddleware);
 
-const PORT = config.get('port') || 3001;
-app.listen(PORT, () => {
-  console.log(`Server is listening on port ${PORT}`);
-});
+if (config.get('env') !== config.get('envVariables.test')) {
+  const PORT = config.get('port') || 3001;
+  app.listen(PORT, () => {
+    console.log(`Server is listening on port ${PORT}`);
+  });
+}
 
 module.exports = app;
