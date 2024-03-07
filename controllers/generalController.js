@@ -1,50 +1,76 @@
-const {GeneralResponsesFactory} = require('../factories');
+const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
 
 module.exports = class GeneralController {
-  static async create(req, res, next, model) {
+  static async create(req, res, next, model, key) {
     const data = req.body;
-    const {success, doc, error} = await GeneralServices.create({
+    const {doc, error} = await GeneralServices.create({
       data,
       model,
     });
-    if (success) {
-      return next(GeneralResponsesFactory.dataSavedSuccessfully({data: doc}));
+
+    if (doc) {
+      return next(GeneralResponsesFactory.dataSavedSuccessfully({[key]: doc}));
     }
     if (error) throw error;
   }
 
-  static async findAll(req, res, next, model) {
-    const {success, docs, error} = await GeneralServices.findAll({model});
-    if (success) {
-      return next(GeneralResponsesFactory.getDataSuccessfully({data: docs}));
-    }
+  static async findAll(req, res, next, model, key) {
+    // Method for finding all documents without a login user
+    const {docs, error} = await GeneralServices.findAll({model});
     if (error) throw error;
+    if (docs) {
+      return next(GeneralResponsesFactory.getDataSuccessfully({[key]: docs}));
+    } else {
+      return next(GeneralErrorsFactory.notFoundErr());
+    }
+  }
+  static async findAllByUserId(req, res, next, model, key) {
+    // Method for finding all documents with a login user
+    const {docs, error} = await GeneralServices.findAllByUserId({
+      model,
+      user: req.jwtToken.user.id,
+    });
+    if (error) throw error;
+    if (docs) {
+      return next(GeneralResponsesFactory.getDataSuccessfully({[key]: docs}));
+    } else {
+      return next(GeneralErrorsFactory.notFoundErr());
+    }
   }
 
-  static async update(req, res, next, model) {
+  static async update(req, res, next, model, key) {
     const {id} = req.params;
     const data = req.body;
-    const {success, doc, error} = await GeneralServices.update({
+    const {doc, error} = await GeneralServices.update({
       id,
       model,
       data,
     });
-    if (success) {
-      return next(GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc}));
-    }
     if (error) throw error;
+    if (!doc) {
+      return next(GeneralErrorsFactory.notFoundErr());
+    } else {
+      return next(
+        GeneralResponsesFactory.dataUpdatedSuccessfully({[key]: doc})
+      );
+    }
   }
 
-  static async delete(req, res, next, model) {
+  static async delete(req, res, next, model, key) {
     const {id} = req.params;
-    const {success, doc, error} = await GeneralServices.delete({
+    const {doc, error} = await GeneralServices.delete({
       id,
       model,
     });
-    if (success) {
-      return next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc}));
-    }
     if (error) throw error;
+
+    if (!doc) {
+      return next(GeneralErrorsFactory.notFoundErr());
+    } else {
+      return next(
+        GeneralResponsesFactory.dataDeletedSuccessfully({[key]: doc})
+      );
+    }
   }
 };
