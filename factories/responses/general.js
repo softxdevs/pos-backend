@@ -16,7 +16,7 @@ module.exports = class GeneralResponsesFactory {
   static getDataSuccessfully(data) {
     return new AppResponse({
       message: 'Get data successfully',
-      statusCode: 201,
+      statusCode: 200,
       body: data,
     });
   }
@@ -24,7 +24,7 @@ module.exports = class GeneralResponsesFactory {
   static dataUpdatedSuccessfully(data) {
     return new AppResponse({
       message: 'Data updated successfully',
-      statusCode: 201,
+      statusCode: 200,
       body: data,
     });
   }
@@ -32,7 +32,7 @@ module.exports = class GeneralResponsesFactory {
   static dataDeletedSuccessfully(data) {
     return new AppResponse({
       message: 'Data deleted successfully',
-      statusCode: 201,
+      statusCode: 200,
       body: data,
     });
   }
