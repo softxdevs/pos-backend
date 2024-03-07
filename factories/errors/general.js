@@ -14,6 +14,12 @@ module.exports = class GeneralErrorsFactory {
       statusCode: 400,
     });
   }
+  static notFoundErr({customMessage} = {}) {
+    return new AppError({
+      message: customMessage || 'not found',
+      statusCode: 404,
+    });
+  }
 
   static internalErr({customMessage, statusCode, err} = {}) {
     return new AppError({

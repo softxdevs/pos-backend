@@ -11,10 +11,30 @@ module.exports = class GeneralServices {
   }
 
   static async findAll({model}) {
+    // Method for finding all documents without a login user
     try {
       let query = {};
       const {docs, success} = await MongosFactory.find(model, query);
       return {success, docs};
+    } catch (error) {
+      return {success: false, error};
+    }
+  }
+  static async findAllByUserId({user, model}) {
+    // Method for finding all documents associated with a login user
+    try {
+      let query = {user};
+      const {docs, success} = await MongosFactory.find(model, query);
+      return {success, docs};
+    } catch (error) {
+      return {success: false, error};
+    }
+  }
+  static async findOne({query, model}) {
+    // query can be for example {_id: id} , {status: "active"}
+    try {
+      const {doc, success} = await MongosFactory.findOne(model, query);
+      return {success, doc};
     } catch (error) {
       return {success: false, error};
     }
