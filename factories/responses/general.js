@@ -1,39 +1,29 @@
-const config = require('config');
-
 const AppResponse = require('./AppResponse');
 
 module.exports = class GeneralResponsesFactory {
   constructor() {}
 
-  static dataSavedSuccessfully(data) {
+  static successResponse(message, statusCode, data, key) {
     return new AppResponse({
-      message: 'Data saved successfully',
-      statusCode: 201,
-      body: data,
+      message: message,
+      statusCode: statusCode,
+      body: {[key]: data},
     });
   }
 
-  static getDataSuccessfully(data) {
-    return new AppResponse({
-      message: 'Get data successfully',
-      statusCode: 200,
-      body: data,
-    });
+  static dataSavedSuccessfully({data, key}) {
+    return this.successResponse('Data saved successfully', 201, data, key);
   }
 
-  static dataUpdatedSuccessfully(data) {
-    return new AppResponse({
-      message: 'Data updated successfully',
-      statusCode: 200,
-      body: data,
-    });
+  static dataRetrievedSuccessfully({data, key}) {
+    return this.successResponse('Data retrieved successfully', 200, data, key);
   }
 
-  static dataDeletedSuccessfully(data) {
-    return new AppResponse({
-      message: 'Data deleted successfully',
-      statusCode: 200,
-      body: data,
-    });
+  static dataUpdatedSuccessfully({data, key}) {
+    return this.successResponse('Data updated successfully', 200, data, key);
+  }
+
+  static dataDeletedSuccessfully({data, key}) {
+    return this.successResponse('Data deleted successfully', 200, data, key);
   }
 };
