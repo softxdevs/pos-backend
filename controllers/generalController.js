@@ -10,7 +10,9 @@ module.exports = class GeneralController {
     });
 
     if (doc) {
-      return next(GeneralResponsesFactory.dataSavedSuccessfully({[key]: doc}));
+      return next(
+        GeneralResponsesFactory.dataSavedSuccessfully({data: doc, key})
+      );
     }
     if (error) throw error;
   }
@@ -20,7 +22,9 @@ module.exports = class GeneralController {
     const {docs, error} = await GeneralServices.findAll({model});
     if (error) throw error;
     if (docs) {
-      return next(GeneralResponsesFactory.getDataSuccessfully({[key]: docs}));
+      return next(
+        GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
+      );
     } else {
       return next(GeneralErrorsFactory.notFoundErr());
     }
@@ -33,7 +37,9 @@ module.exports = class GeneralController {
     });
     if (error) throw error;
     if (docs) {
-      return next(GeneralResponsesFactory.getDataSuccessfully({[key]: docs}));
+      return next(
+        GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
+      );
     } else {
       return next(GeneralErrorsFactory.notFoundErr());
     }
@@ -52,7 +58,7 @@ module.exports = class GeneralController {
       return next(GeneralErrorsFactory.notFoundErr());
     } else {
       return next(
-        GeneralResponsesFactory.dataUpdatedSuccessfully({[key]: doc})
+        GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc, key})
       );
     }
   }
@@ -69,7 +75,7 @@ module.exports = class GeneralController {
       return next(GeneralErrorsFactory.notFoundErr());
     } else {
       return next(
-        GeneralResponsesFactory.dataDeletedSuccessfully({[key]: doc})
+        GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key})
       );
     }
   }

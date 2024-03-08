@@ -64,9 +64,12 @@ module.exports = class UsersController {
       user: userToLogin,
     });
 
-    const data = {user};
-
-    return next(UsersResponsesFactory.userLoggedInSuccessfully({user: data}));
+    return next(
+      UsersResponsesFactory.userLoggedInSuccessfully({
+        user,
+        isLoginRequest: true,
+      })
+    );
   }
 
   static async forgetPassword(req, res, next) {
@@ -79,11 +82,14 @@ module.exports = class UsersController {
     const domain = config.get('frontendURL');
     const url = `${domain}/auth/reset/${resetToken}`;
 
-    const data = {resetToken, resetUrl: url};
-
     await actions.users.resetPassword({user, resetUrl: url});
 
-    next(UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully({data}));
+    next(
+      UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully({
+        resetToken,
+        resetUrl: url,
+      })
+    );
   }
 
   static async resetPassword(req, res, next) {
