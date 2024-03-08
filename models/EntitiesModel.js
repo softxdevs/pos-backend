@@ -7,11 +7,6 @@ const entitiesSchema = new Schema(
       type: String,
       required: [true, 'It must have a title'],
     },
-    user: {
-      type: Schema.Types.ObjectId,
-      ref: 'Users',
-      required: true,
-    },
   },
   {timestamps: true, toObject: {virtuals: true}, toJSON: {virtuals: true}}
 );
