@@ -6,24 +6,27 @@ const {entitiesSchema} = require('../schemas');
 const EntitiesModel = require('../models/EntitiesModel');
 const router = express.Router();
 
+const singularKey = 'entity';
+const pluralKey = 'entity';
+
 router.post(
   '/',
   validatorMiddleware(entitiesSchema.validateCreateEntityBody),
-  catchAsync(GeneralController.create(EntitiesModel, 'entity'))
+  catchAsync(GeneralController.create({model: EntitiesModel, key: singularKey}))
 );
 router.get(
   '/',
-  catchAsync(GeneralController.findAll(EntitiesModel, 'entities'))
+  catchAsync(GeneralController.findAll({model: EntitiesModel, key: pluralKey}))
 );
 router.delete(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
-  catchAsync(GeneralController.delete(EntitiesModel, 'entity'))
+  catchAsync(GeneralController.delete({model: EntitiesModel, key: singularKey}))
 );
 router.patch(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
   validatorMiddleware(entitiesSchema.validateUpdateEntityBody),
-  catchAsync(GeneralController.update(EntitiesModel, 'entity'))
+  catchAsync(GeneralController.update({model: EntitiesModel, key: singularKey}))
 );
 module.exports = router;
