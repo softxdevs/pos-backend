@@ -5,8 +5,6 @@ const router = express.Router();
 
 const sampleAccessCustomFunction = (req) => {
   console.log('Checked sample access custom function', req.jwtToken);
-
-  return req.params.country === 'pk';
 };
 
 router.post(

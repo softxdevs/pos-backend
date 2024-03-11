@@ -4,7 +4,7 @@ const UsersModel = require('../models/UsersModel');
 const {passwordsUtils} = require('../utils');
 
 module.exports = class UsersServices {
-  static async getUserByEmail(email) {
+  static async getUserByEmail({email}) {
     email = email.toLowerCase();
     return UsersModel.findOne({email}); // can't use mongooseFactory here because this services is used to login user. If we use the factory here, then this won't return the password which will cause an error
   }
@@ -22,10 +22,10 @@ module.exports = class UsersServices {
     }
   }
 
-  static async createUser(data) {
+  static async createUser({data}) {
     try {
       data.email = data.email.toLowerCase();
-      data.password = await passwordsUtils.saltHashPassword(data.password);
+      // remove password encryption from here because we have to define password encryption in user model pre save middleware
 
       const user = await UsersModel.create(data); // can't use mongooseFactory here because we need the user to generate the verification token for them.
 
@@ -38,14 +38,12 @@ module.exports = class UsersServices {
     }
   }
 
-  static async verifyUserPassword(data) {
+  static async verifyUserPassword({inputPassword, dbPassword}) {
     try {
-      const {dbPassword, inputPassword} = data;
-
-      const isCorrectPassword = await passwordsUtils.verify(
+      const isCorrectPassword = await passwordsUtils.verify({
         inputPassword,
-        dbPassword
-      );
+        dbPassword,
+      });
       return {
         success: isCorrectPassword,
       };
@@ -57,9 +55,11 @@ module.exports = class UsersServices {
     }
   }
 
-  static async resetPassword({email, newPassword, token}) {
+  static async resetPassword({resetArgs: {email, newPassword, token}}) {
     try {
-      const password = await passwordsUtils.saltHashPassword(newPassword);
+      const password = await passwordsUtils.saltHashPassword({
+        password: newPassword,
+      });
       const query = {email, loginResetToken: token};
       const update = {password, $unset: {loginResetToken: 1}};
 
@@ -110,7 +110,7 @@ module.exports = class UsersServices {
     }
   }
 
-  static async verifyUser(decodedToken) {
+  static async verifyUser({decodedToken}) {
     try {
       const query = {_id: decodedToken.id};
       const update = {isVerified: true, $unset: {verificationToken: 1}};
