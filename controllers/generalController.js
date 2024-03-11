@@ -2,7 +2,7 @@ const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
 
 module.exports = class GeneralController {
-  static create(model, key) {
+  static create({model, key}) {
     return async (req, res, next) => {
       const data = req.body;
       const {doc, error} = await GeneralServices.create({
@@ -11,29 +11,27 @@ module.exports = class GeneralController {
       });
 
       if (doc) {
-        return next(
-          GeneralResponsesFactory.dataSavedSuccessfully({data: doc, key})
-        );
+        next(GeneralResponsesFactory.dataSavedSuccessfully({data: doc, key}));
       }
       if (error) throw error;
     };
   }
 
-  static findAll(model, key) {
+  static findAll({model, key}) {
     // Method for finding all documents without a login user
     return async (req, res, next) => {
       const {docs, error} = await GeneralServices.findAll({model});
       if (error) throw error;
       if (docs) {
-        return next(
+        next(
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
         );
       } else {
-        return next(GeneralErrorsFactory.notFoundErr());
+        next(GeneralErrorsFactory.notFoundErr());
       }
     };
   }
-  static findAllByUserId(model, key) {
+  static findAllByUserId({model, key}) {
     // Method for finding all documents with a login user
     return async (req, res, next) => {
       const {docs, error} = await GeneralServices.findAllByUserId({
@@ -42,16 +40,16 @@ module.exports = class GeneralController {
       });
       if (error) throw error;
       if (docs) {
-        return next(
+        next(
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
         );
       } else {
-        return next(GeneralErrorsFactory.notFoundErr());
+        next(GeneralErrorsFactory.notFoundErr());
       }
     };
   }
 
-  static update(model, key) {
+  static update({model, key}) {
     return async (req, res, next) => {
       const {id} = req.params;
       const data = req.body;
@@ -62,16 +60,14 @@ module.exports = class GeneralController {
       });
       if (error) throw error;
       if (!doc) {
-        return next(GeneralErrorsFactory.notFoundErr());
+        next(GeneralErrorsFactory.notFoundErr());
       } else {
-        return next(
-          GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc, key})
-        );
+        next(GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc, key}));
       }
     };
   }
 
-  static delete(model, key) {
+  static delete({model, key}) {
     return async (req, res, next) => {
       const {id} = req.params;
       const {doc, error} = await GeneralServices.delete({
@@ -81,11 +77,9 @@ module.exports = class GeneralController {
       if (error) throw error;
 
       if (!doc) {
-        return next(GeneralErrorsFactory.notFoundErr());
+        next(GeneralErrorsFactory.notFoundErr());
       } else {
-        return next(
-          GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key})
-        );
+        next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
       }
     };
   }
