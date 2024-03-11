@@ -38,7 +38,9 @@ usersSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
 
   // Hash the password
-  this.password = await passwordsUtils.saltHashPassword(this.password);
+  this.password = await passwordsUtils.saltHashPassword({
+    password: this.password,
+  });
   next();
 });
 

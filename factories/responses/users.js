@@ -13,11 +13,11 @@ module.exports = class UsersResponsesFactory {
     });
   }
 
-  static userLoggedInSuccessfully({user} = {}) {
+  static userLoggedInSuccessfully({user, isLoginRequest}) {
     return new AppResponse({
       message: 'User logged in successfully',
       statusCode: 200,
-      body: {...user, isLoginRequest: true},
+      body: {user, isLoginRequest},
     });
   }
 
@@ -29,11 +29,11 @@ module.exports = class UsersResponsesFactory {
     });
   }
 
-  static resetPasswordLinkGeneratedSuccessfully({data} = {}) {
+  static resetPasswordLinkGeneratedSuccessfully({resetToken, resetUrl}) {
     return new AppResponse({
       message: 'Reset password link sent successfully',
       statusCode: 200,
-      body: {data},
+      body: {resetToken, resetUrl},
     });
   }
 
