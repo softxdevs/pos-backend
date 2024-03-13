@@ -2,6 +2,7 @@ const config = require('config');
 
 const {AppError} = require('../factories');
 const {jwtUtils, isEnvDev} = require('../utils');
+const {generalConstant} = require('../constants');
 
 module.exports = (data, req, res, next) => {
   if (data instanceof AppError) return next(data);
@@ -18,7 +19,12 @@ module.exports = (data, req, res, next) => {
   const token = jwtUtils.generateToken({payload});
 
   // Setting cookies
-  const cookiesOpts = {httpOnly: true, secure: true, sameSite: 'none'};
+  const cookiesOpts = {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none',
+    maxAge: generalConstant.cookiesExpirationTime,
+  };
   res.cookie(config.get('tokenVariable'), token, cookiesOpts);
 
   delete data.body.isLoginRequest; // This is only used for creating jwt, no need to send it to the client
