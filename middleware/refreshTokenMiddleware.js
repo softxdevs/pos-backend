@@ -23,7 +23,7 @@ module.exports = (data, req, res, next) => {
     httpOnly: true,
     secure: true,
     sameSite: 'none',
-    maxAge: generalConstant.cookiesExpirationTime,
+    maxAge: generalConstant.cookieExpirationTime,
   };
   res.cookie(config.get('tokenVariable'), token, cookiesOpts);
 

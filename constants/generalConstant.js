@@ -1,6 +1,6 @@
 module.exports = {
   tokenExpirationTime: '1d', // 1 day
-  cookiesExpirationTime: 24 * 60 * 60 * 1000, // 1 day in milliseconds
+  cookieExpirationTime: 24 * 60 * 60 * 1000, // 1 day in milliseconds
   passwordResetTokenExpiry: '1h', // 1 hour
   accountVerificationTokenExpiry: '1h', // 1 hour
 };
