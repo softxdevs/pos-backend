@@ -4,6 +4,7 @@ module.exports = class GeneralErrorsFactory {
   static invalidTokenErr({customMessage} = {}) {
     return new AppError({
       message: customMessage || 'invalid token',
+      err: {type: 'INVALID_TOKEN'},
       statusCode: 400,
     });
   }
