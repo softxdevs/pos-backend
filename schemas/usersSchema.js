@@ -4,7 +4,13 @@ const {usersConstants} = require('../constants');
 const {validatorUtils} = require('../utils');
 
 const commonAuthSchema = {
-  email: Yup.string().email().required('Email is required'),
+  email: Yup.string()
+    .email()
+    .required('Email is required')
+    .test('email', 'Email is not valid', (value) => {
+      // This custom regex test enhances email validation to address limitations in the default Yup validation, which fails to catch certain invalid email formats like "test@test" or "test@test.c".
+      return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value);
+    }),
   password: Yup.string()
     .required('Password is required')
     .min(
