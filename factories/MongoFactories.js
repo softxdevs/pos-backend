@@ -11,7 +11,9 @@ module.exports.create = async (model, data, session) => {
   const args = {data: savedData};
   const doc = args;
 
-  return {success: !!savedData, doc};
+  console.log(doc);
+
+  return {success: !!savedData, doc: doc.data};
 };
 
 module.exports.updateOne = async (model, query, data, session) => {
@@ -24,7 +26,7 @@ module.exports.updateOne = async (model, query, data, session) => {
     doc = args;
   }
 
-  return {success: true, doc};
+  return {success: true, doc: doc.data};
 };
 
 module.exports.updateMany = async (model, query, data, session) => {
@@ -65,5 +67,5 @@ module.exports.delete = async (model, id) => {
     doc = args;
   }
 
-  return {success: true, doc};
+  return {success: true, doc: doc.data};
 };
