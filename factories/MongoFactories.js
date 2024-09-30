@@ -11,7 +11,10 @@ module.exports.create = async (model, data, session, options = {}) => {
   const args = {data: savedData};
   const doc = args;
 
-  if (options?.omittedFieldsToInclude || options?.extraFieldsToOmit) {
+  if (
+    options?.omittedFieldsToInclude?.length ||
+    options?.extraFieldsToOmit?.length
+  ) {
     if (Array.isArray(savedData)) {
       doc.data = savedData.map((doc) => doc.toObject(options));
     } else {
@@ -37,7 +40,10 @@ module.exports.updateOne = async (
     doc = args;
   }
 
-  if (options?.omittedFieldsToInclude || options?.extraFieldsToOmit) {
+  if (
+    options?.omittedFieldsToInclude?.length ||
+    options?.extraFieldsToOmit?.length
+  ) {
     doc.data = updatedDoc?.toObject(options);
   }
 
@@ -60,7 +66,10 @@ module.exports.updateMany = async (
     docs = args;
   }
 
-  if (options?.omittedFieldsToInclude || options?.extraFieldsToOmit) {
+  if (
+    options?.omittedFieldsToInclude?.length ||
+    options?.extraFieldsToOmit?.length
+  ) {
     docs.data = updatedDocs?.map((doc) => doc.toObject(options));
   }
 
@@ -70,7 +79,10 @@ module.exports.updateMany = async (
 module.exports.findOne = async (model, query, popOpts, options = {}) => {
   let doc = await model.findOne(query).populate(popOpts || '');
 
-  if (options?.omittedFieldsToInclude || options?.extraFieldsToOmit) {
+  if (
+    options?.omittedFieldsToInclude?.length ||
+    options?.extraFieldsToOmit?.length
+  ) {
     doc = doc?.toObject(options);
   }
 
@@ -80,7 +92,10 @@ module.exports.findOne = async (model, query, popOpts, options = {}) => {
 module.exports.find = async (model, query, options = {}) => {
   let docs = await model.find(query);
 
-  if (options?.omittedFieldsToInclude || options?.extraFieldsToOmit) {
+  if (
+    options?.omittedFieldsToInclude?.length ||
+    options?.extraFieldsToOmit?.length
+  ) {
     docs = docs?.map((doc) => doc.toObject(options));
   }
 
@@ -96,7 +111,10 @@ module.exports.delete = async (model, id, options = {}) => {
     doc = args;
   }
 
-  if (options?.omittedFieldsToInclude || options?.extraFieldsToOmit) {
+  if (
+    options?.omittedFieldsToInclude?.length ||
+    options?.extraFieldsToOmit?.length
+  ) {
     doc.data = deletedDoc?.toObject(options);
   }
 

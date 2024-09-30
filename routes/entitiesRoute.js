@@ -10,27 +10,36 @@ const singularKey = 'entity';
 const pluralKey = 'entity';
 
 const options = {
-  omittedFieldsToInclude: ['createdAt'],
+  omittedFieldsToInclude: ['createdAt'], //Pass key name you want to include in response like createdAt for sorting
+  extraFieldsToOmit: ['title'], //Pass Key name you want to remove from the response
 };
 
 router.post(
   '/',
   validatorMiddleware(entitiesSchema.validateCreateEntityBody),
-  catchAsync(GeneralController.create({model: EntitiesModel, key: singularKey}))
+  catchAsync(
+    GeneralController.create({model: EntitiesModel, key: singularKey, options})
+  )
 );
 router.get(
   '/',
-  catchAsync(GeneralController.findAll({model: EntitiesModel, key: pluralKey}))
+  catchAsync(
+    GeneralController.findAll({model: EntitiesModel, key: pluralKey, options})
+  )
 );
 router.delete(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
-  catchAsync(GeneralController.delete({model: EntitiesModel, key: singularKey}))
+  catchAsync(
+    GeneralController.delete({model: EntitiesModel, key: singularKey, options})
+  )
 );
 router.patch(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
   validatorMiddleware(entitiesSchema.validateUpdateEntityBody),
-  catchAsync(GeneralController.update({model: EntitiesModel, key: singularKey}))
+  catchAsync(
+    GeneralController.update({model: EntitiesModel, key: singularKey, options})
+  )
 );
 module.exports = router;
