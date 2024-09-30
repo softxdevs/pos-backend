@@ -9,6 +9,10 @@ const router = express.Router();
 const singularKey = 'entity';
 const pluralKey = 'entity';
 
+const options = {
+  omittedFieldsToInclude: ['createdAt'],
+};
+
 router.post(
   '/',
   validatorMiddleware(entitiesSchema.validateCreateEntityBody),
