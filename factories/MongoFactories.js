@@ -1,5 +1,3 @@
-const {GeneralEntityFactory} = require('./entities');
-
 module.exports.create = async (model, data, session) => {
   let savedData;
 
@@ -11,7 +9,7 @@ module.exports.create = async (model, data, session) => {
   }
 
   const args = {data: savedData};
-  const doc = GeneralEntityFactory.cleanMongooseData(args);
+  const doc = args;
 
   return {success: !!savedData, doc};
 };
@@ -23,7 +21,7 @@ module.exports.updateOne = async (model, query, data, session) => {
 
   if (updatedDoc) {
     const args = {data: updatedDoc};
-    doc = GeneralEntityFactory.cleanMongooseData(args);
+    doc = args;
   }
 
   return {success: true, doc};
@@ -36,24 +34,24 @@ module.exports.updateMany = async (model, query, data, session) => {
 
   if (updatedDocs.length > 0) {
     const args = {data: updatedDocs};
-    docs = GeneralEntityFactory.cleanMongooseData(args);
+    docs = args;
   }
 
   return {success: true, docs};
 };
 
-module.exports.findOne = async (model, query, popOpts) => {
+module.exports.findOne = async (model, query, popOpts, options) => {
   let doc = await model.findOne(query).populate(popOpts || '');
 
-  if (doc) doc = GeneralEntityFactory.cleanMongooseData({data: doc});
+  if (options && options.toObject === true) {
+    doc = doc?.toObject(options || {});
+  }
 
   return {success: true, doc};
 };
 
 module.exports.find = async (model, query) => {
   let docs = await model.find(query);
-
-  if (docs) docs = GeneralEntityFactory.cleanMongooseData({data: docs});
 
   return {success: true, docs};
 };
@@ -64,7 +62,7 @@ module.exports.delete = async (model, id) => {
   let doc;
   if (deletedDoc) {
     const args = {data: deletedDoc};
-    doc = GeneralEntityFactory.cleanMongooseData(args);
+    doc = args;
   }
 
   return {success: true, doc};

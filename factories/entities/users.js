@@ -15,7 +15,7 @@ module.exports = class UsersEntityFactory {
 
     return omit({
       id: user._id,
-      ...omit(user.toJSON(), fieldsToOmit),
+      ...omit(user, fieldsToOmit),
     });
   }
 };

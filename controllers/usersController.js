@@ -29,7 +29,7 @@ module.exports = class UsersController {
     const {success, err, user} = await UsersServices.getUserById({
       id: req.jwtToken.user.id,
     });
-
+    console.log(user);
     if (!user) return next(UsersErrorsFactory.userNotFoundErr());
 
     if (!success) throw err;
@@ -46,6 +46,7 @@ module.exports = class UsersController {
 
     const userToLogin = await UsersServices.getUserByEmail({
       email: inputData.email,
+      isPasswordRequired: true,
     });
 
     if (!userToLogin) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
@@ -62,13 +63,11 @@ module.exports = class UsersController {
 
     if (err) throw err;
 
-    const user = UsersEntityFactory.cleanUserObj({
-      user: userToLogin,
-    });
+    delete userToLogin.password;
 
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
-        user,
+        user: userToLogin,
         isLoginRequest: true,
       })
     );
