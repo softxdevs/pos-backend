@@ -50,13 +50,7 @@ module.exports.updateOne = async (
   return {success: true, doc: doc?.data};
 };
 
-module.exports.updateMany = async (
-  model,
-  query,
-  data,
-  session,
-  options = {}
-) => {
+module.exports.updateMany = async (model, query, data, session) => {
   const updateArgs = {new: true, session};
   const updatedDocs = await model.updateMany(query, data, updateArgs);
   let docs = [];
@@ -64,13 +58,6 @@ module.exports.updateMany = async (
   if (updatedDocs.length > 0) {
     const args = {data: updatedDocs};
     docs = args;
-  }
-
-  if (
-    options?.omittedFieldsToInclude?.length ||
-    options?.extraFieldsToOmit?.length
-  ) {
-    docs.data = updatedDocs?.map((doc) => doc.toObject(options));
   }
 
   return {success: true, docs};
