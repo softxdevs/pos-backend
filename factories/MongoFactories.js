@@ -8,8 +8,7 @@ module.exports.create = async (model, data, session, options = {}) => {
     savedData = await doc.save({session});
   }
 
-  const args = {data: savedData};
-  const doc = args;
+  const doc = {data: savedData};
 
   if (
     options?.omittedFieldsToInclude?.length ||
@@ -36,8 +35,7 @@ module.exports.updateOne = async (
   let doc = null;
 
   if (updatedDoc) {
-    const args = {data: updatedDoc};
-    doc = args;
+    doc = {data: updatedDoc};
   }
 
   if (
@@ -56,8 +54,7 @@ module.exports.updateMany = async (model, query, data, session) => {
   let docs = [];
 
   if (updatedDocs.length > 0) {
-    const args = {data: updatedDocs};
-    docs = args;
+    docs = {data: updatedDocs};
   }
 
   return {success: true, docs};
@@ -66,11 +63,13 @@ module.exports.updateMany = async (model, query, data, session) => {
 module.exports.findOne = async (model, query, popOpts, options = {}) => {
   let doc = await model.findOne(query).populate(popOpts || '');
 
-  if (
-    options?.omittedFieldsToInclude?.length ||
-    options?.extraFieldsToOmit?.length
-  ) {
-    doc = doc?.toObject(options);
+  if (doc) {
+    if (
+      options?.omittedFieldsToInclude?.length ||
+      options?.extraFieldsToOmit?.length
+    ) {
+      doc = doc?.toObject(options);
+    }
   }
 
   return {success: true, doc};
@@ -79,11 +78,13 @@ module.exports.findOne = async (model, query, popOpts, options = {}) => {
 module.exports.find = async (model, query, options = {}) => {
   let docs = await model.find(query);
 
-  if (
-    options?.omittedFieldsToInclude?.length ||
-    options?.extraFieldsToOmit?.length
-  ) {
-    docs = docs?.map((doc) => doc.toObject(options));
+  if (docs?.length > 0) {
+    if (
+      options?.omittedFieldsToInclude?.length ||
+      options?.extraFieldsToOmit?.length
+    ) {
+      docs = docs?.map((doc) => doc.toObject(options));
+    }
   }
 
   return {success: true, docs};
@@ -94,15 +95,16 @@ module.exports.delete = async (model, id, options = {}) => {
 
   let doc;
   if (deletedDoc) {
-    const args = {data: deletedDoc};
-    doc = args;
+    doc = {data: deletedDoc};
   }
 
-  if (
-    options?.omittedFieldsToInclude?.length ||
-    options?.extraFieldsToOmit?.length
-  ) {
-    doc.data = deletedDoc?.toObject(options);
+  if (doc) {
+    if (
+      options?.omittedFieldsToInclude?.length ||
+      options?.extraFieldsToOmit?.length
+    ) {
+      doc.data = deletedDoc?.toObject(options);
+    }
   }
 
   return {success: true, doc: doc?.data};
