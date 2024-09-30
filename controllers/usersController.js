@@ -29,7 +29,7 @@ module.exports = class UsersController {
     const {success, err, user} = await UsersServices.getUserById({
       id: req.jwtToken.user.id,
     });
-    console.log(user);
+
     if (!user) return next(UsersErrorsFactory.userNotFoundErr());
 
     if (!success) throw err;
