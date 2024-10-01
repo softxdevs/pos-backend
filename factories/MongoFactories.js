@@ -1,4 +1,4 @@
-const {transformData} = require('../utils/transformData');
+const {transformData} = require('../utils/transformSchema');
 
 module.exports.create = async (model, data, session, options = {}) => {
   let savedData;
