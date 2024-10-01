@@ -5,7 +5,6 @@ const {
   UsersErrorsFactory,
   GeneralErrorsFactory,
   UsersResponsesFactory,
-  UsersEntityFactory,
 } = require('../factories');
 
 const {jwtUtils} = require('../utils');
