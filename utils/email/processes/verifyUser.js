@@ -3,7 +3,7 @@ const {
   defaultEmailName,
   defaultEmailAddress,
   sendGridVerifyUserTemplateId,
-} = require('../../../values/contants/email');
+} = require('../../../constants/email');
 
 module.exports = async ({user, verifyUrl}) => {
   const {email, firstName, lastName} = user;

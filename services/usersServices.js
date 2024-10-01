@@ -4,9 +4,23 @@ const UsersModel = require('../models/UsersModel');
 const {passwordsUtils} = require('../utils');
 
 module.exports = class UsersServices {
-  static async getUserByEmail({email}) {
-    email = email.toLowerCase();
-    return UsersModel.findOne({email}); // can't use mongooseFactory here because this services is used to login user. If we use the factory here, then this won't return the password which will cause an error
+  static async getUserByEmail({email, isPasswordRequired = false}) {
+    const options = {
+      omittedFieldsToInclude: !isPasswordRequired ? [] : ['password'],
+    };
+
+    try {
+      const query = {email: email.toLowerCase()};
+      const {doc: user} = await MongosFactory.findOne(
+        UsersModel,
+        query,
+        '',
+        options
+      );
+      return user;
+    } catch (err) {
+      return {success: false, err};
+    }
   }
 
   static async getUserById({id}) {
@@ -16,6 +30,7 @@ module.exports = class UsersServices {
         UsersModel,
         query
       );
+
       return {success, user};
     } catch (err) {
       return {success: false, err};

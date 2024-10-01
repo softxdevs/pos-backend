@@ -5,7 +5,6 @@ const {
   UsersErrorsFactory,
   GeneralErrorsFactory,
   UsersResponsesFactory,
-  UsersEntityFactory,
 } = require('../factories');
 
 const {jwtUtils} = require('../utils');
@@ -46,6 +45,7 @@ module.exports = class UsersController {
 
     const userToLogin = await UsersServices.getUserByEmail({
       email: inputData.email,
+      isPasswordRequired: true,
     });
 
     if (!userToLogin) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
@@ -62,13 +62,11 @@ module.exports = class UsersController {
 
     if (err) throw err;
 
-    const user = UsersEntityFactory.cleanUserObj({
-      user: userToLogin,
-    });
+    userToLogin.password = undefined;
 
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
-        user,
+        user: userToLogin,
         isLoginRequest: true,
       })
     );

@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {usersConstants, generalConstant} = require('../constants');
+const {transformSchema} = require('../utils/transformSchema');
 
 const Schema = mongoose.Schema;
 
@@ -30,7 +31,11 @@ const usersSchema = new Schema(
     verificationToken: {type: String},
     loginResetToken: {type: String},
   },
-  {timestamps: true, toObject: {virtuals: true}, toJSON: {virtuals: true}}
+  {
+    timestamps: true,
+    toObject: {virtuals: true, transform: transformSchema},
+    toJSON: {virtuals: true, transform: transformSchema},
+  }
 );
 
 usersSchema.pre('save', async function (next) {
