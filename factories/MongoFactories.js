@@ -1,3 +1,5 @@
+const {transformData} = require('../utils/transformData');
+
 module.exports.create = async (model, data, session, options = {}) => {
   let savedData;
 
@@ -8,19 +10,11 @@ module.exports.create = async (model, data, session, options = {}) => {
     savedData = await doc.save({session});
   }
 
-  const doc = {data: savedData};
-
-  if (
-    options?.omittedFieldsToInclude?.length ||
-    options?.extraFieldsToOmit?.length
-  ) {
-    if (Array.isArray(savedData)) {
-      doc.data = savedData.map((doc) => doc.toObject(options));
-    } else {
-      doc.data = savedData.toObject(options);
-    }
+  if (savedData) {
+    savedData = transformData({doc: savedData, options});
   }
-  return {success: !!savedData, doc: doc?.data};
+
+  return {success: !!savedData, doc: savedData};
 };
 
 module.exports.updateOne = async (
@@ -31,21 +25,12 @@ module.exports.updateOne = async (
   options = {}
 ) => {
   const updateArgs = {new: true, session};
-  const updatedDoc = await model.findOneAndUpdate(query, data, updateArgs);
-  let doc = null;
+  let updatedDoc = await model.findOneAndUpdate(query, data, updateArgs);
 
   if (updatedDoc) {
-    doc = {data: updatedDoc};
+    updatedDoc = transformData({doc: updatedDoc, options});
   }
-
-  if (
-    options?.omittedFieldsToInclude?.length ||
-    options?.extraFieldsToOmit?.length
-  ) {
-    doc.data = updatedDoc?.toObject(options);
-  }
-
-  return {success: true, doc: doc?.data};
+  return {success: true, doc: updatedDoc};
 };
 
 module.exports.updateMany = async (model, query, data, session) => {
@@ -64,14 +49,8 @@ module.exports.findOne = async (model, query, popOpts, options = {}) => {
   let doc = await model.findOne(query).populate(popOpts || '');
 
   if (doc) {
-    if (
-      options?.omittedFieldsToInclude?.length ||
-      options?.extraFieldsToOmit?.length
-    ) {
-      doc = doc?.toObject(options);
-    }
+    doc = transformData({doc, options});
   }
-
   return {success: true, doc};
 };
 
@@ -79,33 +58,18 @@ module.exports.find = async (model, query, options = {}) => {
   let docs = await model.find(query);
 
   if (docs?.length > 0) {
-    if (
-      options?.omittedFieldsToInclude?.length ||
-      options?.extraFieldsToOmit?.length
-    ) {
-      docs = docs?.map((doc) => doc.toObject(options));
-    }
+    docs = transformData({doc: docs, options});
   }
 
   return {success: true, docs};
 };
 
 module.exports.delete = async (model, id, options = {}) => {
-  const deletedDoc = await model.findOneAndDelete({_id: id});
+  let deletedDoc = await model.findOneAndDelete({_id: id});
 
-  let doc;
   if (deletedDoc) {
-    doc = {data: deletedDoc};
+    deletedDoc = transformData({doc: deletedDoc, options});
   }
 
-  if (doc) {
-    if (
-      options?.omittedFieldsToInclude?.length ||
-      options?.extraFieldsToOmit?.length
-    ) {
-      doc.data = deletedDoc?.toObject(options);
-    }
-  }
-
-  return {success: true, doc: doc?.data};
+  return {success: true, doc: deletedDoc};
 };
