@@ -63,7 +63,7 @@ module.exports = class UsersController {
 
     if (err) throw err;
 
-    delete userToLogin.password;
+    userToLogin.password = undefined;
 
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
