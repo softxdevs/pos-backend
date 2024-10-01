@@ -39,7 +39,11 @@ router.patch(
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
   validatorMiddleware(entitiesSchema.validateUpdateEntityBody),
   catchAsync(
-    GeneralController.update({model: EntitiesModel, key: singularKey, options})
+    GeneralController.updateById({
+      model: EntitiesModel,
+      key: singularKey,
+      options,
+    })
   )
 );
 module.exports = router;

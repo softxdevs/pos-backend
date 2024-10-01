@@ -50,12 +50,12 @@ module.exports = class GeneralController {
     };
   }
 
-  static update({model, key, options}) {
+  static updateById({model, key, options}) {
     return async (req, res, next) => {
-      const {id} = req.params;
+      let query = {_id: req.params.id};
       const data = req.body;
-      const {doc, error} = await GeneralServices.update({
-        id,
+      const {doc, error} = await GeneralServices.updateById({
+        query,
         model,
         data,
         options,
