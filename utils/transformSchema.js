@@ -4,11 +4,15 @@ module.exports.transformSchema = (_, doc, options = {}) => {
   const extraFieldsToOmit = options.extraFieldsToOmit || [];
   const omittedFieldsToInclude = options.omittedFieldsToInclude || [];
 
-  return GeneralEntityFactory.cleanMongooseData({
-    data: doc,
-    extraFieldsToOmit,
-    omittedFieldsToInclude,
-  });
+  try {
+    return GeneralEntityFactory.cleanMongooseData({
+      data: doc,
+      extraFieldsToOmit,
+      omittedFieldsToInclude,
+    });
+  } catch (error) {
+    return doc;
+  }
 };
 
 module.exports.transformData = ({doc, options}) => {
