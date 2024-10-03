@@ -1,11 +1,14 @@
+const {
+  generalSuccessTypes,
+} = require('../../constants/responses/general/success');
 const AppResponse = require('./AppResponse');
 
 module.exports = class GeneralResponsesFactory {
-  static successResponse({message, statusCode, data, key}) {
+  static successResponse({message, statusCode, data, key, type}) {
     return new AppResponse({
       message: message,
       statusCode: statusCode,
-      body: {[key]: data},
+      body: {[key]: data, type},
     });
   }
 
@@ -15,6 +18,7 @@ module.exports = class GeneralResponsesFactory {
       statusCode: 201,
       data,
       key,
+      type: generalSuccessTypes.dataSavedSuccessfully.value,
     });
   }
 
@@ -24,6 +28,7 @@ module.exports = class GeneralResponsesFactory {
       statusCode: 200,
       data,
       key,
+      type: generalSuccessTypes.dataRetrievedSuccessfully.value,
     });
   }
 
@@ -33,6 +38,7 @@ module.exports = class GeneralResponsesFactory {
       statusCode: 200,
       data,
       key,
+      type: generalSuccessTypes.dataUpdatedSuccessfully.value,
     });
   }
 
@@ -42,6 +48,7 @@ module.exports = class GeneralResponsesFactory {
       statusCode: 200,
       data,
       key,
+      type: generalSuccessTypes.dataDeletedSuccessfully.value,
     });
   }
 };
