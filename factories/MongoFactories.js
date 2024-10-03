@@ -1,6 +1,6 @@
 const {transformData} = require('../utils/transformSchema');
 
-module.exports.create = async (model, data, session, options = {}) => {
+module.exports.create = async ({model, data, session, options = {}}) => {
   let savedData;
 
   if (Array.isArray(data)) {
@@ -17,13 +17,13 @@ module.exports.create = async (model, data, session, options = {}) => {
   return {success: !!savedData, doc: savedData};
 };
 
-module.exports.updateOne = async (
+module.exports.updateOne = async ({
   model,
   query,
   data,
   session,
-  options = {}
-) => {
+  options = {},
+}) => {
   const updateArgs = {new: true, session};
   let updatedDoc = await model.findOneAndUpdate(query, data, updateArgs);
 
@@ -33,7 +33,7 @@ module.exports.updateOne = async (
   return {success: true, doc: updatedDoc};
 };
 
-module.exports.updateMany = async (model, query, data, session) => {
+module.exports.updateMany = async ({model, query, data, session}) => {
   const updateArgs = {new: true, session};
   const updatedDocs = await model.updateMany(query, data, updateArgs);
   let docs = [];
@@ -45,7 +45,7 @@ module.exports.updateMany = async (model, query, data, session) => {
   return {success: true, docs};
 };
 
-module.exports.findOne = async (model, query, popOpts, options = {}) => {
+module.exports.findOne = async ({model, query, popOpts, options = {}}) => {
   let doc = await model.findOne(query).populate(popOpts || '');
 
   if (doc) {
@@ -54,7 +54,7 @@ module.exports.findOne = async (model, query, popOpts, options = {}) => {
   return {success: true, doc};
 };
 
-module.exports.find = async (model, query, options = {}) => {
+module.exports.find = async ({model, query, options = {}}) => {
   let docs = await model.find(query);
 
   if (docs?.length > 0) {
@@ -64,7 +64,7 @@ module.exports.find = async (model, query, options = {}) => {
   return {success: true, docs};
 };
 
-module.exports.delete = async (model, id, options = {}) => {
+module.exports.delete = async ({model, id, options = {}}) => {
   let deletedDoc = await model.findOneAndDelete({_id: id});
 
   if (deletedDoc) {

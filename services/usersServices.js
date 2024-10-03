@@ -11,12 +11,11 @@ module.exports = class UsersServices {
 
     try {
       const query = {email: email.toLowerCase()};
-      const {doc: user} = await MongosFactory.findOne(
-        UsersModel,
+      const {doc: user} = await MongosFactory.findOne({
+        model: UsersModel,
         query,
-        '',
-        options
-      );
+        options,
+      });
       return user;
     } catch (err) {
       return {success: false, err};
@@ -26,10 +25,10 @@ module.exports = class UsersServices {
   static async getUserById({id}) {
     try {
       const query = {_id: id};
-      const {doc: user, success} = await MongosFactory.findOne(
-        UsersModel,
-        query
-      );
+      const {doc: user, success} = await MongosFactory.findOne({
+        model: UsersModel,
+        query,
+      });
 
       return {success, user};
     } catch (err) {
@@ -78,7 +77,11 @@ module.exports = class UsersServices {
       const query = {email, loginResetToken: token};
       const update = {password, $unset: {loginResetToken: 1}};
 
-      const res = await MongosFactory.updateOne(UsersModel, query, update);
+      const res = await MongosFactory.updateOne({
+        model: UsersModel,
+        query,
+        data: update,
+      });
 
       return {success: res.success, user: res.doc};
     } catch (err) {
@@ -98,12 +101,12 @@ module.exports = class UsersServices {
       if (Array.isArray(permissions)) permissions.forEach(addPermission);
       else addPermission(permissions);
 
-      const res = await MongosFactory.updateOne(
-        UsersModel,
+      const res = await MongosFactory.updateOne({
+        model: UsersModel,
         query,
-        update,
-        session
-      );
+        data: update,
+        session,
+      });
       const {doc: user, success} = res;
 
       return {success, user};
@@ -117,7 +120,11 @@ module.exports = class UsersServices {
       const query = {[mapKey]: {$exists: true}};
       const update = {$unset: {[mapKey]: 1}};
 
-      const res = await MongosFactory.updateMany(UsersModel, query, update);
+      const res = await MongosFactory.updateMany({
+        model: UsersModel,
+        query,
+        data: update,
+      });
 
       return {success: res.success};
     } catch (err) {
@@ -130,11 +137,11 @@ module.exports = class UsersServices {
       const query = {_id: decodedToken.id};
       const update = {isVerified: true, $unset: {verificationToken: 1}};
 
-      const {success} = await MongosFactory.updateOne(
-        UsersModel,
+      const {success} = await MongosFactory.updateOne({
+        model: UsersModel,
         query,
-        update
-      );
+        data: update,
+      });
 
       return {success};
     } catch (err) {
