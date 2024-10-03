@@ -2,13 +2,12 @@ const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
 
 module.exports = class GeneralController {
-  static create({model, key, options}) {
+  static create({model, key}) {
     return async (req, res, next) => {
       const data = req.body;
       const {doc, error} = await GeneralServices.create({
         data,
         model,
-        options,
       });
 
       if (doc) {
@@ -18,10 +17,10 @@ module.exports = class GeneralController {
     };
   }
 
-  static findAll({model, key, options}) {
+  static findAll({model, key}) {
     // Method for finding all documents without a login user
     return async (req, res, next) => {
-      const {docs, error} = await GeneralServices.findAll({model, options});
+      const {docs, error} = await GeneralServices.findAll({model});
       if (error) throw error;
       if (docs) {
         next(
@@ -50,7 +49,7 @@ module.exports = class GeneralController {
     };
   }
 
-  static updateById({model, key, options}) {
+  static updateById({model, key}) {
     return async (req, res, next) => {
       let query = {_id: req.params.id};
       const data = req.body;
@@ -58,7 +57,6 @@ module.exports = class GeneralController {
         query,
         model,
         data,
-        options,
       });
       if (error) throw error;
       if (!doc) {
@@ -69,13 +67,12 @@ module.exports = class GeneralController {
     };
   }
 
-  static delete({model, key, options}) {
+  static delete({model, key}) {
     return async (req, res, next) => {
       const {id} = req.params;
       const {doc, error} = await GeneralServices.delete({
         id,
         model,
-        options,
       });
       if (error) throw error;
 

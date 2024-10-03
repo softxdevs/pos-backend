@@ -1,12 +1,11 @@
 const {MongosFactory} = require('../factories');
 
 module.exports = class GeneralServices {
-  static async create({data, model, options}) {
+  static async create({data, model}) {
     try {
       const {doc, success} = await MongosFactory.create({
         model,
         data,
-        options,
       });
       return {success, doc};
     } catch (error) {
@@ -14,11 +13,10 @@ module.exports = class GeneralServices {
     }
   }
 
-  static async findAll({model, options}) {
+  static async findAll({model}) {
     // Method for finding all documents without a login user
     try {
-      let query = {};
-      const {docs, success} = await MongosFactory.find({model, query, options});
+      const {docs, success} = await MongosFactory.find({model});
       return {success, docs};
     } catch (error) {
       return {success: false, error};
@@ -44,13 +42,12 @@ module.exports = class GeneralServices {
     }
   }
 
-  static async updateById({query, model, data, options = {}}) {
+  static async updateById({query, model, data}) {
     try {
       const {doc, success} = await MongosFactory.updateOne({
         model,
         query,
         data,
-        options,
       });
       return {success, doc};
     } catch (error) {
@@ -58,9 +55,9 @@ module.exports = class GeneralServices {
     }
   }
 
-  static async delete({id, model, options}) {
+  static async delete({id, model}) {
     try {
-      const {doc, success} = await MongosFactory.delete({model, id, options});
+      const {doc, success} = await MongosFactory.delete({model, id});
       return {success, doc};
     } catch (error) {
       return {success: false, error};

@@ -19,7 +19,7 @@ module.exports.create = async ({model, data, session, options = {}}) => {
 
 module.exports.updateOne = async ({
   model,
-  query,
+  query = {},
   data,
   session,
   options = {},
@@ -33,7 +33,7 @@ module.exports.updateOne = async ({
   return {success: true, doc: updatedDoc};
 };
 
-module.exports.updateMany = async ({model, query, data, session}) => {
+module.exports.updateMany = async ({model, query = {}, data, session}) => {
   const updateArgs = {new: true, session};
   const updatedDocs = await model.updateMany(query, data, updateArgs);
   let docs = [];
@@ -45,7 +45,7 @@ module.exports.updateMany = async ({model, query, data, session}) => {
   return {success: true, docs};
 };
 
-module.exports.findOne = async ({model, query, popOpts, options = {}}) => {
+module.exports.findOne = async ({model, query = {}, popOpts, options = {}}) => {
   let doc = await model.findOne(query).populate(popOpts || '');
 
   if (doc) {
@@ -54,7 +54,7 @@ module.exports.findOne = async ({model, query, popOpts, options = {}}) => {
   return {success: true, doc};
 };
 
-module.exports.find = async ({model, query, options = {}}) => {
+module.exports.find = async ({model, query = {}, options = {}}) => {
   let docs = await model.find(query);
 
   if (docs?.length > 0) {
