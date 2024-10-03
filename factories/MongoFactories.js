@@ -15,7 +15,7 @@ module.exports.create = async ({model, data, session, options = {}}) => {
     },
   });
 
-  if (savedData) {
+  if (success && savedData) {
     savedData = transformData({doc: savedData, options});
   }
 
@@ -39,7 +39,7 @@ module.exports.updateOne = async ({
     },
   });
 
-  if (updatedDoc) {
+  if (success && updatedDoc) {
     updatedDoc = transformData({doc: updatedDoc, options});
   }
   return {success, doc: updatedDoc, error};
@@ -57,13 +57,13 @@ module.exports.updateMany = async ({model, query = {}, data, session}) => {
 
 module.exports.findOne = async ({model, query = {}, popOpts, options = {}}) => {
   let doc = null;
-  const {success, output, error} = await asyncTryCatch({
+  const {success, error} = await asyncTryCatch({
     fn: async () => {
       doc = await model.findOne(query).populate(popOpts || '');
     },
   });
 
-  if (doc) {
+  if (success && doc) {
     doc = transformData({doc, options});
   }
 
@@ -78,7 +78,7 @@ module.exports.find = async ({model, query = {}, options = {}}) => {
     },
   });
 
-  if (docs?.length > 0) {
+  if (success && docs?.length > 0) {
     docs = transformData({doc: docs, options});
   }
 
@@ -93,7 +93,7 @@ module.exports.delete = async ({model, id, options = {}}) => {
     },
   });
 
-  if (deletedDoc) {
+  if (success && deletedDoc) {
     deletedDoc = transformData({doc: deletedDoc, options});
   }
 
