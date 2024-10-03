@@ -6,7 +6,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user already registered',
       statusCode: 400,
-      type: userErrorsTypes.userAlreadyRegistered.value,
+      err: {type: userErrorsTypes.userAlreadyRegistered.value},
     });
   }
 
@@ -14,7 +14,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user not found',
       statusCode: 404,
-      type: userErrorsTypes.userNotFound.value,
+      err: {type: userErrorsTypes.userNotFound.value},
     });
   }
 
@@ -22,7 +22,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'wrong credentials',
       statusCode: 401,
-      type: userErrorsTypes.wrongEmailOrPassword.value,
+      err: {type: userErrorsTypes.wrongEmailOrPassword.value},
     });
   }
 
@@ -31,7 +31,7 @@ module.exports = class UsersErrorsFactory {
       message:
         'Token is either expired or is invalid. Please create a new token and try again',
       statusCode: 400,
-      type: userErrorsTypes.invalidResetToken.value,
+      err: {type: userErrorsTypes.invalidResetToken.value},
     });
   }
 
@@ -40,7 +40,7 @@ module.exports = class UsersErrorsFactory {
       message:
         'Password reset failed. Either the reset link is already used or the user is deleted',
       statusCode: 400,
-      type: userErrorsTypes.invalidResetToken.value,
+      err: {type: userErrorsTypes.passwordResetFailed.value},
     });
   }
 
@@ -58,7 +58,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user already verified',
       statusCode: 400,
-      type: userErrorsTypes.userAlreadyVerified.value,
+      err: {type: userErrorsTypes.userAlreadyVerified.value},
     });
   }
 };

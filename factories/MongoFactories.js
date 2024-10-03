@@ -46,21 +46,11 @@ module.exports.updateOne = async ({
 module.exports.updateMany = async ({model, query = {}, data, session}) => {
   const updateArgs = {new: true, session};
 
-  const {
-    success,
-    output: updatedDocs,
-    error,
-  } = await asyncTryCatch({
+  const {success, output, error} = await asyncTryCatch({
     fn: async () => await model.updateMany(query, data, updateArgs),
   });
 
-  let docs = [];
-
-  if (updatedDocs?.length > 0) {
-    docs = {data: updatedDocs};
-  }
-
-  return {success, docs, error};
+  return {success, docs: output, error};
 };
 
 module.exports.findOne = async ({model, query = {}, popOpts, options = {}}) => {
