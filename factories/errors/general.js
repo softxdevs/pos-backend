@@ -1,4 +1,4 @@
-const {generalErrorTypes} = require('../../constants/responses/general/error');
+const {generalErrorTypes} = require('../../constants/responses/errors/general');
 const AppError = require('./AppError');
 
 module.exports = class GeneralErrorsFactory {

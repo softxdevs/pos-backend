@@ -2,12 +2,12 @@ const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
 
 module.exports = class GeneralController {
-  static create({model, key}) {
+  static create({model, key, data, options}) {
     return async (req, res, next) => {
-      const data = req.body;
       const {doc, error} = await GeneralServices.create({
         data,
         model,
+        options,
       });
 
       if (doc) {
@@ -17,10 +17,14 @@ module.exports = class GeneralController {
     };
   }
 
-  static findAll({model, key}) {
+  static findAll({model, key, query, options}) {
     // Method for finding all documents without a login user
     return async (req, res, next) => {
-      const {docs, error} = await GeneralServices.findAll({model});
+      const {docs, error} = await GeneralServices.findAll({
+        model,
+        options,
+        query,
+      });
       if (error) throw error;
       if (docs) {
         next(
@@ -31,12 +35,13 @@ module.exports = class GeneralController {
       }
     };
   }
-  static findAllByUserId({model, key}) {
+  static findAllByUserId({model, key, options}) {
     // Method for finding all documents with a login user
     return async (req, res, next) => {
       const {docs, error} = await GeneralServices.findAllByUserId({
         model,
         user: req.jwtToken.user.id,
+        options,
       });
       if (error) throw error;
       if (docs) {
@@ -49,14 +54,13 @@ module.exports = class GeneralController {
     };
   }
 
-  static updateById({model, key}) {
+  static updateById({model, key, query, data, options}) {
     return async (req, res, next) => {
-      let query = {_id: req.params.id};
-      const data = req.body;
       const {doc, error} = await GeneralServices.updateById({
         query,
         model,
         data,
+        options,
       });
       if (error) throw error;
       if (!doc) {
@@ -67,12 +71,13 @@ module.exports = class GeneralController {
     };
   }
 
-  static delete({model, key}) {
+  static delete({model, key, options}) {
     return async (req, res, next) => {
       const {id} = req.params;
       const {doc, error} = await GeneralServices.delete({
         id,
         model,
+        options,
       });
       if (error) throw error;
 

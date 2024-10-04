@@ -1,7 +1,7 @@
 const config = require('config');
 
 const AppResponse = require('./AppResponse');
-const {userSuccessTypes} = require('../../constants/responses/user/success');
+const {userSuccessTypes} = require('../../constants/responses/success/users');
 
 module.exports = class UsersResponsesFactory {
   constructor() {}

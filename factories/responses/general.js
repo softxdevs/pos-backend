@@ -1,6 +1,6 @@
 const {
   generalSuccessTypes,
-} = require('../../constants/responses/general/success');
+} = require('../../constants/responses/success/general');
 const AppResponse = require('./AppResponse');
 
 module.exports = class GeneralResponsesFactory {

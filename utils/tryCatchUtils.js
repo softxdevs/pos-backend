@@ -1,4 +1,4 @@
-module.exports.tryCatch = ({fn}) => {
+module.exports.tryCatch = (fn) => {
   try {
     fn();
     return {success: true};
@@ -7,7 +7,7 @@ module.exports.tryCatch = ({fn}) => {
   }
 };
 
-module.exports.asyncTryCatch = async ({fn}) => {
+module.exports.asyncTryCatch = async (fn) => {
   try {
     await fn();
     return {success: true};

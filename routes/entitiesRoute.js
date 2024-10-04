@@ -17,26 +17,38 @@ const options = {
 router.post(
   '/',
   validatorMiddleware(entitiesSchema.validateCreateEntityBody),
-  catchAsync(GeneralController.create({model: EntitiesModel, key: singularKey}))
+  catchAsync((req, res, next) => {
+    return GeneralController.create({
+      model: EntitiesModel,
+      key: singularKey,
+      data: req.body,
+    })(req, res, next);
+  })
 );
+
 router.get(
   '/',
   catchAsync(GeneralController.findAll({model: EntitiesModel, key: pluralKey}))
 );
+
 router.delete(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
   catchAsync(GeneralController.delete({model: EntitiesModel, key: singularKey}))
 );
+
 router.patch(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
   validatorMiddleware(entitiesSchema.validateUpdateEntityBody),
-  catchAsync(
+  catchAsync((req, res, next) => {
     GeneralController.updateById({
       model: EntitiesModel,
       key: singularKey,
-    })
-  )
+      query: {_id: req.params.id},
+      data: req.body,
+    })(req, res, next);
+  })
 );
+
 module.exports = router;

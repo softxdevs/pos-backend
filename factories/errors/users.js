@@ -1,4 +1,4 @@
-const {userErrorsTypes} = require('../../constants/responses/user/error');
+const {userErrorsTypes} = require('../../constants/responses/errors/users');
 const AppError = require('./AppError');
 
 module.exports = class UsersErrorsFactory {
