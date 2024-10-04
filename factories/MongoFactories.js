@@ -72,7 +72,7 @@ module.exports.findOne = async ({model, query = {}, popOpts, options = {}}) => {
 module.exports.find = async ({model, query = {}, options = {}}) => {
   let docs = null;
   const {success, error} = await asyncTryCatch(async () => {
-    docs = await model.find(query).setOptions({options});
+    docs = await model.find(query);
   });
 
   if (success && docs?.length > 0) {
