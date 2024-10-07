@@ -1,7 +1,7 @@
 module.exports.tryCatch = (fn) => {
   try {
-    fn();
-    return {success: true};
+    const response = fn();
+    return {success: true, response};
   } catch (error) {
     return {success: false, error};
   }
@@ -9,8 +9,8 @@ module.exports.tryCatch = (fn) => {
 
 module.exports.asyncTryCatch = async (fn) => {
   try {
-    await fn();
-    return {success: true};
+    const response = await fn();
+    return {success: true, response};
   } catch (error) {
     return {success: false, error};
   }

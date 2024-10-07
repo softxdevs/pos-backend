@@ -28,13 +28,19 @@ router.post(
 
 router.get(
   '/',
-  catchAsync(GeneralController.findAll({model: EntitiesModel, key: pluralKey}))
+  catchAsync(GeneralController.find({model: EntitiesModel, key: pluralKey}))
 );
 
 router.delete(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
-  catchAsync(GeneralController.delete({model: EntitiesModel, key: singularKey}))
+  catchAsync((req, res, next) => {
+    GeneralController.deleteById({
+      model: EntitiesModel,
+      key: singularKey,
+      id: req.params.id,
+    })(req, res, next);
+  })
 );
 
 router.patch(
@@ -45,7 +51,7 @@ router.patch(
     GeneralController.updateById({
       model: EntitiesModel,
       key: singularKey,
-      query: {_id: req.params.id},
+      id: req.params.id,
       data: req.body,
     })(req, res, next);
   })

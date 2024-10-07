@@ -17,10 +17,10 @@ module.exports = class GeneralController {
     };
   }
 
-  static findAll({model, key, query, options}) {
+  static find({model, key, query, options}) {
     // Method for finding all documents without a login user
     return async (req, res, next) => {
-      const {docs, error} = await GeneralServices.findAll({
+      const {docs, error} = await GeneralServices.find({
         model,
         options,
         query,
@@ -35,12 +35,12 @@ module.exports = class GeneralController {
       }
     };
   }
-  static findAllByUserId({model, key, options}) {
+  static findAllByUserId({model, id, key, options}) {
     // Method for finding all documents with a login user
     return async (req, res, next) => {
       const {docs, error} = await GeneralServices.findAllByUserId({
         model,
-        user: req.jwtToken.user.id,
+        id,
         options,
       });
       if (error) throw error;
@@ -54,10 +54,10 @@ module.exports = class GeneralController {
     };
   }
 
-  static updateById({model, key, query, data, options}) {
+  static updateById({model, key, id, data, options}) {
     return async (req, res, next) => {
       const {doc, error} = await GeneralServices.updateById({
-        query,
+        id,
         model,
         data,
         options,
@@ -71,10 +71,26 @@ module.exports = class GeneralController {
     };
   }
 
-  static delete({model, key, options}) {
+  static delete({model, query, key, options}) {
     return async (req, res, next) => {
-      const {id} = req.params;
       const {doc, error} = await GeneralServices.delete({
+        query,
+        model,
+        options,
+      });
+      if (error) throw error;
+
+      if (!doc) {
+        next(GeneralErrorsFactory.notFoundErr());
+      } else {
+        next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
+      }
+    };
+  }
+
+  static deleteById({model, id, key, options}) {
+    return async (req, res, next) => {
+      const {doc, error} = await GeneralServices.deleteById({
         id,
         model,
         options,
