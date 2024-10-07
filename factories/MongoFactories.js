@@ -63,6 +63,28 @@ module.exports.updateMany = async ({
   return {success, error, response};
 };
 
+module.exports.updateById = async ({
+  model,
+  id,
+  data,
+  session = null,
+  options = {},
+  popOpts,
+}) => {
+  const query = {_id: id};
+
+  const {success, error, doc} = await this.updateOne({
+    model,
+    query,
+    data,
+    session,
+    options,
+    popOpts,
+  });
+
+  return {success, doc, error};
+};
+
 module.exports.findOne = async ({model, query = {}, popOpts, options = {}}) => {
   let doc = null;
   const {success, error, response} = await asyncTryCatch(async () => {
@@ -89,6 +111,17 @@ module.exports.find = async ({model, query = {}, popOpts, options = {}}) => {
   return {success, docs, error};
 };
 
+module.exports.findById = async ({model, id, popOpts, options = {}}) => {
+  const {success, error, doc} = await this.findOne({
+    model,
+    query: {_id: id},
+    popOpts,
+    options,
+  });
+
+  return {success, doc, error};
+};
+
 module.exports.delete = async ({model, query = {}, options = {}}) => {
   let deletedDoc = null;
   const {success, error, response} = await asyncTryCatch(async () => {
@@ -109,4 +142,12 @@ module.exports.deleteById = async ({model, id, options = {}}) => {
     options,
   });
   return {success, error, doc};
+};
+
+module.exports.deleteMany = async ({model, query = {}, options = {}}) => {
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.deleteMany(query)
+  );
+
+  return {success, error, response};
 };

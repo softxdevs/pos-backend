@@ -49,11 +49,10 @@ module.exports = class GeneralServices {
   }
 
   static async updateById({id, model, data, options, session}) {
-    let query = {_id: id};
     try {
-      const {doc, success} = await MongosFactory.updateOne({
+      const {doc, success} = await MongosFactory.updateById({
         model,
-        query,
+        id,
         data,
         options,
         session,
