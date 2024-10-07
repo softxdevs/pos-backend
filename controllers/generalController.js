@@ -4,28 +4,27 @@ const {GeneralServices} = require('../services');
 module.exports = class GeneralController {
   static create({model, key, data, options}) {
     return async (req, res, next) => {
-      const {doc, error} = await GeneralServices.create({
+      const {success, doc, error} = await GeneralServices.create({
         data,
         model,
         options,
       });
-
       if (doc) {
         next(GeneralResponsesFactory.dataSavedSuccessfully({data: doc, key}));
       }
-      if (error) throw error;
+      if (!success) throw error;
     };
   }
 
   static find({model, key, query, options}) {
     // Method for finding all documents without a login user
     return async (req, res, next) => {
-      const {docs, error} = await GeneralServices.find({
+      const {success, docs, error} = await GeneralServices.find({
         model,
         options,
         query,
       });
-      if (error) throw error;
+      if (!success) throw error;
       if (docs) {
         next(
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
@@ -38,12 +37,12 @@ module.exports = class GeneralController {
   static findAllByUserId({model, id, key, options}) {
     // Method for finding all documents with a login user
     return async (req, res, next) => {
-      const {docs, error} = await GeneralServices.findAllByUserId({
+      const {success, docs, error} = await GeneralServices.findAllByUserId({
         model,
         id,
         options,
       });
-      if (error) throw error;
+      if (!success) throw error;
       if (docs) {
         next(
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
@@ -56,13 +55,13 @@ module.exports = class GeneralController {
 
   static updateById({model, key, id, data, options}) {
     return async (req, res, next) => {
-      const {doc, error} = await GeneralServices.updateById({
+      const {success, doc, error} = await GeneralServices.updateById({
         id,
         model,
         data,
         options,
       });
-      if (error) throw error;
+      if (!success) throw error;
       if (!doc) {
         next(GeneralErrorsFactory.notFoundErr());
       } else {
@@ -73,12 +72,12 @@ module.exports = class GeneralController {
 
   static delete({model, query, key, options}) {
     return async (req, res, next) => {
-      const {doc, error} = await GeneralServices.delete({
+      const {success, doc, error} = await GeneralServices.delete({
         query,
         model,
         options,
       });
-      if (error) throw error;
+      if (!success) throw error;
 
       if (!doc) {
         next(GeneralErrorsFactory.notFoundErr());
@@ -90,12 +89,12 @@ module.exports = class GeneralController {
 
   static deleteById({model, id, key, options}) {
     return async (req, res, next) => {
-      const {doc, error} = await GeneralServices.deleteById({
+      const {success, doc, error} = await GeneralServices.deleteById({
         id,
         model,
         options,
       });
-      if (error) throw error;
+      if (!success) throw error;
 
       if (!doc) {
         next(GeneralErrorsFactory.notFoundErr());
