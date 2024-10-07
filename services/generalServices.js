@@ -1,7 +1,7 @@
 const {MongosFactory} = require('../factories');
 
 module.exports = class GeneralServices {
-  static async create({data, model, session, options}) {
+  static async create({model, data, options, session}) {
     try {
       const {doc, success} = await MongosFactory.create({
         model,
@@ -24,7 +24,7 @@ module.exports = class GeneralServices {
       return {success: false, error};
     }
   }
-  static async findAllByUserId({id, model, options}) {
+  static async findAllByUserId({model, id, options}) {
     // Method for finding all documents associated with a login user
     try {
       let query = {user: id};
@@ -34,7 +34,7 @@ module.exports = class GeneralServices {
       return {success: false, error};
     }
   }
-  static async findOne({query, model, options}) {
+  static async findOne({model, query, options}) {
     // query can be for example {_id: id} , {status: "active"}
     try {
       const {doc, success} = await MongosFactory.findOne({
@@ -48,7 +48,7 @@ module.exports = class GeneralServices {
     }
   }
 
-  static async updateById({id, model, data, options, session}) {
+  static async updateById({model, id, data, options, session}) {
     try {
       const {doc, success} = await MongosFactory.updateById({
         model,
@@ -63,7 +63,7 @@ module.exports = class GeneralServices {
     }
   }
 
-  static async delete({query, model, options}) {
+  static async delete({model, query, options}) {
     try {
       const {doc, success} = await MongosFactory.delete({
         model,
@@ -76,7 +76,7 @@ module.exports = class GeneralServices {
     }
   }
 
-  static async deleteById({id, model, options}) {
+  static async deleteById({model, id, options}) {
     try {
       const {doc, success} = await MongosFactory.deleteById({
         model,

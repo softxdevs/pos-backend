@@ -14,9 +14,6 @@ module.exports.create = async ({model, data, session = null, options = {}}) => {
   });
 
   if (success && response) {
-    if (options.populate) {
-      await response.populate('-title').execPopulate();
-    }
     savedData = transformData({doc: response, options});
   }
 
