@@ -1,5 +1,5 @@
 const config = require('config');
-const { logger } = require('../middleware');
+const logger  = require('../middleware/loggerMiddleware');
 const { generalConstant } = require('../constants');
 
 module.exports.isEnvProd =
