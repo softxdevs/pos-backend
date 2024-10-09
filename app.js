@@ -11,7 +11,7 @@ const {
   finalResponseMiddleware,
   errorMiddleware,
 } = require('./middleware');
-const {corsOrigin} = require('./utils');
+const {checkCorsOrigin} = require('./utils');
 
 const app = express();
 
@@ -32,7 +32,7 @@ app.use(express.json());
 
 app.use(cookieParser());
 app.use(bodyParser.urlencoded({extended: true}));
-app.use(cors({origin: corsOrigin, credentials: true}));
+app.use(cors({origin: (origin, callback) => checkCorsOrigin(origin, callback), credentials: true}));
 
 v1.prepareV1Routes(app);
 

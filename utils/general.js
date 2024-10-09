@@ -1,8 +1,16 @@
 const config = require('config');
+const { logger } = require('../middleware');
+const { generalConstant } = require('../constants');
 
 module.exports.isEnvProd =
   config.get('env') === config.get('envVariables.prod');
 
 module.exports.isEnvDev = config.get('env') === config.get('envVariables.dev');
 
-module.exports.corsOrigin = this.isEnvProd ? config.get('frontendURL') : true;
+module.exports.checkCorsOrigin = (origin, callback) => {
+  if (generalConstant.whitelist.includes(origin)) {
+    callback(null, true);
+  } else {
+    callback(logger.error(generalConstant.corsErrorMessage));
+  }
+}
