@@ -14,7 +14,7 @@ module.exports.verifyToken = ({token}) => {
   try {
     const decodedObj = jwt.verify(token, config.get('jwtPrivateKey'));
     return decodedObj;
-  } catch (err) {
+  } catch (error) {
     return false;
   }
 };

@@ -7,9 +7,9 @@ module.exports.validate = async (schema, data) => {
     .then((parameters) => {
       return {parameters};
     })
-    .catch((err) => {
+    .catch((error) => {
       return {
-        errors: err.errors.join(', '),
+        errors: error.errors.join(', '),
       };
     });
 };

@@ -4,7 +4,7 @@ async function createCronJob(timer, action, successMessage, failureMessage) {
   let someJob = new CronJob(timer, async function () {
     try {
       await action();
-    } catch (err) {}
+    } catch (error) {}
   });
   return someJob;
 }
