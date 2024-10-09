@@ -1,6 +1,7 @@
 const {MongosFactory} = require('../factories');
 const UsersModel = require('../models/UsersModel');
-
+const OrganizationsModel = require('../models/OrganizationsModel');
+const mongoose = require('mongoose');
 const {passwordsUtils} = require('../utils');
 const {asyncTryCatch, tryCatch} = require('../utils/tryCatchUtils');
 
@@ -38,19 +39,40 @@ module.exports = class UsersServices {
     return {success, user, error};
   }
 
-  static async createUser({data}) {
-    data.email = data.email.toLowerCase();
-    // remove password encryption from here because we have to define password encryption in user model pre save middleware
-    const {
-      success,
-      response: user,
-      error,
-    } = await asyncTryCatch(async () => await UsersModel.create(data)); // can't use mongooseFactory here because we need the user to generate the verification token for them.
+  static async createUser({ data }) {
+    const session = await mongoose.startSession();
+    session.startTransaction();
 
-    user.generateVerificationToken();
-    await user.save();
+    const { success, response: user, error } = await asyncTryCatch(async () => {
+        data.email = data.email.toLowerCase();
 
-    return {success, user, error};
+        const user = await UsersModel.create([data], { session });
+        
+        user[0].generateVerificationToken();
+        await user[0].save({ session });
+
+        const organizationData = {
+            organizationName: `${data.firstName}'s Organization`,
+            creatorId: user[0]._id.toString(),
+        };
+        await OrganizationsModel.create([organizationData], { session });
+
+        user[0].isOrganizationId = true;
+        await user[0].save({ session });
+
+        await session.commitTransaction();
+        session.endSession();
+
+        return user[0];
+    });
+
+    if (!success) {
+        await session.abortTransaction();
+        session.endSession();
+        return { success: false, error };
+    }
+
+    return { success: true, user };
   }
 
   static async verifyUserPassword({inputPassword, dbPassword}) {

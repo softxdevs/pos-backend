@@ -27,6 +27,10 @@ const usersSchema = new Schema(
       minlength: 6,
       maxlength: 2048,
     },
+    isOrganizationId: {
+      type: Boolean,
+      default: false
+    },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},
