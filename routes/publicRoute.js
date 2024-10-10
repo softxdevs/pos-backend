@@ -3,9 +3,7 @@ const {accessMiddleware} = require('../middleware');
 
 const router = express.Router();
 
-const sampleAccessCustomFunction = (req) => {
-  console.log('Checked sample access custom function', req.params);
-};
+const sampleAccessCustomFunction = (req) => {};
 
 router.post(
   '/sample',

@@ -5,7 +5,7 @@ module.exports = class GeneralErrorsFactory {
   static invalidTokenErr({customMessage} = {}) {
     return new AppError({
       message: customMessage || 'invalid token',
-      err: {type: generalErrorTypes.invalidToken.value},
+      error: {type: generalErrorTypes.invalidToken.value},
       statusCode: 400,
     });
   }
@@ -13,14 +13,14 @@ module.exports = class GeneralErrorsFactory {
   static badRequestErr({customMessage} = {}) {
     return new AppError({
       message: customMessage || 'bad request',
-      err: {type: generalErrorTypes.badRequest.value},
+      error: {type: generalErrorTypes.badRequest.value},
       statusCode: 400,
     });
   }
   static notFoundErr({customMessage} = {}) {
     return new AppError({
       message: customMessage || 'not found',
-      err: {type: generalErrorTypes.notFound.value},
+      error: {type: generalErrorTypes.notFound.value},
       statusCode: 404,
     });
   }
@@ -29,14 +29,14 @@ module.exports = class GeneralErrorsFactory {
     return new AppError({
       message: customMessage || 'Something went wrong',
       statusCode: statusCode || 500,
-      err: {type: generalErrorTypes.internalError.value},
+      error: {type: generalErrorTypes.internalError.value},
     });
   }
 
   static missingObjectId() {
     return new AppError({
       message: 'ID missing. Please provide and id',
-      err: {type: generalErrorTypes.missingObjectId.value},
+      error: {type: generalErrorTypes.missingObjectId.value},
       statusCode: 400,
     });
   }
@@ -44,7 +44,7 @@ module.exports = class GeneralErrorsFactory {
   static invalidObjectId() {
     return new AppError({
       message: 'ID invalid. Please provide a valid ID',
-      err: {type: generalErrorTypes.invalidObjectId.value},
+      error: {type: generalErrorTypes.invalidObjectId.value},
       statusCode: 400,
     });
   }
