@@ -12,6 +12,10 @@ module.exports.setPreparedObject =
       return next(GeneralErrorsFactory.badRequestErr());
     }
 
+    if (!response) {
+      return next(GeneralErrorsFactory.notFoundErr());
+    }
+
     req.preparedObj = {
       [key]: response,
     };
