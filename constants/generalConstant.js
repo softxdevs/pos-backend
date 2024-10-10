@@ -5,6 +5,8 @@ module.exports = {
   cookieExpirationTime: 24 * 60 * 60 * 1000, // 1 day in milliseconds
   passwordResetTokenExpiry: '1h', // 1 hour
   accountVerificationTokenExpiry: '1h', // 1 hour
-  whitelist: [config.get('frontendURL'), ...process.env.ALLOWED_ORIGINS.split(',')],
-  corsErrorMessage: 'Origin not allowed.'
+  cors: {
+    whitelist: [config.get('frontendURL'), ...process.env.ALLOWED_ORIGINS.split(',')],
+    errorMessage: 'Origin not allowed.',
+  }
 };

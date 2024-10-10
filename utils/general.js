@@ -1,6 +1,6 @@
 const config = require('config');
 const logger = require('../middleware/loggerMiddleware');
-const { generalConstant } = require('../constants');
+const generalConstant = require('../constants/generalConstant');
 
 module.exports.isEnvProd =
   config.get('env') === config.get('envVariables.prod');
@@ -8,9 +8,9 @@ module.exports.isEnvProd =
 module.exports.isEnvDev = config.get('env') === config.get('envVariables.dev');
 
 module.exports.checkCorsOrigin = (origin, callback) => {
-  if (generalConstant.whitelist.includes(origin)) {
+  if (generalConstant.cors.whitelist.includes(origin)) {
     callback(null, true);
   } else {
-    callback(logger.error(generalConstant.corsErrorMessage));
+    callback(logger.error(generalConstant.cors.errorMessage));
   }
 }
