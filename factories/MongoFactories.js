@@ -107,6 +107,9 @@ module.exports.find = async ({model, query = {}, popOpts, options = {}}) => {
   return {success, docs, error};
 };
 
+module.exports.findAll = async ({model, popOpts, options = {}}) =>
+  await this.find({model, query: {}, popOpts, options});
+
 module.exports.findById = async ({model, id, popOpts, options = {}}) =>
   await this.findOne({
     model,

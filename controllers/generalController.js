@@ -34,6 +34,23 @@ module.exports = class GeneralController {
       }
     };
   }
+
+  static findAll({model, key, options}) {
+    return async (req, res, next) => {
+      const {success, docs, error} = await GeneralServices.findAll({
+        model,
+        options,
+      });
+      if (!success) throw error;
+      if (docs) {
+        next(
+          GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
+        );
+      } else {
+        next(GeneralErrorsFactory.notFoundErr());
+      }
+    };
+  }
   static findAllByUserId({model, id, key, options}) {
     // Method for finding all documents with a login user
     return async (req, res, next) => {

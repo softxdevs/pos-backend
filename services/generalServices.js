@@ -18,6 +18,13 @@ module.exports = class GeneralServices {
     });
   }
 
+  static async findAll({model, options}) {
+    return await MongosFactory.findAll({
+      model,
+      options,
+    });
+  }
+
   static async findAllByUserId({model, id, options}) {
     // Method for finding all documents associated with a login user
     let query = {user: id};

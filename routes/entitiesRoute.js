@@ -28,7 +28,7 @@ router.post(
 
 router.get(
   '/',
-  catchAsync(GeneralController.find({model: EntitiesModel, key: pluralKey}))
+  catchAsync(GeneralController.findAll({model: EntitiesModel, key: pluralKey}))
 );
 
 router.delete(
