@@ -20,7 +20,6 @@ module.exports = class UsersServices {
       query,
       options,
     });
-
     return {success, user, error};
   }
 
