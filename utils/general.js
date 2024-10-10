@@ -8,9 +8,12 @@ module.exports.isEnvProd =
 module.exports.isEnvDev = config.get('env') === config.get('envVariables.dev');
 
 module.exports.checkCorsOrigin = (origin, callback) => {
-  if (generalConstant.cors.whitelist.includes(origin)) {
-    callback(null, true);
-  } else {
-    callback(logger.error(generalConstant.cors.errorMessage));
+  if(this.isEnvProd){
+    if (generalConstant.cors.whitelist.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(logger.error(generalConstant.cors.errorMessage));
+    }
   }
+  else true
 }
