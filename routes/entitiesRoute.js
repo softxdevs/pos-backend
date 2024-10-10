@@ -37,8 +37,8 @@ router.delete(
   catchAsync((req, res, next) => {
     GeneralController.deleteById({
       model: EntitiesModel,
-      key: singularKey,
       id: req.params.id,
+      key: singularKey,
     })(req, res, next);
   })
 );
@@ -50,8 +50,8 @@ router.patch(
   catchAsync((req, res, next) => {
     GeneralController.updateById({
       model: EntitiesModel,
-      key: singularKey,
       id: req.params.id,
+      key: singularKey,
       data: req.body,
     })(req, res, next);
   })

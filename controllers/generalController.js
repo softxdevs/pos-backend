@@ -5,8 +5,8 @@ module.exports = class GeneralController {
   static create({model, key, data, options}) {
     return async (req, res, next) => {
       const {success, doc, error} = await GeneralServices.create({
-        data,
         model,
+        data,
         options,
       });
       if (doc) {
@@ -16,13 +16,13 @@ module.exports = class GeneralController {
     };
   }
 
-  static find({model, key, query, options}) {
+  static find({model, query, key, options}) {
     // Method for finding all documents without a login user
     return async (req, res, next) => {
       const {success, docs, error} = await GeneralServices.find({
         model,
-        options,
         query,
+        options,
       });
       if (!success) throw error;
       if (docs) {
@@ -70,11 +70,11 @@ module.exports = class GeneralController {
     };
   }
 
-  static updateById({model, key, id, data, options}) {
+  static updateById({model, id, key, data, options}) {
     return async (req, res, next) => {
       const {success, doc, error} = await GeneralServices.updateById({
-        id,
         model,
+        id,
         data,
         options,
       });
@@ -90,8 +90,8 @@ module.exports = class GeneralController {
   static delete({model, query, key, options}) {
     return async (req, res, next) => {
       const {success, doc, error} = await GeneralServices.delete({
-        query,
         model,
+        query,
         options,
       });
       if (!success) throw error;
@@ -107,8 +107,8 @@ module.exports = class GeneralController {
   static deleteById({model, id, key, options}) {
     return async (req, res, next) => {
       const {success, doc, error} = await GeneralServices.deleteById({
-        id,
         model,
+        id,
         options,
       });
       if (!success) throw error;
