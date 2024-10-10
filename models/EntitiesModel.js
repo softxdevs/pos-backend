@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const {transformSchema} = require('../utils/transformSchema');
+const {transformSchema} = require('../utils/mongoTransformUtils');
 const {Schema} = mongoose;
 
 const entitiesSchema = new Schema(
