@@ -1,10 +1,14 @@
 const CronJob = require('cron').CronJob;
+const {logger} = require('../middleware');
 
 async function createCronJob(timer, action, successMessage, failureMessage) {
   let someJob = new CronJob(timer, async function () {
     try {
       await action();
-    } catch (error) {}
+      console.log(`${successMessage} at ${Date()}`);
+    } catch (error) {
+      logger.error(failureMessage);
+    }
   });
   return someJob;
 }
@@ -12,7 +16,9 @@ async function createCronJob(timer, action, successMessage, failureMessage) {
 module.exports.setupAwakeJob = async (frequencyInMinutes) => {
   let awakeJob = await createCronJob(
     `*/${frequencyInMinutes} * * * *`,
-    async () => {},
+    async () => {
+      console.log('setup the GET request to wake up the server here');
+    },
     `Successfully awaken the service`,
     `Couldn't awake the service`
   );
