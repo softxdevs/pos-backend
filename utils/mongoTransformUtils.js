@@ -1,8 +1,12 @@
 const {GeneralEntityFactory} = require('../factories/entities');
 
+// const options = {fieldsInclusion: {omit: [], include: []}, populateFields};
+
 module.exports.transformSchema = (_, doc, options = {}) => {
-  const extraFieldsToOmit = options.extraFieldsToOmit || [];
-  const omittedFieldsToInclude = options.omittedFieldsToInclude || [];
+  const fieldsInclusion = options?.fieldsInclusion || {};
+
+  const extraFieldsToOmit = fieldsInclusion?.omit || [];
+  const omittedFieldsToInclude = fieldsInclusion?.include || [];
 
   try {
     return GeneralEntityFactory.cleanMongooseData({
@@ -16,10 +20,9 @@ module.exports.transformSchema = (_, doc, options = {}) => {
 };
 
 module.exports.transformData = ({doc, options}) => {
-  if (
-    options?.omittedFieldsToInclude?.length ||
-    options?.extraFieldsToOmit?.length
-  ) {
+  const fieldsInclusion = options?.fieldsInclusion || {};
+
+  if (fieldsInclusion?.omit?.length || fieldsInclusion?.omit?.length) {
     if (Array.isArray(doc)) {
       return doc.map((doc) => doc.toObject(options));
     } else {
