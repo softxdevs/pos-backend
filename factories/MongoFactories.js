@@ -75,7 +75,6 @@ module.exports.updateById = async ({
   options = {},
 }) => {
   const query = {_id: id};
-  const popOpts = options?.populateFields;
 
   return await this.updateOne({
     model,
@@ -83,7 +82,6 @@ module.exports.updateById = async ({
     data,
     session,
     options,
-    popOpts,
   });
 };
 
