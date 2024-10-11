@@ -22,7 +22,7 @@ module.exports.transformSchema = (_, doc, options = {}) => {
 module.exports.transformData = ({doc, options}) => {
   const fieldsInclusion = options?.fieldsInclusion || {};
 
-  if (fieldsInclusion?.omit?.length || fieldsInclusion?.omit?.length) {
+  if (fieldsInclusion?.omit?.length || fieldsInclusion?.include?.length) {
     if (Array.isArray(doc)) {
       return doc.map((doc) => doc.toObject(options));
     } else {
