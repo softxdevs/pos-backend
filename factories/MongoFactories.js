@@ -1,12 +1,12 @@
 const {transformData} = require('../utils/mongoTransformUtils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
-
 function cleanDataWithOptions({success, response, options = {}}) {
-  const {omittedFieldsToInclude, extraFieldsToOmit} = options;
+  const fieldsInclusion = options?.fieldsInclusion || {};
+
   if (
     success &&
     response &&
-    (omittedFieldsToInclude?.length || extraFieldsToOmit?.length)
+    (fieldsInclusion?.omit?.length || fieldsInclusion?.include?.length)
   ) {
     return transformData({doc: response, options});
   }
@@ -35,9 +35,9 @@ module.exports.updateOne = async ({
   data,
   session = null,
   options = {},
-  popOpts,
 }) => {
   const updateArgs = {new: true, session};
+  const popOpts = options?.populateFields;
 
   let updatedDoc = null;
 
@@ -73,7 +73,6 @@ module.exports.updateById = async ({
   data,
   session = null,
   options = {},
-  popOpts,
 }) => {
   const query = {_id: id};
 
@@ -83,12 +82,13 @@ module.exports.updateById = async ({
     data,
     session,
     options,
-    popOpts,
   });
 };
 
-module.exports.findOne = async ({model, query = {}, popOpts, options = {}}) => {
+module.exports.findOne = async ({model, query = {}, options = {}}) => {
   let doc = null;
+  const popOpts = options?.populateFields;
+
   const {success, error, response} = await asyncTryCatch(
     async () => await model.findOne(query).populate(popOpts || '')
   );
@@ -97,8 +97,10 @@ module.exports.findOne = async ({model, query = {}, popOpts, options = {}}) => {
   return {success, doc, error};
 };
 
-module.exports.find = async ({model, query = {}, popOpts, options = {}}) => {
+module.exports.find = async ({model, query = {}, options = {}}) => {
   let docs = null;
+  const popOpts = options?.populateFields;
+
   const {success, error, response} = await asyncTryCatch(
     async () => await model.find(query).populate(popOpts || '')
   );
@@ -107,14 +109,17 @@ module.exports.find = async ({model, query = {}, popOpts, options = {}}) => {
   return {success, docs, error};
 };
 
-module.exports.findAll = async ({model, popOpts, options = {}}) =>
-  await this.find({model, query: {}, popOpts, options});
+module.exports.findAll = async ({model, options = {}}) =>
+  await this.find({
+    model,
+    query: {},
+    options,
+  });
 
-module.exports.findById = async ({model, id, popOpts, options = {}}) =>
+module.exports.findById = async ({model, id, options = {}}) =>
   await this.findOne({
     model,
     query: {_id: id},
-    popOpts,
     options,
   });
 

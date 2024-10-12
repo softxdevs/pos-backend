@@ -10,8 +10,11 @@ const singularKey = 'entity';
 const pluralKey = 'entity';
 
 const options = {
-  omittedFieldsToInclude: [''], //Pass key name you want to include in response like createdAt for sorting
-  extraFieldsToOmit: [''], //Pass Key name you want to remove from the response
+  fieldsInclusion: {
+    omit: [''], //Pass Key name you want to remove from the response
+    include: [''], //Pass key name you want to include in response like createdAt for sorting
+  },
+  populateFields: '',
 };
 
 router.post(
