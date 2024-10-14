@@ -37,7 +37,7 @@ module.exports = class UsersController {
 
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
-      id: req.jwtToken.user.id,
+      _id: req.jwtToken.user._id,
     });
 
     if (!success) throw error;
@@ -154,7 +154,7 @@ module.exports = class UsersController {
       user,
       error,
     } = await UsersServices.getUserById({
-      id: decodedToken.id,
+      _id: decodedToken._id,
     });
 
     if (!isUserFound) throw error;

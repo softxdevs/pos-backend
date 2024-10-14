@@ -35,25 +35,25 @@ router.get(
 );
 
 router.delete(
-  '/:id',
+  '/:_id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
   catchAsync((req, res, next) => {
     GeneralController.deleteById({
       model: EntitiesModel,
-      id: req.params.id,
+      _id: req.params._id,
       key: singularKey,
     })(req, res, next);
   })
 );
 
 router.patch(
-  '/:id',
+  '/:_id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
   validatorMiddleware(entitiesSchema.validateUpdateEntityBody),
   catchAsync((req, res, next) => {
     GeneralController.updateById({
       model: EntitiesModel,
-      id: req.params.id,
+      _id: req.params._id,
       key: singularKey,
       data: req.body,
     })(req, res, next);

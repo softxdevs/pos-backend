@@ -51,12 +51,12 @@ module.exports = class GeneralController {
       }
     };
   }
-  static findAllByUserId({model, id, key, options}) {
+  static findAllByUserId({model, _id, key, options}) {
     // Method for finding all documents with a login user
     return async (req, res, next) => {
       const {success, docs, error} = await GeneralServices.findAllByUserId({
         model,
-        id,
+        _id,
         options,
       });
       if (!success) throw error;
@@ -70,11 +70,11 @@ module.exports = class GeneralController {
     };
   }
 
-  static updateById({model, id, key, data, options}) {
+  static updateById({model, _id, key, data, options}) {
     return async (req, res, next) => {
       const {success, doc, error} = await GeneralServices.updateById({
         model,
-        id,
+        _id,
         data,
         options,
       });
@@ -104,11 +104,11 @@ module.exports = class GeneralController {
     };
   }
 
-  static deleteById({model, id, key, options}) {
+  static deleteById({model, _id, key, options}) {
     return async (req, res, next) => {
       const {success, doc, error} = await GeneralServices.deleteById({
         model,
-        id,
+        _id,
         options,
       });
       if (!success) throw error;

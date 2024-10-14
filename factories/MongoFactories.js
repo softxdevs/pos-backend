@@ -69,14 +69,14 @@ module.exports.updateMany = async ({
 
 module.exports.updateById = async ({
   model,
-  id,
+  _id,
   data,
   session = null,
   options = {},
 }) => {
   return await this.updateOne({
     model,
-    query: {_id: id},
+    query: {_id},
     data,
     session,
     options,
@@ -114,10 +114,10 @@ module.exports.findAll = async ({model, options = {}}) =>
     options,
   });
 
-module.exports.findById = async ({model, id, options = {}}) =>
+module.exports.findById = async ({model, _id, options = {}}) =>
   await this.findOne({
     model,
-    query: {_id: id},
+    query: {_id},
     options,
   });
 
@@ -131,10 +131,10 @@ module.exports.delete = async ({model, query = {}, options = {}}) => {
   return {success, doc: deletedDoc, error};
 };
 
-module.exports.deleteById = async ({model, id, options = {}}) =>
+module.exports.deleteById = async ({model, _id, options = {}}) =>
   await this.delete({
     model,
-    query: {_id: id},
+    query: {_id},
     options,
   });
 

@@ -7,7 +7,6 @@ module.exports = class GeneralEntityFactory {
     omittedFieldsToInclude = [],
   }) {
     let fieldsToOmit = [
-      '_id',
       '__v',
       'password',
       'updatedAt',
@@ -19,7 +18,6 @@ module.exports = class GeneralEntityFactory {
       (field) => !omittedFieldsToInclude.includes(field)
     );
     const cleanObject = (obj) => ({
-      id: obj?._id,
       ...omit(obj, fieldsToOmit),
     });
 

@@ -13,6 +13,7 @@ const entitiesSchema = new Schema(
     timestamps: true,
     toObject: {virtuals: true, transform: transformSchema},
     toJSON: {virtuals: true, transform: transformSchema},
+    id: false,
   }
 );
 
