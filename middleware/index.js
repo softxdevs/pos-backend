@@ -5,7 +5,7 @@ const refreshTokenMiddleware = require('./refreshTokenMiddleware');
 const finalResponseMiddleware = require('./finalResponseMiddleware');
 const loggerMiddleware = require('./loggerMiddleware');
 const accessMiddleware = require('./accessMiddleware');
-const templateMiddleware = require('./preparedObjectMiddleware');
+const preparedObjectMiddleware = require('./preparedObjectMiddleware');
 
 module.exports = {
   authMiddleware,
@@ -15,5 +15,5 @@ module.exports = {
   finalResponseMiddleware,
   logger: loggerMiddleware, // logger.error() sounds more appropriate than loggerMiddleware.error() IMO.
   accessMiddleware,
-  templateMiddleware,
+  preparedObjectMiddleware,
 };
