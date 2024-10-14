@@ -35,6 +35,7 @@ const usersSchema = new Schema(
     timestamps: true,
     toObject: {virtuals: true, transform: transformSchema},
     toJSON: {virtuals: true, transform: transformSchema},
+    id: false,
   }
 );
 
@@ -60,7 +61,7 @@ usersSchema.methods = {
     return resetToken;
   },
   generateVerificationToken: function () {
-    const payload = {id: this._id, email: this.email};
+    const payload = {_id: this._id, email: this.email};
     const expiry = generalConstant.accountVerificationTokenExpiry;
     const verificationToken = jwtUtils.generateToken({payload, expiry});
 

@@ -23,8 +23,8 @@ module.exports = class UsersServices {
     return {success, user, error};
   }
 
-  static async getUserById({id}) {
-    const query = {_id: id};
+  static async getUserById({_id}) {
+    const query = {_id};
     const {
       success,
       doc: user,
@@ -118,7 +118,7 @@ module.exports = class UsersServices {
   }
 
   static async verifyUser({decodedToken}) {
-    const query = {_id: decodedToken.id};
+    const query = {_id: decodedToken._id};
     const update = {isVerified: true, $unset: {verificationToken: 1}};
 
     const {success, error} = await MongosFactory.updateOne({

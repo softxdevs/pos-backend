@@ -25,9 +25,9 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async findAllByUserId({model, id, options}) {
+  static async findAllByUserId({model, _id, options}) {
     // Method for finding all documents associated with a login user
-    let query = {user: id};
+    let query = {user: _id};
     return await MongosFactory.find({
       model,
       query,
@@ -36,7 +36,7 @@ module.exports = class GeneralServices {
   }
 
   static async findOne({model, query, options}) {
-    // query can be for example {_id: id} , {status: "active"}
+    // query can be for example {_id} , {status: "active"}
     return await MongosFactory.findOne({
       model,
       query,
@@ -44,10 +44,10 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async updateById({model, id, data, options, session}) {
+  static async updateById({model, _id, data, options, session}) {
     return await MongosFactory.updateById({
       model,
-      id,
+      _id,
       data,
       options,
       session,
@@ -62,10 +62,10 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async deleteById({model, id, options}) {
+  static async deleteById({model, _id, options}) {
     return await MongosFactory.deleteById({
       model,
-      id,
+      _id,
       options,
     });
   }
