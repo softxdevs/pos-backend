@@ -74,11 +74,9 @@ module.exports.updateById = async ({
   session = null,
   options = {},
 }) => {
-  const query = {_id: id};
-
   return await this.updateOne({
     model,
-    query,
+    query: {_id: id},
     data,
     session,
     options,
