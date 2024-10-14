@@ -6,7 +6,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user already registered',
       statusCode: 400,
-      err: {type: userErrorsTypes.userAlreadyRegistered.value},
+      error: {type: userErrorsTypes.userAlreadyRegistered.value},
     });
   }
 
@@ -14,7 +14,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user not found',
       statusCode: 404,
-      err: {type: userErrorsTypes.userNotFound.value},
+      error: {type: userErrorsTypes.userNotFound.value},
     });
   }
 
@@ -22,7 +22,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'wrong credentials',
       statusCode: 401,
-      err: {type: userErrorsTypes.wrongEmailOrPassword.value},
+      error: {type: userErrorsTypes.wrongEmailOrPassword.value},
     });
   }
 
@@ -31,7 +31,7 @@ module.exports = class UsersErrorsFactory {
       message:
         'Token is either expired or is invalid. Please create a new token and try again',
       statusCode: 400,
-      err: {type: userErrorsTypes.invalidResetToken.value},
+      error: {type: userErrorsTypes.invalidResetToken.value},
     });
   }
 
@@ -40,7 +40,7 @@ module.exports = class UsersErrorsFactory {
       message:
         'Password reset failed. Either the reset link is already used or the user is deleted',
       statusCode: 400,
-      err: {type: userErrorsTypes.passwordResetFailed.value},
+      error: {type: userErrorsTypes.passwordResetFailed.value},
     });
   }
 
@@ -48,7 +48,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'User Not Verified',
       statusCode: 403,
-      err: {
+      error: {
         type: userErrorsTypes.userNotVerified.value,
       },
     });
@@ -58,7 +58,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user already verified',
       statusCode: 400,
-      err: {type: userErrorsTypes.userAlreadyVerified.value},
+      error: {type: userErrorsTypes.userAlreadyVerified.value},
     });
   }
 };
