@@ -2,27 +2,46 @@ const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
 
 module.exports = class GeneralController {
-  static create({model, key, options}) {
+  static create({model, key, data, options}) {
     return async (req, res, next) => {
-      const data = req.body;
-      const {doc, error} = await GeneralServices.create({
-        data,
+      const {success, doc, error} = await GeneralServices.create({
         model,
+        data,
         options,
       });
-
       if (doc) {
         next(GeneralResponsesFactory.dataSavedSuccessfully({data: doc, key}));
       }
-      if (error) throw error;
+      if (!success) throw error;
+    };
+  }
+
+  static find({model, query, key, options}) {
+    // Method for finding all documents without a login user
+    return async (req, res, next) => {
+      const {success, docs, error} = await GeneralServices.find({
+        model,
+        query,
+        options,
+      });
+      if (!success) throw error;
+      if (docs) {
+        next(
+          GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
+        );
+      } else {
+        next(GeneralErrorsFactory.notFoundErr());
+      }
     };
   }
 
   static findAll({model, key, options}) {
-    // Method for finding all documents without a login user
     return async (req, res, next) => {
-      const {docs, error} = await GeneralServices.findAll({model, options});
-      if (error) throw error;
+      const {success, docs, error} = await GeneralServices.findAll({
+        model,
+        options,
+      });
+      if (!success) throw error;
       if (docs) {
         next(
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
@@ -32,14 +51,15 @@ module.exports = class GeneralController {
       }
     };
   }
-  static findAllByUserId({model, key}) {
+  static findAllByUserId({model, id, key, options}) {
     // Method for finding all documents with a login user
     return async (req, res, next) => {
-      const {docs, error} = await GeneralServices.findAllByUserId({
+      const {success, docs, error} = await GeneralServices.findAllByUserId({
         model,
-        user: req.jwtToken.user.id,
+        id,
+        options,
       });
-      if (error) throw error;
+      if (!success) throw error;
       if (docs) {
         next(
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
@@ -50,17 +70,15 @@ module.exports = class GeneralController {
     };
   }
 
-  static updateById({model, key, options}) {
+  static updateById({model, id, key, data, options}) {
     return async (req, res, next) => {
-      let query = {_id: req.params.id};
-      const data = req.body;
-      const {doc, error} = await GeneralServices.updateById({
-        query,
+      const {success, doc, error} = await GeneralServices.updateById({
         model,
+        id,
         data,
         options,
       });
-      if (error) throw error;
+      if (!success) throw error;
       if (!doc) {
         next(GeneralErrorsFactory.notFoundErr());
       } else {
@@ -69,15 +87,31 @@ module.exports = class GeneralController {
     };
   }
 
-  static delete({model, key, options}) {
+  static delete({model, query, key, options}) {
     return async (req, res, next) => {
-      const {id} = req.params;
-      const {doc, error} = await GeneralServices.delete({
-        id,
+      const {success, doc, error} = await GeneralServices.delete({
         model,
+        query,
         options,
       });
-      if (error) throw error;
+      if (!success) throw error;
+
+      if (!doc) {
+        next(GeneralErrorsFactory.notFoundErr());
+      } else {
+        next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
+      }
+    };
+  }
+
+  static deleteById({model, id, key, options}) {
+    return async (req, res, next) => {
+      const {success, doc, error} = await GeneralServices.deleteById({
+        model,
+        id,
+        options,
+      });
+      if (!success) throw error;
 
       if (!doc) {
         next(GeneralErrorsFactory.notFoundErr());

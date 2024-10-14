@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {usersConstants, generalConstant} = require('../constants');
-const {transformSchema} = require('../utils/transformSchema');
+const {transformSchema} = require('../utils/mongoTransformUtils');
 
 const Schema = mongoose.Schema;
 

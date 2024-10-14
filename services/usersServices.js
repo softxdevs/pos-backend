@@ -2,6 +2,7 @@ const {MongosFactory} = require('../factories');
 const UsersModel = require('../models/UsersModel');
 
 const {passwordsUtils} = require('../utils');
+const {asyncTryCatch, tryCatch} = require('../utils/tryCatchUtils');
 
 module.exports = class UsersServices {
   static async getUserByEmail({email, isPasswordRequired = false}) {
@@ -9,136 +10,123 @@ module.exports = class UsersServices {
       omittedFieldsToInclude: !isPasswordRequired ? [] : ['password'],
     };
 
-    try {
-      const query = {email: email.toLowerCase()};
-      const {doc: user} = await MongosFactory.findOne(
-        UsersModel,
-        query,
-        '',
-        options
-      );
-      return user;
-    } catch (err) {
-      return {success: false, err};
-    }
+    const query = {email: email.toLowerCase()};
+    const {
+      success,
+      doc: user,
+      error,
+    } = await MongosFactory.findOne({
+      model: UsersModel,
+      query,
+      options,
+    });
+    return {success, user, error};
   }
 
   static async getUserById({id}) {
-    try {
-      const query = {_id: id};
-      const {doc: user, success} = await MongosFactory.findOne(
-        UsersModel,
-        query
-      );
+    const query = {_id: id};
+    const {
+      success,
+      doc: user,
+      error,
+    } = await MongosFactory.findOne({
+      model: UsersModel,
+      query,
+    });
 
-      return {success, user};
-    } catch (err) {
-      return {success: false, err};
-    }
+    return {success, user, error};
   }
 
   static async createUser({data}) {
-    try {
-      data.email = data.email.toLowerCase();
-      // remove password encryption from here because we have to define password encryption in user model pre save middleware
+    data.email = data.email.toLowerCase();
+    // remove password encryption from here because we have to define password encryption in user model pre save middleware
+    const {
+      success,
+      response: user,
+      error,
+    } = await asyncTryCatch(async () => await UsersModel.create(data)); // can't use mongooseFactory here because we need the user to generate the verification token for them.
 
-      const user = await UsersModel.create(data); // can't use mongooseFactory here because we need the user to generate the verification token for them.
+    user.generateVerificationToken();
+    await user.save();
 
-      user.generateVerificationToken();
-      await user.save();
-
-      return {success: true, user};
-    } catch (err) {
-      return {success: false, err};
-    }
+    return {success, user, error};
   }
 
   static async verifyUserPassword({inputPassword, dbPassword}) {
-    try {
-      const isCorrectPassword = await passwordsUtils.verify({
-        inputPassword,
-        dbPassword,
-      });
-      return {
-        success: isCorrectPassword,
-      };
-    } catch (err) {
-      return {
-        success: false,
-        err,
-      };
-    }
+    const {success, response, error} = await asyncTryCatch(
+      async () => await passwordsUtils.verify({inputPassword, dbPassword})
+    );
+    return {success, isPasswordVerified: response, error};
   }
 
   static async resetPassword({resetArgs: {email, newPassword, token}}) {
-    try {
-      const password = await passwordsUtils.saltHashPassword({
-        password: newPassword,
-      });
-      const query = {email, loginResetToken: token};
-      const update = {password, $unset: {loginResetToken: 1}};
+    const {response: password} = await asyncTryCatch(async () =>
+      passwordsUtils.saltHashPassword({password: newPassword})
+    );
 
-      const res = await MongosFactory.updateOne(UsersModel, query, update);
+    const query = {email, loginResetToken: token};
+    const update = {password, $unset: {loginResetToken: 1}};
 
-      return {success: res.success, user: res.doc};
-    } catch (err) {
-      return {success: false, err};
-    }
+    const {
+      success,
+      doc: user,
+      error,
+    } = await MongosFactory.updateOne({
+      model: UsersModel,
+      query,
+      data: update,
+    });
+
+    return {success, user, error};
   }
 
   static async setPermissions({userId, permissions}, session) {
-    try {
-      const query = {_id: userId};
-      const update = {};
+    const query = {_id: userId};
+    const update = {};
+    const addPermission = ({entityType, entityId, accessLevelsToSet}) => {
+      update[`${entityType}.${entityId}`] = accessLevelsToSet;
+    };
 
-      const addPermission = ({entityType, entityId, accessLevelsToSet}) => {
-        update[`${entityType}.${entityId}`] = accessLevelsToSet;
-      };
+    if (Array.isArray(permissions)) permissions.forEach(addPermission);
+    else addPermission(permissions);
 
-      if (Array.isArray(permissions)) permissions.forEach(addPermission);
-      else addPermission(permissions);
+    const {
+      success,
+      doc: user,
+      error,
+    } = await MongosFactory.updateOne({
+      model: UsersModel,
+      query,
+      data: update,
+      session,
+    });
 
-      const res = await MongosFactory.updateOne(
-        UsersModel,
-        query,
-        update,
-        session
-      );
-      const {doc: user, success} = res;
-
-      return {success, user};
-    } catch (err) {
-      return {success: false, err};
-    }
+    return {success, user, error};
   }
 
   static async removePermissions({mapKey}) {
-    try {
-      const query = {[mapKey]: {$exists: true}};
-      const update = {$unset: {[mapKey]: 1}};
+    const query = {[mapKey]: {$exists: true}};
+    const update = {$unset: {[mapKey]: 1}};
 
-      const res = await MongosFactory.updateMany(UsersModel, query, update);
+    const {success, error} = await MongosFactory.updateMany({
+      model: UsersModel,
+      query,
+      data: update,
+    });
 
-      return {success: res.success};
-    } catch (err) {
-      return {success: false, err};
-    }
+    return {success, error};
   }
 
   static async verifyUser({decodedToken}) {
-    try {
-      const query = {_id: decodedToken.id};
-      const update = {isVerified: true, $unset: {verificationToken: 1}};
+    const query = {_id: decodedToken.id};
+    const update = {isVerified: true, $unset: {verificationToken: 1}};
 
-      const {success} = await MongosFactory.updateOne(
-        UsersModel,
-        query,
-        update
-      );
+    const {success, error} = await MongosFactory.updateOne({
+      model: UsersModel,
+      query,
+      data: update,
+    });
 
-      return {success};
-    } catch (err) {
-      return {success: false, err};
-    }
+    return {success, error};
   }
 };

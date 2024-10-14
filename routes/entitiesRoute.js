@@ -10,40 +10,54 @@ const singularKey = 'entity';
 const pluralKey = 'entity';
 
 const options = {
-  omittedFieldsToInclude: [''], //Pass key name you want to include in response like createdAt for sorting
-  extraFieldsToOmit: [''], //Pass Key name you want to remove from the response
+  fieldsInclusion: {
+    omit: [''], //Pass Key name you want to remove from the response
+    include: [''], //Pass key name you want to include in response like createdAt for sorting
+  },
+  populateFields: '',
 };
 
 router.post(
   '/',
   validatorMiddleware(entitiesSchema.validateCreateEntityBody),
-  catchAsync(
-    GeneralController.create({model: EntitiesModel, key: singularKey, options})
-  )
+  catchAsync((req, res, next) => {
+    return GeneralController.create({
+      model: EntitiesModel,
+      key: singularKey,
+      data: req.body,
+    })(req, res, next);
+  })
 );
+
 router.get(
   '/',
-  catchAsync(
-    GeneralController.findAll({model: EntitiesModel, key: pluralKey, options})
-  )
+  catchAsync(GeneralController.findAll({model: EntitiesModel, key: pluralKey}))
 );
+
 router.delete(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
-  catchAsync(
-    GeneralController.delete({model: EntitiesModel, key: singularKey, options})
-  )
+  catchAsync((req, res, next) => {
+    GeneralController.deleteById({
+      model: EntitiesModel,
+      id: req.params.id,
+      key: singularKey,
+    })(req, res, next);
+  })
 );
+
 router.patch(
   '/:id',
   validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
   validatorMiddleware(entitiesSchema.validateUpdateEntityBody),
-  catchAsync(
+  catchAsync((req, res, next) => {
     GeneralController.updateById({
       model: EntitiesModel,
+      id: req.params.id,
       key: singularKey,
-      options,
-    })
-  )
+      data: req.body,
+    })(req, res, next);
+  })
 );
+
 module.exports = router;

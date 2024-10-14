@@ -1,75 +1,147 @@
-const {transformData} = require('../utils/transformSchema');
+const {transformData} = require('../utils/mongoTransformUtils');
+const {asyncTryCatch} = require('../utils/tryCatchUtils');
+function cleanDataWithOptions({success, response, options = {}}) {
+  const fieldsInclusion = options?.fieldsInclusion || {};
 
-module.exports.create = async (model, data, session, options = {}) => {
-  let savedData;
-
-  if (Array.isArray(data)) {
-    savedData = await model.create(data, {session});
-  } else {
-    const doc = new model(data);
-    savedData = await doc.save({session});
+  if (
+    success &&
+    response &&
+    (fieldsInclusion?.omit?.length || fieldsInclusion?.include?.length)
+  ) {
+    return transformData({doc: response, options});
   }
+  return response;
+}
 
-  if (savedData) {
-    savedData = transformData({doc: savedData, options});
-  }
+module.exports.create = async ({model, data, session = null, options = {}}) => {
+  let savedData = null;
 
-  return {success: !!savedData, doc: savedData};
+  const {success, error, response} = await asyncTryCatch(async () => {
+    if (Array.isArray(data)) {
+      return await model.create(data, {session});
+    } else {
+      const doc = new model(data);
+      return await doc.save({session});
+    }
+  });
+
+  savedData = cleanDataWithOptions({success, response, options});
+  return {success, doc: savedData, error};
 };
 
-module.exports.updateOne = async (
+module.exports.updateOne = async ({
   model,
-  query,
+  query = {},
   data,
-  session,
-  options = {}
-) => {
+  session = null,
+  options = {},
+}) => {
   const updateArgs = {new: true, session};
-  let updatedDoc = await model.findOneAndUpdate(query, data, updateArgs);
+  const popOpts = options?.populateFields;
 
-  if (updatedDoc) {
-    updatedDoc = transformData({doc: updatedDoc, options});
-  }
-  return {success: true, doc: updatedDoc};
+  let updatedDoc = null;
+
+  const {success, error, response} = await asyncTryCatch(
+    async () =>
+      await model
+        .findOneAndUpdate(query, data, updateArgs)
+        .populate(popOpts || '')
+  );
+
+  updatedDoc = cleanDataWithOptions({success, response, options});
+  return {success, doc: updatedDoc, error};
 };
 
-module.exports.updateMany = async (model, query, data, session) => {
+module.exports.updateMany = async ({
+  model,
+  query = {},
+  data,
+  session = null,
+}) => {
   const updateArgs = {new: true, session};
-  const updatedDocs = await model.updateMany(query, data, updateArgs);
-  let docs = [];
 
-  if (updatedDocs.length > 0) {
-    docs = {data: updatedDocs};
-  }
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.updateMany(query, data, updateArgs)
+  );
 
-  return {success: true, docs};
+  return {success, error, response};
 };
 
-module.exports.findOne = async (model, query, popOpts, options = {}) => {
-  let doc = await model.findOne(query).populate(popOpts || '');
-
-  if (doc) {
-    doc = transformData({doc, options});
-  }
-  return {success: true, doc};
+module.exports.updateById = async ({
+  model,
+  id,
+  data,
+  session = null,
+  options = {},
+}) => {
+  return await this.updateOne({
+    model,
+    query: {_id: id},
+    data,
+    session,
+    options,
+  });
 };
 
-module.exports.find = async (model, query, options = {}) => {
-  let docs = await model.find(query);
+module.exports.findOne = async ({model, query = {}, options = {}}) => {
+  let doc = null;
+  const popOpts = options?.populateFields;
 
-  if (docs?.length > 0) {
-    docs = transformData({doc: docs, options});
-  }
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.findOne(query).populate(popOpts || '')
+  );
 
-  return {success: true, docs};
+  doc = cleanDataWithOptions({success, response, options});
+  return {success, doc, error};
 };
 
-module.exports.delete = async (model, id, options = {}) => {
-  let deletedDoc = await model.findOneAndDelete({_id: id});
+module.exports.find = async ({model, query = {}, options = {}}) => {
+  let docs = null;
+  const popOpts = options?.populateFields;
 
-  if (deletedDoc) {
-    deletedDoc = transformData({doc: deletedDoc, options});
-  }
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.find(query).populate(popOpts || '')
+  );
 
-  return {success: true, doc: deletedDoc};
+  docs = cleanDataWithOptions({success, response, options});
+  return {success, docs, error};
+};
+
+module.exports.findAll = async ({model, options = {}}) =>
+  await this.find({
+    model,
+    query: {},
+    options,
+  });
+
+module.exports.findById = async ({model, id, options = {}}) =>
+  await this.findOne({
+    model,
+    query: {_id: id},
+    options,
+  });
+
+module.exports.delete = async ({model, query = {}, options = {}}) => {
+  let deletedDoc = null;
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.findOneAndDelete(query)
+  );
+
+  deletedDoc = cleanDataWithOptions({success, response, options});
+  return {success, doc: deletedDoc, error};
+};
+
+module.exports.deleteById = async ({model, id, options = {}}) =>
+  await this.delete({
+    model,
+    query: {_id: id},
+    options,
+  });
+
+module.exports.deleteMany = async ({model, query = {}, options = {}}) => {
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.deleteMany(query)
+  );
+
+  return {success, error, response};
 };

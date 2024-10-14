@@ -13,25 +13,36 @@ module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
 
-    let isUserFound = await UsersServices.getUserByEmail({email: data.email});
+    let {
+      success: isSuccessful,
+      user: isUserFound,
+      error,
+    } = await UsersServices.getUserByEmail({email: data.email});
+
+    if (!isSuccessful) throw error;
+
     if (isUserFound) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
-    const {success, err, user} = await UsersServices.createUser({data});
+    const {
+      success,
+      user,
+      error: creationError,
+    } = await UsersServices.createUser({data});
 
     if (success) {
       await actions.users.verifyUser({user});
       return next(UsersResponsesFactory.userRegisteredSuccessfully());
-    } else throw err;
+    } else throw creationError;
   }
 
   static async getLoggedInUserInformation(req, res, next) {
-    const {success, err, user} = await UsersServices.getUserById({
+    const {success, user, error} = await UsersServices.getUserById({
       id: req.jwtToken.user.id,
     });
 
-    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+    if (!success) throw error;
 
-    if (!success) throw err;
+    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
 
     return next(
       UsersResponsesFactory.singleUserInfoRetrievedRes({
@@ -43,24 +54,35 @@ module.exports = class UsersController {
   static async loginUser(req, res, next) {
     const inputData = req.body;
 
-    const userToLogin = await UsersServices.getUserByEmail({
+    const {
+      success: isSuccessful,
+      user: userToLogin,
+      error,
+    } = await UsersServices.getUserByEmail({
       email: inputData.email,
       isPasswordRequired: true,
     });
 
+    if (!isSuccessful) throw error;
+
     if (!userToLogin) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
 
-    const {success, err} = await UsersServices.verifyUserPassword({
+    const {
+      success,
+      isPasswordVerified,
+      error: verificationError,
+    } = await UsersServices.verifyUserPassword({
       inputPassword: inputData.password,
       dbPassword: userToLogin.password,
     });
 
-    if (!success) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+    if (!success) throw verificationError;
+
+    if (!isPasswordVerified)
+      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
 
     if (!userToLogin.isVerified)
       return next(UsersErrorsFactory.userNotVerifiedErr());
-
-    if (err) throw err;
 
     userToLogin.password = undefined;
 
@@ -73,7 +95,12 @@ module.exports = class UsersController {
   }
 
   static async forgetPassword(req, res, next) {
-    const user = await UsersServices.getUserByEmail({email: req.body.email});
+    const {success, user, error} = await UsersServices.getUserByEmail({
+      email: req.body.email,
+    });
+
+    if (!success) throw error;
+
     if (!user) return next(UsersErrorsFactory.userNotFoundErr());
 
     const resetToken = user.generateResetToken();
@@ -100,7 +127,11 @@ module.exports = class UsersController {
     if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
 
     const resetArgs = {email: decodedToken.email, newPassword, token};
-    const {user} = await UsersServices.resetPassword({resetArgs});
+    const {success, user, error} = await UsersServices.resetPassword({
+      resetArgs,
+    });
+
+    if (!success) throw error;
 
     if (!user) return next(UsersErrorsFactory.loginResetTokenUserErr());
 
@@ -118,23 +149,33 @@ module.exports = class UsersController {
     const decodedToken = jwtUtils.verifyToken({token});
     if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
 
-    const {user} = await UsersServices.getUserById({
+    const {
+      success: isUserFound,
+      user,
+      error,
+    } = await UsersServices.getUserById({
       id: decodedToken.id,
     });
+
+    if (!isUserFound) throw error;
 
     if (user.isVerified)
       return next(UsersErrorsFactory.userAlreadyVerifiedErr());
 
-    const {success, err} = await UsersServices.verifyUser({decodedToken});
+    const {success, error: verificationError} = await UsersServices.verifyUser({
+      decodedToken,
+    });
 
     if (success) return next(UsersResponsesFactory.userVerifiedSuccessfully());
-    else throw err;
+    else throw verificationError;
   }
 
   static async regenerateVerifyToken(req, res, next) {
     const {email} = req.body;
 
-    const user = await UsersServices.getUserByEmail({email});
+    const {success, user, error} = await UsersServices.getUserByEmail({email});
+
+    if (!success) throw error;
 
     if (!user?.verificationToken)
       return next(GeneralErrorsFactory.badRequestErr());

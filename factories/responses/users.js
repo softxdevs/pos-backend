@@ -1,6 +1,7 @@
 const config = require('config');
 
 const AppResponse = require('./AppResponse');
+const {userSuccessTypes} = require('../../constants/responses/success/users');
 
 module.exports = class UsersResponsesFactory {
   constructor() {}
@@ -9,7 +10,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       message: 'User registered successfully',
       statusCode: 201,
-      body: {},
+      body: {type: userSuccessTypes.userRegisteredSuccessfully.value},
     });
   }
 
@@ -17,7 +18,11 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       message: 'User logged in successfully',
       statusCode: 200,
-      body: {user, isLoginRequest},
+      body: {
+        user,
+        isLoginRequest,
+        type: userSuccessTypes.userLoggedInSuccessfully.value,
+      },
     });
   }
 
@@ -25,7 +30,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       message: 'User info retrieved successfully',
       statusCode: 200,
-      body: user,
+      body: {user, type: userSuccessTypes.UserInfoRetrievedRes.value},
     });
   }
 
@@ -33,7 +38,11 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       message: 'Reset password link sent successfully',
       statusCode: 200,
-      body: {resetToken, resetUrl},
+      body: {
+        resetToken,
+        resetUrl,
+        type: userSuccessTypes.resetPasswordLinkGeneratedSuccessfully.value,
+      },
     });
   }
 
@@ -41,7 +50,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       statusCode: 200,
       message: 'Password reset successfully',
-      body: {},
+      body: {type: userSuccessTypes.passwordResetSuccessfully.value},
     });
   }
 
@@ -49,7 +58,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       statusCode: 200,
       message: 'Logout successfully',
-      body: {},
+      body: {type: userSuccessTypes.logoutSuccessfully.value},
     });
   }
 
@@ -57,7 +66,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       statusCode: 200,
       message: 'User verified successfully',
-      body: {},
+      body: {type: userSuccessTypes.userVerifiedSuccessfully.value},
     });
   }
 
@@ -65,7 +74,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       statusCode: 200,
       message: 'Email Verification sent successfully',
-      body: {},
+      body: {type: userSuccessTypes.verificationEmailSentSuccessfully.value},
     });
   }
 };
