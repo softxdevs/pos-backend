@@ -38,71 +38,56 @@ module.exports = class UsersServices {
     return {success, user, error};
   }
 
-  static async createUser({ data }) {
-    const session = await mongoose.startSession();
-    session.startTransaction();
-
+  static async createUser({ data, session }) {
     const userResult = await MongosFactory.create({
       model: UsersModel,
       data,
       session,
     });
-
+  
     if (!userResult.success) {
-      await session.abortTransaction();
-      session.endSession();
       return { success: false, error: userResult.error };
     }
     const newUser = userResult.doc;
-
-    newUser.generateVerificationToken();
+  
     const tokenResult = await MongosFactory.updateOne({
       model: UsersModel,
       query: { _id: newUser._id },
       data: newUser,
       session,
     });
-
+  
     if (!tokenResult.success) {
-      await session.abortTransaction();
-      session.endSession();
       return { success: false, error: tokenResult.error };
     }
-
-    const organizationData = {
-      organizationName: `${data.firstName}'s Organization`,
-      creatorId: newUser._id,
-    };
+  
+    return { success: true, user: newUser };
+  }
+  
+  static async createUserOrganization({ userId, organizationData, session }) {
     const orgResult = await MongosFactory.create({
       model: OrganizationsModel,
       data: organizationData,
       session,
     });
-
+  
     if (!orgResult.success) {
-      await session.abortTransaction();
-      session.endSession();
       return { success: false, error: orgResult.error };
     }
-    const organization = orgResult.doc;
-
+  
     const linkResult = await MongosFactory.updateOne({
       model: UsersModel,
-      query: { _id: newUser._id },
-      data: { organizationId: organization._id },
+      query: { _id: userId },
+      data: { organizationId: orgResult.doc._id },
       session,
     });
-
+  
     if (!linkResult.success) {
-      await session.abortTransaction();
-      session.endSession();
       return { success: false, error: linkResult.error };
     }
-
-    await session.commitTransaction();
-    session.endSession();
-    return { success: true, user: newUser };
-  }
+  
+    return { success: true };
+  }  
 
   static async verifyUserPassword({inputPassword, dbPassword}) {
     const {success, response, error} = await asyncTryCatch(
