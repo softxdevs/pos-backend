@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const {transformSchema} = require('../utils/transformSchema');
+const {transformSchema} = require('../utils/mongoTransformUtils');
 const {Schema} = mongoose;
 
 const organizationsSchema = new Schema(
@@ -9,8 +9,9 @@ const organizationsSchema = new Schema(
       required: true,
     },
     creatorId: {
-        type: String,
+        type: Schema.Types.ObjectId,
         required: true,
+        ref: 'Users',
       },
   },
   {

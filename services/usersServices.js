@@ -42,36 +42,66 @@ module.exports = class UsersServices {
     const session = await mongoose.startSession();
     session.startTransaction();
 
-    const { success, response: user, error } = await asyncTryCatch(async () => {
-        data.email = data.email.toLowerCase();
-
-        const user = await UsersModel.create([data], { session });
-        
-        user[0].generateVerificationToken();
-        await user[0].save({ session });
-
-        const organizationData = {
-            organizationName: `${data.firstName}'s Organization`,
-            creatorId: user[0]._id.toString(),
-        };
-        await OrganizationsModel.create([organizationData], { session });
-
-        user[0].isOrganizationId = true;
-        await user[0].save({ session });
-
-        await session.commitTransaction();
-        session.endSession();
-
-        return user[0];
+    const userResult = await MongosFactory.create({
+      model: UsersModel,
+      data,
+      session,
     });
 
-    if (!success) {
-        await session.abortTransaction();
-        session.endSession();
-        return { success: false, error };
+    if (!userResult.success) {
+      await session.abortTransaction();
+      session.endSession();
+      return { success: false, error: userResult.error };
+    }
+    const newUser = userResult.doc;
+
+    newUser.generateVerificationToken();
+    const tokenResult = await MongosFactory.updateOne({
+      model: UsersModel,
+      query: { _id: newUser._id },
+      data: newUser,
+      session,
+    });
+
+    if (!tokenResult.success) {
+      await session.abortTransaction();
+      session.endSession();
+      return { success: false, error: tokenResult.error };
     }
 
-    return { success: true, user };
+    const organizationData = {
+      organizationName: `${data.firstName}'s Organization`,
+      creatorId: newUser._id,
+    };
+    const orgResult = await MongosFactory.create({
+      model: OrganizationsModel,
+      data: organizationData,
+      session,
+    });
+
+    if (!orgResult.success) {
+      await session.abortTransaction();
+      session.endSession();
+      return { success: false, error: orgResult.error };
+    }
+    const organization = orgResult.doc;
+
+    const linkResult = await MongosFactory.updateOne({
+      model: UsersModel,
+      query: { _id: newUser._id },
+      data: { organizationId: organization._id },
+      session,
+    });
+
+    if (!linkResult.success) {
+      await session.abortTransaction();
+      session.endSession();
+      return { success: false, error: linkResult.error };
+    }
+
+    await session.commitTransaction();
+    session.endSession();
+    return { success: true, user: newUser };
   }
 
   static async verifyUserPassword({inputPassword, dbPassword}) {

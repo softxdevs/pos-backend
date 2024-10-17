@@ -12,6 +12,7 @@ const {jwtUtils} = require('../utils');
 module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
+    data.email = data.email.toLowerCase();
 
     let {
       success: isSuccessful,

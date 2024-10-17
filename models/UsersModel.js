@@ -27,9 +27,9 @@ const usersSchema = new Schema(
       minlength: 6,
       maxlength: 2048,
     },
-    isOrganizationId: {
-      type: Boolean,
-      default: false
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
