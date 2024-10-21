@@ -33,7 +33,7 @@ module.exports.ddosProtectionMiddleware = async (req, _, next) => {
   }
 
   if (ipData.blockedUntil && currentTime < ipData.blockedUntil) {
-    return next(GeneralErrorsFactory.tooManyRequestsErr('Too many requests. You have been temporarily blocked.'));
+    return next(GeneralErrorsFactory.tooManyRequestsErr());
   }
 
   if (currentTime - ipData.firstRequestTime < WINDOW_SIZE_IN_MS) {
@@ -42,7 +42,7 @@ module.exports.ddosProtectionMiddleware = async (req, _, next) => {
     if (ipData.requestCount > MAX_REQUESTS) {
       ipData.blockedUntil = currentTime + BLOCK_DURATION_IN_MS;
       requestCounts.set(clientIP, ipData);
-      return next(GeneralErrorsFactory.tooManyRequestsErr('Too many requests. You have been temporarily blocked.'));
+      return next(GeneralErrorsFactory.tooManyRequestsErr());
     }
   } else {
     ipData.requestCount = 1;
