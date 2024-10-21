@@ -48,4 +48,12 @@ module.exports = class GeneralErrorsFactory {
       statusCode: 400,
     });
   }
+
+  static tooManyRequestsErr() {
+    return new AppError({
+      message: 'Too many requests. You are temporarily blocked.',
+      error: {type: generalErrorTypes.temporarilyBlocked.value},
+      statusCode: 500,
+    });
+  }
 };

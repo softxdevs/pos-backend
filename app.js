@@ -10,6 +10,7 @@ const {
   refreshTokenMiddleware,
   finalResponseMiddleware,
   errorMiddleware,
+  ddosProtectionMiddleware,
 } = require('./middleware');
 const {checkCorsOrigin} = require('./utils');
 
@@ -38,6 +39,7 @@ app.use(
     credentials: true,
   })
 );
+app.use(ddosProtectionMiddleware);
 
 v1.prepareV1Routes(app);
 

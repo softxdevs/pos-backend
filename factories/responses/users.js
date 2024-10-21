@@ -77,4 +77,12 @@ module.exports = class UsersResponsesFactory {
       body: {type: userSuccessTypes.verificationEmailSentSuccessfully.value},
     });
   }
+
+  static findUserIpResponse() {
+    return new AppResponse({
+      statusCode: 200,
+      message: 'IP Address',
+      body: {type: userSuccessTypes.ipSendInResponse.value},
+    });
+  }
 };
