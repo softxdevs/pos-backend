@@ -187,12 +187,4 @@ module.exports = class UsersController {
 
     next(UsersResponsesFactory.resendVerificationEmail());
   }
-
-  static async ipController(req, res, next) {
-    let clientIP = req.ip;
-    if (clientIP.startsWith('::ffff:')) {
-      clientIP = clientIP.split(':').pop();
-    }
-    return next(UsersResponsesFactory.findUserIpResponse());
-  }
 };

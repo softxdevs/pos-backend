@@ -23,7 +23,4 @@ module.exports.userSuccessTypes = {
   verificationEmailSentSuccessfully: {
     value: 'VERIFICATION_EMAIL_SENT_SUCCESSFULLY',
   },
-  ipSendInResponse: {
-    value: 'IP_SEND_IN_RESPONSE',
-  },
 };
