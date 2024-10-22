@@ -17,4 +17,7 @@ module.exports.generalErrorTypes = {
   invalidObjectId: {
     value: 'INVALID_OBJECT_ID',
   },
+  temporarilyBlocked: {
+    value: 'TEMPORARILY_BLOCKED_REQUEST_LIMIT_EXCEEDED.',
+  },
 };

@@ -6,6 +6,7 @@ const finalResponseMiddleware = require('./finalResponseMiddleware');
 const loggerMiddleware = require('./loggerMiddleware');
 const accessMiddleware = require('./accessMiddleware');
 const preparedObjectMiddleware = require('./preparedObjectMiddleware');
+const { ddosProtectionMiddleware } = require('./dedosPreventionMiddleware');
 
 module.exports = {
   authMiddleware,
@@ -16,4 +17,5 @@ module.exports = {
   logger: loggerMiddleware, // logger.error() sounds more appropriate than loggerMiddleware.error() IMO.
   accessMiddleware,
   preparedObjectMiddleware,
+  ddosProtectionMiddleware,
 };

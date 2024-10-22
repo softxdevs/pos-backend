@@ -10,6 +10,7 @@ const {
   refreshTokenMiddleware,
   finalResponseMiddleware,
   errorMiddleware,
+  ddosProtectionMiddleware,
 } = require('./middleware');
 const {corsOrigins} = require('./utils');
 
