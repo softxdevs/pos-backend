@@ -1,6 +1,7 @@
 const {MongosFactory} = require('../factories');
 const UsersModel = require('../models/UsersModel');
-
+const OrganizationsModel = require('../models/OrganizationsModel');
+const mongoose = require('mongoose');
 const {passwordsUtils} = require('../utils');
 const {asyncTryCatch, tryCatch} = require('../utils/tryCatchUtils');
 
@@ -37,20 +38,56 @@ module.exports = class UsersServices {
     return {success, user, error};
   }
 
-  static async createUser({data}) {
-    data.email = data.email.toLowerCase();
-    // remove password encryption from here because we have to define password encryption in user model pre save middleware
-    const {
-      success,
-      response: user,
-      error,
-    } = await asyncTryCatch(async () => await UsersModel.create(data)); // can't use mongooseFactory here because we need the user to generate the verification token for them.
-
-    user.generateVerificationToken();
-    await user.save();
-
-    return {success, user, error};
+  static async createUser({ data, session }) {
+    const userResult = await MongosFactory.create({
+      model: UsersModel,
+      data,
+      session,
+    });
+  
+    if (!userResult.success) {
+      return { success: false, error: userResult.error };
+    }
+    const newUser = userResult.doc;
+  
+    const tokenResult = await MongosFactory.updateOne({
+      model: UsersModel,
+      query: { _id: newUser._id },
+      data: newUser,
+      session,
+    });
+  
+    if (!tokenResult.success) {
+      return { success: false, error: tokenResult.error };
+    }
+  
+    return { success: true, user: newUser };
   }
+  
+  static async createUserOrganization({ userId, organizationData, session }) {
+    const orgResult = await MongosFactory.create({
+      model: OrganizationsModel,
+      data: organizationData,
+      session,
+    });
+  
+    if (!orgResult.success) {
+      return { success: false, error: orgResult.error };
+    }
+  
+    const linkResult = await MongosFactory.updateOne({
+      model: UsersModel,
+      query: { _id: userId },
+      data: { organizationId: orgResult.doc._id },
+      session,
+    });
+  
+    if (!linkResult.success) {
+      return { success: false, error: linkResult.error };
+    }
+  
+    return { success: true };
+  }  
 
   static async verifyUserPassword({inputPassword, dbPassword}) {
     const {success, response, error} = await asyncTryCatch(
