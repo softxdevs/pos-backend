@@ -1,6 +1,7 @@
 const swaggerUi = require('swagger-ui-express');
 const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerConstants = require('./constants/swaggerConstants');
+const config = require('config');
 
 const options = {
   definition: {
@@ -11,14 +12,19 @@ const options = {
       description: swaggerConstants.projectDescription,
     },
     components: {
-        securitySchemes: {
-          bearerAuth: {
-            type: 'http',
-            scheme: 'bearer',
-            bearerFormat: 'JWT', // Optional, used for documentation
-          },
+      securitySchemes: {
+        cookieAuth: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: config.get('tokenVariable'),
         },
+      },
     },
+    security: [
+      {
+        cookieAuth: [],
+      },
+    ],
   },
   apis: ['./routes/*.js'],
 };
@@ -26,5 +32,5 @@ const options = {
 const specs = swaggerJsdoc(options);
 
 module.exports = (app) => {
-  app.use(`${swaggerConstants.apiPrefix}api-docs`, swaggerUi.serve, swaggerUi.setup(specs));  
+  app.use(`${swaggerConstants.apiPrefix}api-docs`, swaggerUi.serve, swaggerUi.setup(specs));
 };

@@ -13,11 +13,11 @@ const router = express.Router();
  *     tags:
  *       - Users
  *     description: Returns the information of the logged-in user
+ *     security:
+ *       - cookieAuth: []
  *     responses:
  *       200:
  *         description: User information retrieved successfully
- *         security:
- *           - bearerAuth: []
  *         content:
  *           application/json:
  *             schema:
@@ -46,15 +46,15 @@ const router = express.Router();
  *                         firstName:
  *                           type: string
  *                           description: First name of the user
- *                           example: "John"
+ *                           example: "Awais"
  *                         lastName:
  *                           type: string
  *                           description: Last name of the user
- *                           example: "Doe"
+ *                           example: "Tahir"
  *                         email:
  *                           type: string
  *                           description: Email address of the user
- *                           example: "john.doe@gmail.com"
+ *                           example: "awais.tahir+1@desolint.com"
  *                         role:
  *                           type: string
  *                           description: Role of the user
@@ -66,7 +66,7 @@ const router = express.Router();
  *                         organizationId:
  *                           type: string
  *                           description: Unique identifier of the user's organization
- *                           example: "6718b50850537de87e5895eb"
+ *                           example: "6718b50850537de87e6805e8"
  *                     type:
  *                       type: string
  *                       description: Type of response
@@ -77,7 +77,6 @@ router.get(
   authMiddleware,
   catchAsync(UsersController.getLoggedInUserInformation)
 );
-
 
 router.post(
   '/login',
