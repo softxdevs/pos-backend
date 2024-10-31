@@ -12,7 +12,7 @@ module.exports = (data, req, res, next) => {
   const errData = {
     statusCode: data.statusCode,
     message: data.message,
-    err: data.internalErr?.type ? data.internalErr : undefined,
+    error: data.internalErr?.type ? data.internalErr : undefined,
   };
 
   return next(errData);

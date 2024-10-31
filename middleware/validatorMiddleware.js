@@ -8,7 +8,7 @@ module.exports = (validateFunction, reqProperty) => async (req, res, next) => {
       return next(GeneralErrorsFactory.badRequestErr({customMessage: errors}));
 
     next();
-  } catch (err) {
-    res.status(500).send(err);
+  } catch (error) {
+    res.status(500).send(error);
   }
 };

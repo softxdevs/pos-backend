@@ -1,61 +1,72 @@
 const {MongosFactory} = require('../factories');
 
 module.exports = class GeneralServices {
-  static async create({data, model}) {
-    try {
-      const {doc, success} = await MongosFactory.create(model, data);
-      return {success, doc};
-    } catch (error) {
-      return {success: false, error};
-    }
+  static async create({model, data, options, session}) {
+    return await MongosFactory.create({
+      model,
+      data,
+      session,
+      options,
+    });
   }
 
-  static async findAll({model}) {
-    // Method for finding all documents without a login user
-    try {
-      let query = {};
-      const {docs, success} = await MongosFactory.find(model, query);
-      return {success, docs};
-    } catch (error) {
-      return {success: false, error};
-    }
+  static async find({model, query, options}) {
+    return await MongosFactory.find({
+      model,
+      query,
+      options,
+    });
   }
-  static async findAllByUserId({user, model}) {
+
+  static async findAll({model, options}) {
+    return await MongosFactory.findAll({
+      model,
+      options,
+    });
+  }
+
+  static async findAllByUserId({model, _id, options}) {
     // Method for finding all documents associated with a login user
-    try {
-      let query = {user};
-      const {docs, success} = await MongosFactory.find(model, query);
-      return {success, docs};
-    } catch (error) {
-      return {success: false, error};
-    }
-  }
-  static async findOne({query, model}) {
-    // query can be for example {_id: id} , {status: "active"}
-    try {
-      const {doc, success} = await MongosFactory.findOne(model, query);
-      return {success, doc};
-    } catch (error) {
-      return {success: false, error};
-    }
+    let query = {user: _id};
+    return await MongosFactory.find({
+      model,
+      query,
+      options,
+    });
   }
 
-  static async update({id, model, data}) {
-    try {
-      let query = {_id: id};
-      const {doc, success} = await MongosFactory.updateOne(model, query, data);
-      return {success, doc};
-    } catch (error) {
-      return {success: false, error};
-    }
+  static async findOne({model, query, options}) {
+    // query can be for example {_id} , {status: "active"}
+    return await MongosFactory.findOne({
+      model,
+      query,
+      options,
+    });
   }
 
-  static async delete({id, model}) {
-    try {
-      const {doc, success} = await MongosFactory.delete(model, id);
-      return {success, doc};
-    } catch (error) {
-      return {success: false, error};
-    }
+  static async updateById({model, _id, data, options, session}) {
+    return await MongosFactory.updateById({
+      model,
+      _id,
+      data,
+      options,
+      session,
+    });
+  }
+
+  static async delete({model, query, options}) {
+    return await MongosFactory.delete({
+      model,
+      query,
+      options,
+    });
+  }
+
+  static async deleteById({model, _id, options}) {
+    return await MongosFactory.deleteById({
+      model,
+      _id,
+      options,
+    });
   }
 };

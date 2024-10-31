@@ -10,8 +10,10 @@ const {
   refreshTokenMiddleware,
   finalResponseMiddleware,
   errorMiddleware,
+  ddosProtectionMiddleware,
 } = require('./middleware');
-const {corsOrigin} = require('./utils');
+const {corsOrigins} = require('./utils');
+const swagger = require('./swagger');
 
 const app = express();
 
@@ -32,9 +34,11 @@ app.use(express.json());
 
 app.use(cookieParser());
 app.use(bodyParser.urlencoded({extended: true}));
-app.use(cors({origin: corsOrigin, credentials: true}));
+app.use(cors({origin: corsOrigins, credentials: true}));
 
 v1.prepareV1Routes(app);
+
+swagger(app);
 
 app.get('/awake', (req, res) => {
   res.json();

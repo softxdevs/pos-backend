@@ -3,7 +3,7 @@ const {
   defaultEmailName,
   defaultEmailAddress,
   sendGridResetLoginTemplateId,
-} = require('../../../values/contants/email');
+} = require('../../../constants/email');
 
 module.exports = async ({user, resetUrl}) => {
   const {email, firstName, lastName} = user;

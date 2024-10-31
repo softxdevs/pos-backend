@@ -1,71 +1,147 @@
-const {GeneralEntityFactory} = require('./entities');
+const {transformData} = require('../utils/mongoTransformUtils');
+const {asyncTryCatch} = require('../utils/tryCatchUtils');
+function cleanDataWithOptions({success, response, options = {}}) {
+  const fieldsInclusion = options?.fieldsInclusion || {};
 
-module.exports.create = async (model, data, session) => {
-  let savedData;
-
-  if (Array.isArray(data)) {
-    savedData = await model.create(data, {session});
-  } else {
-    const doc = new model(data);
-    savedData = await doc.save({session});
+  if (
+    success &&
+    response &&
+    (fieldsInclusion?.omit?.length || fieldsInclusion?.include?.length)
+  ) {
+    return transformData({doc: response, options});
   }
+  return response;
+}
 
-  const args = {data: savedData};
-  const doc = GeneralEntityFactory.cleanMongooseData(args);
+module.exports.create = async ({model, data, session = null, options = {}}) => {
+  let savedData = null;
 
-  return {success: !!savedData, doc};
+  const {success, error, response} = await asyncTryCatch(async () => {
+    if (Array.isArray(data)) {
+      return await model.create(data, {session});
+    } else {
+      const doc = new model(data);
+      return await doc.save({session});
+    }
+  });
+
+  savedData = cleanDataWithOptions({success, response, options});
+  return {success, doc: savedData, error};
 };
 
-module.exports.updateOne = async (model, query, data, session) => {
+module.exports.updateOne = async ({
+  model,
+  query = {},
+  data,
+  session = null,
+  options = {},
+}) => {
   const updateArgs = {new: true, session};
-  const updatedDoc = await model.findOneAndUpdate(query, data, updateArgs);
+  const popOpts = options?.populateFields;
+
+  let updatedDoc = null;
+
+  const {success, error, response} = await asyncTryCatch(
+    async () =>
+      await model
+        .findOneAndUpdate(query, data, updateArgs)
+        .populate(popOpts || '')
+  );
+
+  updatedDoc = cleanDataWithOptions({success, response, options});
+  return {success, doc: updatedDoc, error};
+};
+
+module.exports.updateMany = async ({
+  model,
+  query = {},
+  data,
+  session = null,
+}) => {
+  const updateArgs = {new: true, session};
+
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.updateMany(query, data, updateArgs)
+  );
+
+  return {success, error, response};
+};
+
+module.exports.updateById = async ({
+  model,
+  _id,
+  data,
+  session = null,
+  options = {},
+}) => {
+  return await this.updateOne({
+    model,
+    query: {_id},
+    data,
+    session,
+    options,
+  });
+};
+
+module.exports.findOne = async ({model, query = {}, options = {}}) => {
   let doc = null;
+  const popOpts = options?.populateFields;
 
-  if (updatedDoc) {
-    const args = {data: updatedDoc};
-    doc = GeneralEntityFactory.cleanMongooseData(args);
-  }
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.findOne(query).populate(popOpts || '')
+  );
 
-  return {success: true, doc};
+  doc = cleanDataWithOptions({success, response, options});
+  return {success, doc, error};
 };
 
-module.exports.updateMany = async (model, query, data, session) => {
-  const updateArgs = {new: true, session};
-  const updatedDocs = await model.updateMany(query, data, updateArgs);
-  let docs = [];
+module.exports.find = async ({model, query = {}, options = {}}) => {
+  let docs = null;
+  const popOpts = options?.populateFields;
 
-  if (updatedDocs.length > 0) {
-    const args = {data: updatedDocs};
-    docs = GeneralEntityFactory.cleanMongooseData(args);
-  }
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.find(query).populate(popOpts || '')
+  );
 
-  return {success: true, docs};
+  docs = cleanDataWithOptions({success, response, options});
+  return {success, docs, error};
 };
 
-module.exports.findOne = async (model, query, popOpts) => {
-  let doc = await model.findOne(query).populate(popOpts || '');
+module.exports.findAll = async ({model, options = {}}) =>
+  await this.find({
+    model,
+    query: {},
+    options,
+  });
 
-  if (doc) doc = GeneralEntityFactory.cleanMongooseData({data: doc});
+module.exports.findById = async ({model, _id, options = {}}) =>
+  await this.findOne({
+    model,
+    query: {_id},
+    options,
+  });
 
-  return {success: true, doc};
+module.exports.delete = async ({model, query = {}, options = {}}) => {
+  let deletedDoc = null;
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.findOneAndDelete(query)
+  );
+
+  deletedDoc = cleanDataWithOptions({success, response, options});
+  return {success, doc: deletedDoc, error};
 };
 
-module.exports.find = async (model, query) => {
-  let docs = await model.find(query);
+module.exports.deleteById = async ({model, _id, options = {}}) =>
+  await this.delete({
+    model,
+    query: {_id},
+    options,
+  });
 
-  if (docs) docs = GeneralEntityFactory.cleanMongooseData({data: docs});
+module.exports.deleteMany = async ({model, query = {}, options = {}}) => {
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.deleteMany(query)
+  );
 
-  return {success: true, docs};
-};
-
-module.exports.delete = async (model, id) => {
-  const deletedDoc = await model.findOneAndDelete({_id: id});
-
-  let doc;
-  if (deletedDoc) {
-    const args = {data: deletedDoc};
-    doc = GeneralEntityFactory.cleanMongooseData(args);
-  }
-
-  return {success: true, doc};
+  return {success, error, response};
 };

@@ -6,11 +6,259 @@ const {usersSchema} = require('../schemas');
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/v1/users/me:
+ *   get:
+ *     tags:
+ *       - Users
+ *     description: Returns the information of the logged-in user
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: User information retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message describing the result of the operation
+ *                   example: "User info retrieved successfully"
+ *                 body:
+ *                   type: object
+ *                   description: The main content of the response
+ *                   properties:
+ *                     user:
+ *                       type: object
+ *                       description: Details of the logged-in user
+ *                       properties:
+ *                         _id:
+ *                           type: string
+ *                           description: Unique identifier of the user
+ *                           example: "6718b50850537de87e6805e8"
+ *                         firstName:
+ *                           type: string
+ *                           description: First name of the user
+ *                           example: "Awais"
+ *                         lastName:
+ *                           type: string
+ *                           description: Last name of the user
+ *                           example: "Tahir"
+ *                         email:
+ *                           type: string
+ *                           description: Email address of the user
+ *                           example: "awais.tahir+1@desolint.com"
+ *                         role:
+ *                           type: string
+ *                           description: Role of the user
+ *                           example: "admin"
+ *                         isVerified:
+ *                           type: boolean
+ *                           description: Indicates whether the user's email is verified
+ *                           example: true
+ *                         organizationId:
+ *                           type: string
+ *                           description: Unique identifier of the user's organization
+ *                           example: "6718b50850537de87e6805e8"
+ *                     type:
+ *                       type: string
+ *                       description: Type of response
+ *                       example: "USER_INFO_RETRIEVED_SUCCESSFULLY"
+ *       401:
+ *         description: Unauthorized - Authentication is required or has failed
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Unauthorized - Invalid or missing token"
+ *       403:
+ *         description: Forbidden - The user does not have access to this resource
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 403
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Forbidden - Access denied"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
 router.get(
   '/me',
   authMiddleware,
   catchAsync(UsersController.getLoggedInUserInformation)
 );
+
+/**
+ * @swagger
+ * /api/v1/users/login:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Logs in a user with email and password
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: User's email
+ *                 example: "awais.tahir@desolint.com"
+ *               password:
+ *                 type: string
+ *                 description: User's password
+ *                 example: "yourpassword123"
+ *     responses:
+ *       200:
+ *         description: Successful login
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message describing the result of the operation
+ *                   example: "User logged in successfully"
+ *                 body:
+ *                   type: object
+ *                   description: The main content of the response
+ *                   properties:
+ *                     user:
+ *                       type: object
+ *                       description: Details of the logged-in user
+ *                       properties:
+ *                         _id:
+ *                           type: string
+ *                           description: Unique identifier of the user
+ *                           example: "6718b50850537de87e6805e8"
+ *                         firstName:
+ *                           type: string
+ *                           description: First name of the user
+ *                           example: "Awais"
+ *                         lastName:
+ *                           type: string
+ *                           description: Last name of the user
+ *                           example: "Tahir"
+ *                         email:
+ *                           type: string
+ *                           description: Email address of the user
+ *                           example: "awais.tahir@desolint.com"
+ *                         role:
+ *                           type: string
+ *                           description: Role of the user
+ *                           example: "admin"
+ *                         isVerified:
+ *                           type: boolean
+ *                           description: Indicates whether the user's email is verified
+ *                           example: true
+ *                     type:
+ *                       type: string
+ *                       description: Type of response
+ *                       example: "USER_LOGGED_IN_SUCCESSFULLY"
+ *       400:
+ *         description: Bad Request - Invalid email or password format
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid email or password format"
+ *       401:
+ *         description: Unauthorized - Wrong email or password
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Wrong email or password"
+ *       403:
+ *         description: Forbidden - User not verified
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 403
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User is not verified"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
 
 router.post(
   '/login',
@@ -18,11 +266,169 @@ router.post(
   catchAsync(UsersController.loginUser)
 );
 
+/**
+ * @swagger
+ * /api/v1/users/signup:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Registers a new user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *                 description: First name of the user
+ *                 example: "Awais"
+ *               lastName:
+ *                 type: string
+ *                 description: Last name of the user
+ *                 example: "Tahir"
+ *               email:
+ *                 type: string
+ *                 description: User's email
+ *                 example: "awais.tahir@desolint.com"
+ *               password:
+ *                 type: string
+ *                 description: User's password
+ *                 example: "yourpassword123"
+ *     responses:
+ *       201:
+ *         description: User registered successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 201
+ *                 message:
+ *                   type: string
+ *                   description: A message describing the result of the operation
+ *                   example: "User registered successfully"
+ *       400:
+ *         description: Bad Request - Validation failed or user already registered
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User already registered with this email"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
 router.post(
   '/signup',
   validatorMiddleware(usersSchema.validateCreateRequest),
   catchAsync(UsersController.createUser)
 );
+
+/**
+ * @swagger
+ * /api/v1/users/forgot-password:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Requests a password reset link for the user
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email of the user requesting the reset
+ *                 example: "awais.tahir@desolint.com"
+ *     responses:
+ *       200:
+ *         description: Password reset link generated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message describing the result of the operation
+ *                   example: "Password reset link generated successfully"
+ *                 body:
+ *                   type: object
+ *                   description: The main content of the response
+ *                   properties:
+ *                     resetToken:
+ *                       type: string
+ *                       description: Password reset token
+ *                       example: "e5f8a9b4acb45c7f8b6e7a5c"
+ *                     resetUrl:
+ *                       type: string
+ *                       description: URL containing the reset token for password reset
+ *                       example: "https://yourfrontend.com/auth/reset/e5f8a9b4acb45c7f8b6e7a5c"
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not found"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
 
 router.post(
   '/forgot-password',
@@ -30,15 +436,335 @@ router.post(
   catchAsync(UsersController.forgetPassword)
 );
 
+/**
+ * @swagger
+ * /api/v1/users/reset/{token}:
+ *   patch:
+ *     tags:
+ *       - Users
+ *     description: Resets the user's password using a reset token
+ *     parameters:
+ *       - in: path
+ *         name: token
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Password reset token
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               password:
+ *                 type: string
+ *                 description: New password for the user
+ *                 example: "newpassword123"
+ *     responses:
+ *       200:
+ *         description: Password reset successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message describing the result of the operation
+ *                   example: "Password reset successfully"
+ *       400:
+ *         description: Bad Request - Invalid token or password format
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid reset token"
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not found for this reset token"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
 router.patch(
   '/reset/:token',
   validatorMiddleware(usersSchema.validateResetPasswordRequest),
   catchAsync(UsersController.resetPassword)
 );
 
+/**
+ * @swagger
+ * /api/v1/users/logout:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Logs out the user by clearing the session or token
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Successfully logged out
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating successful logout
+ *                   example: "Successfully logged out"
+ *       401:
+ *         description: Unauthorized - User not logged in or invalid session
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not logged in"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
 router.post('/logout', catchAsync(UsersController.logout));
 
+/**
+ * @swagger
+ * /api/v1/users/verify/new/{token}:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Verifies a user's email with a verification token
+ *     parameters:
+ *       - in: path
+ *         name: token
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Verification token for email verification
+ *     responses:
+ *       200:
+ *         description: User verified successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating successful verification
+ *                   example: "User verified successfully"
+ *       400:
+ *         description: Bad Request - Invalid or expired token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid or expired verification token"
+ *       409:
+ *         description: Conflict - User already verified
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 409
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User is already verified"
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not found"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
 router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
+
+/**
+ * @swagger
+ * /api/v1/users/verify/refresh:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Requests a new email verification token for the user
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email of the user requesting a new verification token
+ *                 example: "awais.tahir@desolint.com"
+ *     responses:
+ *       200:
+ *         description: Verification email sent successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating successful resend of verification email
+ *                   example: "Verification email resent successfully"
+ *       400:
+ *         description: Bad Request - Invalid request or user already verified
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid request or user is already verified"
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not found"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
 
 router.post(
   '/verify/refresh',

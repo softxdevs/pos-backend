@@ -1,9 +1,12 @@
 const omit = require('lodash/omit');
 
 module.exports = class GeneralEntityFactory {
-  static cleanMongooseData({data, extraFieldsToOmit = []}) {
-    const fieldsToOmit = [
-      '_id',
+  static cleanMongooseData({
+    data,
+    extraFieldsToOmit = [],
+    omittedFieldsToInclude = [],
+  }) {
+    let fieldsToOmit = [
       '__v',
       'password',
       'updatedAt',
@@ -11,9 +14,11 @@ module.exports = class GeneralEntityFactory {
       ...extraFieldsToOmit,
     ];
 
+    fieldsToOmit = fieldsToOmit.filter(
+      (field) => !omittedFieldsToInclude.includes(field)
+    );
     const cleanObject = (obj) => ({
-      id: obj?._id,
-      ...omit(obj?.toJSON(), fieldsToOmit),
+      ...omit(obj, fieldsToOmit),
     });
 
     return Array.isArray(data)

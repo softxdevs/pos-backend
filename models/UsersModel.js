@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {usersConstants, generalConstant} = require('../constants');
+const {transformSchema} = require('../utils/mongoTransformUtils');
 
 const Schema = mongoose.Schema;
 
@@ -26,11 +27,20 @@ const usersSchema = new Schema(
       minlength: 6,
       maxlength: 2048,
     },
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
+    },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},
   },
-  {timestamps: true, toObject: {virtuals: true}, toJSON: {virtuals: true}}
+  {
+    timestamps: true,
+    toObject: {virtuals: true, transform: transformSchema},
+    toJSON: {virtuals: true, transform: transformSchema},
+    id: false,
+  }
 );
 
 usersSchema.pre('save', async function (next) {
@@ -55,7 +65,7 @@ usersSchema.methods = {
     return resetToken;
   },
   generateVerificationToken: function () {
-    const payload = {id: this._id, email: this.email};
+    const payload = {_id: this._id, email: this.email};
     const expiry = generalConstant.accountVerificationTokenExpiry;
     const verificationToken = jwtUtils.generateToken({payload, expiry});
 

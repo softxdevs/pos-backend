@@ -5,4 +5,6 @@ module.exports.isEnvProd =
 
 module.exports.isEnvDev = config.get('env') === config.get('envVariables.dev');
 
-module.exports.corsOrigin = this.isEnvProd ? config.get('frontendURL') : true;
+module.exports.corsOrigins = this.isEnvProd
+  ? config.get('allowedOrigins').split(',')
+  : true;
