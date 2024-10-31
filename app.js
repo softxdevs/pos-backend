@@ -13,6 +13,7 @@ const {
   ddosProtectionMiddleware,
 } = require('./middleware');
 const {corsOrigins} = require('./utils');
+const swagger = require('./swagger');
 
 const app = express();
 
@@ -36,6 +37,8 @@ app.use(bodyParser.urlencoded({extended: true}));
 app.use(cors({origin: corsOrigins, credentials: true}));
 
 v1.prepareV1Routes(app);
+
+swagger(app);
 
 app.get('/awake', (req, res) => {
   res.json();
