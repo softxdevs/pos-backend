@@ -32,6 +32,8 @@ module.exports = class UsersController {
     }
   
     user.generateVerificationToken();
+
+    await user.save({session});
   
     const linkResult = await UsersServices.createUserOrganization({
       userId: user._id,
