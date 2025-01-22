@@ -18,10 +18,11 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async findAll({model, options}) {
+  static async findAll({model, options, customOption}) {
     return await MongosFactory.findAll({
       model,
       options,
+      customOption,
     });
   }
 
@@ -54,19 +55,32 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async delete({model, query, options}) {
+  static async delete({model, query, options, session, softDelete}) {
     return await MongosFactory.delete({
       model,
       query,
       options,
+      session,
+      softDelete,
     });
   }
 
-  static async deleteById({model, _id, options}) {
+  static async deleteById({model, _id, options, session, softDelete}) {
     return await MongosFactory.deleteById({
       model,
       _id,
       options,
+      session,
+      softDelete,
+    });
+  }
+
+  static async aggregate({model, pipeline, options, customOption}) {
+    return await MongosFactory.aggregate({
+      model,
+      pipeline,
+      options,
+      customOption,
     });
   }
 };

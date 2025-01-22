@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {usersConstants, generalConstant} = require('../constants');
 const {transformSchema} = require('../utils/mongoTransformUtils');
+const softDeletePlugin = require('../plugins/softDeletePlugin');
 
 const Schema = mongoose.Schema;
 
@@ -19,7 +20,6 @@ const usersSchema = new Schema(
       required: [true, 'User must have a email'],
       minlength: 4,
       maxlength: 255,
-      unique: true,
     },
     password: {
       type: String,
@@ -34,12 +34,29 @@ const usersSchema = new Schema(
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
     toObject: {virtuals: true, transform: transformSchema},
     toJSON: {virtuals: true, transform: transformSchema},
     id: false,
+  }
+);
+
+// Use the soft delete plugin
+usersSchema.plugin(softDeletePlugin);
+
+// Add the unique index for the email field, excluding soft-deleted users
+usersSchema.index(
+  {email: 1},
+  {
+    unique: true,
+    name: 'email_unique_index',
+    partialFilterExpression: {deletedAt: {$eq: null}},
   }
 );
 
