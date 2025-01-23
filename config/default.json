@@ -9,5 +9,6 @@
   "tokenVariable": "x-auth-token",
   "awakeJobFrequencyInMinutes": "10",
   "windowSizeInMinutes": 1,
-  "maxRequestsAllowed": 30
+  "maxRequestsAllowed": 30,
+  "socket": "socketIo"
 }

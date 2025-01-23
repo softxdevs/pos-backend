@@ -1,11 +1,17 @@
 require('dotenv').config();
 
 const config = require('config');
+const socket = require('./socket');
 
 const app = require('./app');
 const {mongoose} = require('./models'); // import connection
 
 const {cronJobsUtils} = require('./utils');
+
+const io = socket.prepare(app);
+const socketFlag = config.get('socket');
+app.set(socketFlag, io);
+module.exports.socket = app.get(socketFlag);
 
 if (config.get('env') == config.get('envVariables.prod')) {
   cronJobsUtils.setupAwakeJob(config.get('awakeJobFrequencyInMinutes'));
