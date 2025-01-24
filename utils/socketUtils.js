@@ -27,9 +27,9 @@ const jwtMiddleware = (socket, next) => {
   }
 };
 
-const sendSocketMessage = async ({room, event, data}) => {
+const sendPrivateSocketMessage = async ({room, event, data}) => {
   const {socket} = require('../index');
   socket.to(room).emit(event, data);
 };
 
-module.exports = {jwtMiddleware, sendSocketMessage};
+module.exports = {jwtMiddleware, sendPrivateSocketMessage};
