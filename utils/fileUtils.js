@@ -54,9 +54,6 @@ module.exports.deleteFile = async ({name, fileDir}) => {
 };
 
 module.exports.getFile = async ({key}) => {
-  if (!key || typeof key !== 'string') {
-    throw new Error('Invalid Key parameter');
-  }
   try {
     const command = new HeadObjectCommand({
       Bucket,
