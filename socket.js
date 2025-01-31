@@ -2,7 +2,8 @@ const http = require('http');
 const {Server} = require('socket.io');
 const config = require('config');
 
-const {socketUtils, corsOrigins} = require('./utils');
+const {corsOrigins} = require('./utils');
+const {socketJWTMiddleware} = require('./middleware');
 
 module.exports.prepare = (app) => {
   const server = http.createServer(app);
@@ -12,7 +13,7 @@ module.exports.prepare = (app) => {
   const io = new Server(server, {
     cors,
   });
-  io.use(socketUtils.jwtMiddleware);
+  io.use(socketJWTMiddleware);
 
   if (config.get('env') !== config.get('envVariables.test')) {
     const PORT = config.get('port') || 3001;

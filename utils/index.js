@@ -6,7 +6,7 @@ const catchAsync = require('./catchAsync');
 const generalUtils = require('./general');
 const socketUtils = require('./socketUtils');
 const fileUtils = require('./fileUtils');
-
+const socketUtils = require('./socketUtils');
 
 module.exports = {
   cronJobsUtils,
@@ -16,5 +16,6 @@ module.exports = {
   socketUtils,
   catchAsync,
   fileUtils,
+  socketUtils,
   ...generalUtils,
 };
