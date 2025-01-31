@@ -1,8 +1,8 @@
-const { rateLimit } = require('express-rate-limit');
-const { GeneralErrorsFactory } = require('../factories');
+const {rateLimit} = require('express-rate-limit');
+const {GeneralErrorsFactory} = require('../factories');
 const config = require('config');
 
-module.exports.ddosProtectionMiddleware = rateLimit({
+module.exports = rateLimit({
   windowMs: config.get('windowSizeInMinutes') * 60 * 1000,
   max: config.get('maxRequestsAllowed'),
   standardHeaders: true,
