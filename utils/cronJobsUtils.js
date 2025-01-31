@@ -1,5 +1,5 @@
 const CronJob = require('cron').CronJob;
-const {logger} = require('../middleware');
+const logger = require('../middleware/loggerMiddleware');
 
 async function createCronJob(timer, action, successMessage, failureMessage) {
   let someJob = new CronJob(timer, async function () {

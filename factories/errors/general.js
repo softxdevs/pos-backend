@@ -56,4 +56,19 @@ module.exports = class GeneralErrorsFactory {
       statusCode: 500,
     });
   }
+
+  static fileTypeNotAllowedErr({allowedTypes}) {
+    return new AppError({
+      message: `Please upload only files of type: ${allowedTypes}`,
+      statusCode: 400,
+      error: {type: generalErrorTypes.fileTypeNotAllowed.value},
+    });
+  }
+  static fileNotFoundErr() {
+    return new AppError({
+      message: `No file was uploaded. Please upload a file.`,
+      statusCode: 400,
+      error: {type: generalErrorTypes.fileNotFound.value},
+    });
+  }
 };
