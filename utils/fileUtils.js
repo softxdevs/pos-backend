@@ -39,15 +39,15 @@ module.exports.uploadFile = async ({file, fileDir}) => {
   }
 };
 
-module.exports.deleteFile = async ({name, fileDir}) => {
+module.exports.deleteFile = async ({key}) => {
   try {
     const command = new DeleteObjectCommand({
       Bucket,
-      Key: `${fileDir}/${name}`,
+      Key: key,
     });
     await client.send(command);
 
-    return name;
+    return {key};
   } catch (err) {
     throw err;
   }
