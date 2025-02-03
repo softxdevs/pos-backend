@@ -1,6 +1,5 @@
-const {socket} = require('../index');
-
 const sendPrivateSocketMessage = async ({room, event, data}) => {
+  const {socket} = require('../index');
   socket.to(room).emit(event, data);
 };
 
