@@ -1,0 +1,44 @@
+const http = require('http');
+const {Server} = require('socket.io');
+const config = require('config');
+
+const {corsOrigins} = require('./utils');
+const {socketJWTMiddleware} = require('./middleware');
+const {sendPrivateSocketMessage} = require('./utils/socketUtils');
+
+module.exports.prepare = (app) => {
+  const server = http.createServer(app);
+
+  const cors = {origin: corsOrigins, credentials: true};
+
+  const io = new Server(server, {
+    cors,
+  });
+  io.use(socketJWTMiddleware);
+
+  if (config.get('env') !== config.get('envVariables.test')) {
+    const PORT = config.get('port') || 3001;
+
+    server.listen(PORT, () =>
+      console.log(`Server is listening on port ${PORT}`)
+    );
+  }
+
+  io.on('connection', (socket) => {
+    const organizationId = socket.organizationId;
+
+    if (!organizationId) return;
+
+    socket.join(organizationId);
+    // Send a private socket message to all clients in the specified organization room
+    sendPrivateSocketMessage({
+      data: 'Hello from server',
+      event: 'message',
+      room: organizationId,
+    });
+
+    socket.on('disconnect', () => socket.leave(organizationId));
+  });
+
+  return io;
+};
