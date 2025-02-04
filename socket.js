@@ -4,6 +4,7 @@ const config = require('config');
 
 const {corsOrigins} = require('./utils');
 const {socketJWTMiddleware} = require('./middleware');
+const {sendPrivateSocketMessage} = require('./utils/socketUtils');
 
 module.exports.prepare = (app) => {
   const server = http.createServer(app);
@@ -29,6 +30,13 @@ module.exports.prepare = (app) => {
     if (!organizationId) return;
 
     socket.join(organizationId);
+    // Send a private socket message to all clients in the specified organization room
+    sendPrivateSocketMessage({
+      data: 'Hello from server',
+      event: 'message',
+      room: organizationId,
+    });
+
     socket.on('disconnect', () => socket.leave(organizationId));
   });
 
