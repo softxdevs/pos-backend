@@ -35,14 +35,18 @@ const softDeletePlugin = (schema) => {
 
   // Apply `deletedAt` filter for count and similar operations
   schema.pre('count', function (next) {
-    if (this.getQuery && !this.getQuery().deletedAt) {
+    const includeDeleted = Boolean(this.options?.includeDeleted);
+
+    if (this.getQuery && !this.getQuery().deletedAt && !includeDeleted) {
       this.where({deletedAt: {$eq: null}});
     }
     next();
   });
 
   schema.pre('countDocuments', function (next) {
-    if (this.getQuery && !this.getQuery().deletedAt) {
+    const includeDeleted = Boolean(this.options?.includeDeleted);
+
+    if (this.getQuery && !this.getQuery().deletedAt && !includeDeleted) {
       this.where({deletedAt: {$eq: null}});
     }
     next();

@@ -55,23 +55,23 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async delete({model, query, options, session, softDelete}) {
+  static async delete({model, query, options, session, hardDelete}) {
     return await MongosFactory.delete({
       model,
       query,
       options,
       session,
-      softDelete,
+      hardDelete,
     });
   }
 
-  static async deleteById({model, _id, options, session, softDelete}) {
+  static async deleteById({model, _id, options, session, hardDelete}) {
     return await MongosFactory.deleteById({
       model,
       _id,
       options,
       session,
-      softDelete,
+      hardDelete,
     });
   }
 

@@ -51,20 +51,6 @@ module.exports.updateOne = async ({
   updatedDoc = cleanDataWithOptions({success, response, options});
   return {success, doc: updatedDoc, error};
 };
-module.exports.deleteOne = async ({
-  model,
-  query = {},
-  session = null,
-  options = {},
-}) => {
-  let deletedDoc = null;
-  const {success, error, response} = await asyncTryCatch(
-    async () => await model.findOneAndDelete(query, {session})
-  );
-
-  deletedDoc = cleanDataWithOptions({success, response, options});
-  return {success, doc: deletedDoc, error};
-};
 
 module.exports.updateMany = async ({
   model,
@@ -145,14 +131,29 @@ module.exports.findById = async ({model, _id, options = {}}) =>
     options,
   });
 
+module.exports.deleteOne = async ({
+  model,
+  query = {},
+  session = null,
+  options = {},
+}) => {
+  let deletedDoc = null;
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.findOneAndDelete(query, {session})
+  );
+
+  deletedDoc = cleanDataWithOptions({success, response, options});
+  return {success, doc: deletedDoc, error};
+};
+
 module.exports.delete = async ({
   model,
   query = {},
   options = {},
-  softDelete = true,
+  hardDelete = false,
   session = null,
 }) => {
-  if (softDelete)
+  if (!hardDelete)
     return await this.updateOne({
       model,
       query,
@@ -167,7 +168,7 @@ module.exports.deleteById = async ({
   model,
   _id,
   options = {},
-  softDelete,
+  hardDelete,
   session = null,
 }) =>
   await this.delete({
@@ -175,17 +176,17 @@ module.exports.deleteById = async ({
     query: {_id},
     options,
     session,
-    softDelete,
+    hardDelete,
   });
 
 module.exports.deleteMany = async ({
   model,
   query = {},
   options = {},
-  softDelete = true,
+  hardDelete = false,
   session = null,
 }) => {
-  if (softDelete) {
+  if (!hardDelete) {
     return await this.updateMany({
       model,
       query,
