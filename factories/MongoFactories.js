@@ -145,9 +145,9 @@ module.exports.delete = async ({
   model,
   query = {},
   options = {},
-  hardDelete = false,
   session = null,
 }) => {
+  const hardDelete = options?.hardDelete;
   if (!hardDelete)
     return await this.updateOne({
       model,
@@ -163,7 +163,6 @@ module.exports.deleteById = async ({
   model,
   _id,
   options = {},
-  hardDelete,
   session = null,
 }) =>
   await this.delete({
@@ -171,7 +170,6 @@ module.exports.deleteById = async ({
     query: {_id},
     options,
     session,
-    hardDelete,
   });
 
 module.exports.hardDeleteMany = async ({model, query = {}, session = null}) => {
@@ -186,9 +184,9 @@ module.exports.deleteMany = async ({
   model,
   query = {},
   options = {},
-  hardDelete = false,
   session = null,
 }) => {
+  const hardDelete = options?.hardDelete;
   if (!hardDelete)
     return await this.updateMany({
       model,
@@ -199,14 +197,10 @@ module.exports.deleteMany = async ({
     });
   else return await this.hardDeleteMany({model, query, session});
 };
-module.exports.aggregate = async ({
-  model,
-  pipeline,
-  options,
-  customOption = {},
-}) => {
+module.exports.aggregate = async ({model, pipeline, options}) => {
+  const includeDeleted = options?.includeDeleted;
   const {success, error, response} = await asyncTryCatch(
-    async () => await model.aggregate(pipeline, customOption)
+    async () => await model.aggregate(pipeline, {includeDeleted})
   );
 
   const docs = cleanDataWithOptions({success, response, options});

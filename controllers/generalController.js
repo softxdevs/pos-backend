@@ -87,14 +87,12 @@ module.exports = class GeneralController {
     };
   }
 
-  static delete({model, query, key, options, hardDelete, session}) {
+  static delete({model, query, key, options}) {
     return async (req, res, next) => {
       const {success, doc, error} = await GeneralServices.delete({
         model,
         query,
         options,
-        hardDelete,
-        session,
       });
       if (!success) throw error;
 
@@ -106,14 +104,12 @@ module.exports = class GeneralController {
     };
   }
 
-  static deleteById({model, _id, key, options, hardDelete, session}) {
+  static deleteById({model, _id, key, options}) {
     return async (req, res, next) => {
       const {success, doc, error} = await GeneralServices.deleteById({
         model,
         _id,
         options,
-        hardDelete,
-        session,
       });
       if (!success) throw error;
 
