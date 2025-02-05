@@ -18,11 +18,10 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async findAll({model, options, customOption}) {
+  static async findAll({model, options}) {
     return await MongosFactory.findAll({
       model,
       options,
-      customOption,
     });
   }
 

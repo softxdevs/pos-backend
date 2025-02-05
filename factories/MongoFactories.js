@@ -95,33 +95,28 @@ module.exports.findOne = async ({model, query = {}, options = {}}) => {
   return {success, doc, error};
 };
 
-module.exports.find = async ({
-  model,
-  query = {},
-  options = {},
-  customOption = {},
-}) => {
+module.exports.find = async ({model, query = {}, options = {}}) => {
   let docs = null;
   const popOpts = options?.populateFields;
+  const includeDeleted = options?.includeDeleted;
 
   const {success, error, response} = await asyncTryCatch(
     async () =>
       await model
         .find(query)
         .populate(popOpts || '')
-        .setOptions(customOption)
+        .setOptions({includeDeleted})
   );
 
   docs = cleanDataWithOptions({success, response, options});
   return {success, docs, error};
 };
 
-module.exports.findAll = async ({model, options = {}, customOption}) =>
+module.exports.findAll = async ({model, options = {}}) =>
   await this.find({
     model,
     query: {},
     options,
-    customOption,
   });
 
 module.exports.findById = async ({model, _id, options = {}}) =>
@@ -179,6 +174,14 @@ module.exports.deleteById = async ({
     hardDelete,
   });
 
+module.exports.hardDeleteMany = async ({model, query = {}, session = null}) => {
+  const {success, error, response} = await asyncTryCatch(
+    async () => await model.deleteMany(query, {session})
+  );
+
+  return {success, error, response};
+};
+
 module.exports.deleteMany = async ({
   model,
   query = {},
@@ -186,7 +189,7 @@ module.exports.deleteMany = async ({
   hardDelete = false,
   session = null,
 }) => {
-  if (!hardDelete) {
+  if (!hardDelete)
     return await this.updateMany({
       model,
       query,
@@ -194,13 +197,7 @@ module.exports.deleteMany = async ({
       options,
       session,
     });
-  } else {
-    const {success, error, response} = await asyncTryCatch(
-      async () => await model.deleteMany(query, {session})
-    );
-
-    return {success, error, response};
-  }
+  else return await this.hardDeleteMany({model, query, session});
 };
 module.exports.aggregate = async ({
   model,
