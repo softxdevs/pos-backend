@@ -225,7 +225,6 @@ module.exports = class UsersController {
     const {doc, error} = await GeneralServices.deleteById({
       model: UsersModel,
       _id: userId,
-      options: {hardDelete: false}, // Performs a soft delete by setting a 'deletedAt' timestamp instead of permanently removing the user.
     });
     if (error) throw error;
     if (doc)
