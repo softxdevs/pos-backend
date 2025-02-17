@@ -97,6 +97,7 @@ module.exports.findOne = async ({model, query = {}, options = {}}) => {
 
 module.exports.find = async ({model, query = {}, options = {}}) => {
   let docs = null;
+  // queryProperties includes sort, limit, skip etc
   const {populateFields, queryProperties = {}} = options;
 
   const {success, error, response} = await asyncTryCatch(
