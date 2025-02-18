@@ -13,7 +13,7 @@ const softDeletePlugin = (schema) => {
     function (next) {
       const includeDeleted = Boolean(this.options?.includeDeleted);
 
-      if (this.getQuery && !this.getQuery().deletedAt && !includeDeleted) {
+      if (!includeDeleted) {
         this.where({deletedAt: {$eq: null}});
       }
       next();
@@ -37,7 +37,7 @@ const softDeletePlugin = (schema) => {
   schema.pre('count', function (next) {
     const includeDeleted = Boolean(this.options?.includeDeleted);
 
-    if (this.getQuery && !this.getQuery().deletedAt && !includeDeleted) {
+    if (!includeDeleted) {
       this.where({deletedAt: {$eq: null}});
     }
     next();
@@ -46,7 +46,7 @@ const softDeletePlugin = (schema) => {
   schema.pre('countDocuments', function (next) {
     const includeDeleted = Boolean(this.options?.includeDeleted);
 
-    if (this.getQuery && !this.getQuery().deletedAt && !includeDeleted) {
+    if (!includeDeleted) {
       this.where({deletedAt: {$eq: null}});
     }
     next();

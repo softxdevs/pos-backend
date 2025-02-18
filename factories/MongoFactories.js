@@ -86,9 +86,14 @@ module.exports.updateById = async ({
 module.exports.findOne = async ({model, query = {}, options = {}}) => {
   let doc = null;
   const popOpts = options?.populateFields;
+  const includeDeleted = options?.includeDeleted;
 
   const {success, error, response} = await asyncTryCatch(
-    async () => await model.findOne(query).populate(popOpts || '')
+    async () =>
+      await model
+        .findOne(query)
+        .populate(popOpts || '')
+        .setOptions({includeDeleted})
   );
 
   doc = cleanDataWithOptions({success, response, options});
