@@ -1,4 +1,4 @@
-const softDeletePlugin = (schema) => {
+const softDeleteWithIndexesPlugin = (schema, options = {}) => {
   // Apply `deletedAt` filter to standard query operations
   schema.pre(
     [
@@ -51,6 +51,18 @@ const softDeletePlugin = (schema) => {
     }
     next();
   });
+
+  if (options?.uniqueFields)
+    options.uniqueFields.forEach((field) => {
+      schema.index(
+        {[field]: 1},
+        {
+          unique: true,
+          name: `${field}_unique_index`,
+          partialFilterExpression: {deletedAt: {$eq: null}},
+        }
+      );
+    });
 };
 
-module.exports = softDeletePlugin;
+module.exports = softDeleteWithIndexesPlugin;

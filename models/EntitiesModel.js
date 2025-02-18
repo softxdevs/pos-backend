@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const {transformSchema} = require('../utils/mongoTransformUtils');
-const softDeletePlugin = require('../plugins/softDeletePlugin');
+const softDeleteWithIndexesPlugin = require('../plugins/softDeleteWithIndexesPlugin');
 const {Schema} = mongoose;
 
 const entitiesSchema = new Schema(
@@ -22,6 +22,6 @@ const entitiesSchema = new Schema(
   }
 );
 
-entitiesSchema.plugin(softDeletePlugin);
+entitiesSchema.plugin(softDeleteWithIndexesPlugin);
 
 module.exports = mongoose.model('Entities', entitiesSchema);

@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {usersConstants, generalConstant} = require('../constants');
 const {transformSchema} = require('../utils/mongoTransformUtils');
-const softDeletePlugin = require('../plugins/softDeletePlugin');
+const softDeleteWithIndexesPlugin = require('../plugins/softDeleteWithIndexesPlugin');
 
 const Schema = mongoose.Schema;
 
@@ -48,17 +48,7 @@ const usersSchema = new Schema(
 );
 
 // Use the soft delete plugin
-usersSchema.plugin(softDeletePlugin);
-
-// Add the unique index for the email field, excluding soft-deleted users
-usersSchema.index(
-  {email: 1},
-  {
-    unique: true,
-    name: 'email_unique_index',
-    partialFilterExpression: {deletedAt: {$eq: null}},
-  }
-);
+usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
 
 usersSchema.pre('save', async function (next) {
   // Only run this function if password was actually modified
