@@ -13,22 +13,19 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
     function (next) {
       const includeDeleted = Boolean(this.options?.includeDeleted);
 
-      if (!includeDeleted) {
-        this.where({deletedAt: {$eq: null}});
-      }
+      if (!includeDeleted) this.where({deletedAt: {$eq: null}});
+
       next();
     }
   );
 
   // Apply `deletedAt` filter to aggregation operations
   schema.pre('aggregate', function (next) {
-    const pipeline = this.pipeline();
     const includeDeleted = Boolean(this.options?.includeDeleted);
 
     // Add `deletedAt` filter if not already present in the aggregation
-    if (!includeDeleted && !pipeline.some((stage) => stage.$match?.deletedAt)) {
+    if (!includeDeleted)
       this.pipeline().unshift({$match: {deletedAt: {$eq: null}}});
-    }
 
     next();
   });
@@ -37,18 +34,16 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
   schema.pre('count', function (next) {
     const includeDeleted = Boolean(this.options?.includeDeleted);
 
-    if (!includeDeleted) {
-      this.where({deletedAt: {$eq: null}});
-    }
+    if (!includeDeleted) this.where({deletedAt: {$eq: null}});
+
     next();
   });
 
   schema.pre('countDocuments', function (next) {
     const includeDeleted = Boolean(this.options?.includeDeleted);
 
-    if (!includeDeleted) {
-      this.where({deletedAt: {$eq: null}});
-    }
+    if (!includeDeleted) this.where({deletedAt: {$eq: null}});
+
     next();
   });
 
