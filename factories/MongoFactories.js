@@ -38,6 +38,7 @@ module.exports.updateOne = async ({
 }) => {
   const updateArgs = {new: true, session};
   const popOpts = options?.populateFields;
+  const includeDeleted = options?.includeDeleted;
 
   let updatedDoc = null;
 
@@ -46,6 +47,7 @@ module.exports.updateOne = async ({
       await model
         .findOneAndUpdate(query, data, updateArgs)
         .populate(popOpts || '')
+        .setOptions({includeDeleted})
   );
 
   updatedDoc = cleanDataWithOptions({success, response, options});
@@ -57,11 +59,16 @@ module.exports.updateMany = async ({
   query = {},
   data,
   session = null,
+  options = {},
 }) => {
   const updateArgs = {new: true, session};
+  const includeDeleted = options?.includeDeleted;
 
   const {success, error, response} = await asyncTryCatch(
-    async () => await model.updateMany(query, data, updateArgs)
+    async () =>
+      await model
+        .updateMany(query, data, updateArgs)
+        .setOptions({includeDeleted})
   );
 
   return {success, error, response};
