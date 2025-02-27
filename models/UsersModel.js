@@ -33,7 +33,7 @@ const usersSchema = new Schema(
     },
     role: {
       type: String,
-      enum: Object.values(usersConstants.ROLES).map((role) => role.value),
+      enum: usersConstants.ROLES_VALUES,
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},

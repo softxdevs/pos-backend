@@ -16,3 +16,6 @@ module.exports.ROLES = {
     accessLevels: [levels.read, levels.update],
   },
 };
+module.exports.ROLES_VALUES = Object.values(this.ROLES).map(
+  (role) => role.value
+);
