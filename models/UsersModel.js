@@ -31,6 +31,10 @@ const usersSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: 'Organizations',
     },
+    role: {
+      type: String,
+      enum: Object.values(usersConstants.ROLES).map((role) => role.value),
+    },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},

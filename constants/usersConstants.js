@@ -6,7 +6,7 @@ module.exports.ACCESS_LEVELS = {
 };
 const levels = this.ACCESS_LEVELS;
 
-module.exports.roles = {
+module.exports.ROLES = {
   admin: {
     value: 'admin',
     accessLevels: [levels.create, levels.read, levels.update, levels.delete],
