@@ -36,4 +36,6 @@ module.exports = {
   ACCESS_LEVELS,
   ROLES,
   ROLES_VALUES,
+  USER,
+  ORGANIZATION,
 };

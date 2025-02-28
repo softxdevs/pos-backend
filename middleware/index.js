@@ -9,6 +9,7 @@ const preparedObjectMiddleware = require('./preparedObjectMiddleware');
 const ddosProtectionMiddleware = require('./ddosProtectionMiddleware');
 const fileUploadMiddleware = require('./fileUploadMiddleware');
 const socketJWTMiddleware = require('./socketJWTMiddleware');
+const roleBasedAccessMiddleware = require('./roleBasedAccessMiddleware');
 
 module.exports = {
   authMiddleware,
@@ -22,4 +23,5 @@ module.exports = {
   ddosProtectionMiddleware,
   fileUploadMiddleware,
   socketJWTMiddleware,
+  roleBasedAccessMiddleware,
 };

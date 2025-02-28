@@ -1,8 +1,15 @@
 const express = require('express');
 const {UsersController} = require('../controllers');
-const {validatorMiddleware, authMiddleware} = require('../middleware');
+const {
+  validatorMiddleware,
+  authMiddleware,
+  roleBasedAccessMiddleware,
+} = require('../middleware');
 const {catchAsync} = require('../utils');
 const {usersSchema} = require('../schemas');
+const {
+  usersConstants: {USER, ACCESS_LEVELS},
+} = require('../constants');
 
 const router = express.Router();
 
@@ -259,7 +266,6 @@ router.get(
  *                   example: "Internal server error"
  */
 
-
 router.post(
   '/login',
   validatorMiddleware(usersSchema.validateLoginRequest),
@@ -346,6 +352,11 @@ router.post(
 
 router.post(
   '/signup',
+  authMiddleware,
+  roleBasedAccessMiddleware({
+    requestedAccess: ACCESS_LEVELS.create,
+    targetRole: USER,
+  }),
   validatorMiddleware(usersSchema.validateCreateRequest),
   catchAsync(UsersController.createUser)
 );
