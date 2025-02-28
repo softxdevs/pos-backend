@@ -34,8 +34,7 @@ module.exports.validateCreateRequest = (user) => {
   return validatorUtils.validate(schema, user);
 };
 
-module.exports.validateLoginRequest = (user, context) => {
-  console.log(context.options, 'info get');
+module.exports.validateLoginRequest = (user) => {
   const schema = Yup.object().shape({
     email: commonAuthSchema.email,
     password: Yup.string().required('Password is required'),
