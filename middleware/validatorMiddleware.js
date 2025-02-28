@@ -6,7 +6,7 @@ module.exports =
   async (req, res, next) => {
     const source = req[reqProperty];
 
-    const context = {req, res, next, options};
+    const context = {req, options};
 
     const {
       success,
