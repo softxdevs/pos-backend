@@ -1,41 +1,39 @@
-const ACCESS_LEVELS = {
-  create: 'CREATE',
-  read: 'READ',
-  update: 'UPDATE',
-  remove: 'REMOVE',
+const SYSTEM_ENTITIES = {
+  organization: {value: 'organization'},
+  users: {value: 'users'},
 };
 
-const {create, read, update, remove} = ACCESS_LEVELS;
+const {users, organization} = Object.fromEntries(
+  Object.entries(SYSTEM_ENTITIES).map(([key, obj]) => [key, obj.value])
+);
 
-const USER = 'user';
-const ORGANIZATION = 'organization';
-
-const ADMIN = 'admin';
-const EMPLOYEE = 'employee';
-
-const ROLES = {
-  admin: {
-    value: ADMIN,
-    accessLevels: {
-      [USER]: [create, read, update, remove],
-      [ORGANIZATION]: [create, read, update, remove],
-    },
-  },
-  employee: {
-    value: EMPLOYEE,
-    accessLevels: {
-      [USER]: [read, update],
-      [ORGANIZATION]: [read],
-    },
-  },
+const SYSTEM_ROLES = {
+  admin: {value: 'admin'},
+  employee: {value: 'employee'},
 };
 
-const ROLES_VALUES = Object.values(ROLES).map((role) => role.value);
+const ROLES_VALUES = Object.values(SYSTEM_ROLES).map((role) => role.value);
+
+const {admin, employee} = SYSTEM_ROLES;
+
+const aclConstants = {
+  [users]: {
+    create: [admin.value],
+    read: [admin.value, employee.value],
+    update: [admin.value, employee.value],
+    remove: [admin.value],
+  },
+  [organization]: {
+    create: [admin.value],
+    read: [admin.value, employee.value],
+    update: [admin.value],
+    remove: [admin.value],
+  },
+};
 
 module.exports = {
-  ACCESS_LEVELS,
-  ROLES,
+  SYSTEM_ENTITIES,
+  SYSTEM_ROLES,
+  aclConstants,
   ROLES_VALUES,
-  USER,
-  ORGANIZATION,
 };

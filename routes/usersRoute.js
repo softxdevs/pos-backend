@@ -8,7 +8,7 @@ const {
 const {catchAsync} = require('../utils');
 const {usersSchema} = require('../schemas');
 const {
-  usersConstants: {USER, ACCESS_LEVELS},
+  usersConstants: {SYSTEM_ENTITIES},
 } = require('../constants');
 
 const router = express.Router();
@@ -354,8 +354,8 @@ router.post(
   '/signup',
   authMiddleware,
   roleBasedAccessMiddleware({
-    requestedAccess: ACCESS_LEVELS.create,
-    targetRole: USER,
+    resource: SYSTEM_ENTITIES.users.value,
+    action: 'create',
   }),
   validatorMiddleware(usersSchema.validateCreateRequest),
   catchAsync(UsersController.createUser)

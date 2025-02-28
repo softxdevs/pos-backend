@@ -1,16 +1,12 @@
-const {usersConstants} = require('../constants');
+const {aclConstants} = require('../constants/usersConstants');
 const {AuthErrors} = require('../factories');
 
 module.exports =
-  ({targetRole, requestedAccess}) =>
+  ({resource, action}) =>
   (req, _, next) => {
     const userRole = req.jwtToken.user.role;
 
-    const userPermissions = usersConstants.ROLES[userRole].accessLevels;
-
-    const isAccessAllowed = Boolean(
-      userPermissions[targetRole]?.includes(requestedAccess)
-    );
+    const isAccessAllowed = aclConstants[resource][action].includes(userRole);
 
     if (!isAccessAllowed) return next(AuthErrors.unauthorized());
 
