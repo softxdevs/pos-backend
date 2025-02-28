@@ -28,7 +28,7 @@ module.exports.validateCreateRequest = (user) => {
     ...commonAuthSchema,
     firstName: Yup.string().min(1).max(255).required('First name is required'),
     lastName: Yup.string().min(1).max(255).required('Last name is required'),
-    role: Yup.string().oneOf(Object.keys(usersConstants.roles)),
+    role: Yup.string().oneOf(usersConstants.ROLES_VALUES),
   });
 
   return validatorUtils.validate(schema, user);
