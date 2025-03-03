@@ -8,7 +8,7 @@ const {
 const {catchAsync} = require('../utils');
 const {usersSchema} = require('../schemas');
 const {
-  usersConstants: {SYSTEM_ENTITIES},
+  accessConstants: {ACL_ACTIONS},
 } = require('../constants');
 
 const router = express.Router();
@@ -354,8 +354,7 @@ router.post(
   '/signup',
   authMiddleware,
   roleBasedAccessMiddleware({
-    resource: SYSTEM_ENTITIES.users.value,
-    action: 'create',
+    action: ACL_ACTIONS.users.create,
   }),
   validatorMiddleware(usersSchema.validateCreateRequest),
   catchAsync(UsersController.createUser)

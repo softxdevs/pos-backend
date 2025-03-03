@@ -29,7 +29,7 @@ const usersSchema = new Schema(
     },
     role: {
       type: String,
-      enum: usersConstants.ROLES_VALUES,
+      enum: usersConstants.SYSTEM_ROLES_VALUES,
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
