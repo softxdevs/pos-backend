@@ -115,10 +115,9 @@ module.exports.find = async ({model, query = {}, options = {}}) => {
   const {success, error, response} = await asyncTryCatch(
     async () =>
       await model
-
         .find(query, null, queryProperties)
-        .populate(populateFields || '').setOptions({includeDeleted})
-
+        .populate(populateFields || '')
+        .setOptions({includeDeleted})
   );
 
   docs = cleanDataWithOptions({success, response, options});
