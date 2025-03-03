@@ -18,3 +18,15 @@ module.exports.verifyToken = ({token}) => {
     return false;
   }
 };
+
+module.exports.getToken = ({cookieStr}) => {
+  if (!cookieStr) return null;
+  const cookies = cookieStr.split('; ').reduce((prev, current) => {
+    const [name, ...value] = current.split('=');
+
+    prev[name] = value.join('=');
+    return prev;
+  }, {});
+
+  return cookies[config.get('tokenVariable')];
+};

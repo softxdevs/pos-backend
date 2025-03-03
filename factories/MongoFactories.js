@@ -109,15 +109,16 @@ module.exports.findOne = async ({model, query = {}, options = {}}) => {
 
 module.exports.find = async ({model, query = {}, options = {}}) => {
   let docs = null;
-  const popOpts = options?.populateFields;
-  const includeDeleted = options?.includeDeleted;
+  // queryProperties includes sort, limit, skip etc
+  const {populateFields, queryProperties = {}, includeDeleted} = options;
 
   const {success, error, response} = await asyncTryCatch(
     async () =>
       await model
-        .find(query)
-        .populate(popOpts || '')
-        .setOptions({includeDeleted})
+
+        .find(query, null, queryProperties)
+        .populate(populateFields || '').setOptions({includeDeleted})
+
   );
 
   docs = cleanDataWithOptions({success, response, options});
