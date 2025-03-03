@@ -6,10 +6,6 @@ const {transformSchema} = require('../utils/mongoTransformUtils');
 
 const Schema = mongoose.Schema;
 
-const levels = Object.values(usersConstants.ACCESS_LEVELS);
-
-const permissionsSchema = {type: String, enum: levels, default: levels};
-
 const usersSchema = new Schema(
   {
     firstName: {type: String, required: [true, 'User must have a first name']},
@@ -30,6 +26,10 @@ const usersSchema = new Schema(
     organizationId: {
       type: Schema.Types.ObjectId,
       ref: 'Organizations',
+    },
+    role: {
+      type: String,
+      enum: usersConstants.SYSTEM_ROLES_VALUES,
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},

@@ -1,8 +1,15 @@
 const express = require('express');
 const {UsersController} = require('../controllers');
-const {validatorMiddleware, authMiddleware} = require('../middleware');
+const {
+  validatorMiddleware,
+  authMiddleware,
+  roleBasedAccessMiddleware,
+} = require('../middleware');
 const {catchAsync} = require('../utils');
 const {usersSchema} = require('../schemas');
+const {
+  accessConstants: {ACL_ACTIONS},
+} = require('../constants');
 
 const router = express.Router();
 
@@ -348,6 +355,10 @@ router.post(
 router.post(
   '/signup',
   validatorMiddleware({validateFunction: usersSchema.validateCreateRequest}),
+  authMiddleware,
+  roleBasedAccessMiddleware({
+    action: ACL_ACTIONS.users.create,
+  }),
   catchAsync(UsersController.createUser)
 );
 

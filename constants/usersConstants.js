@@ -1,18 +1,13 @@
-module.exports.ACCESS_LEVELS = {
-  create: 'CREATE',
-  read: 'READ',
-  update: 'UPDATE',
-  delete: 'DELETE',
+const SYSTEM_ROLES = {
+  admin: {value: 'admin'},
+  employee: {value: 'employee'},
 };
-const levels = this.ACCESS_LEVELS;
 
-module.exports.roles = {
-  admin: {
-    value: 'admin',
-    accessLevels: [levels.create, levels.read, levels.update, levels.delete],
-  },
-  employee: {
-    value: 'employee',
-    accessLevels: [levels.read, levels.update],
-  },
+const SYSTEM_ROLES_VALUES = Object.values(SYSTEM_ROLES).map(
+  (role) => role.value
+);
+
+module.exports = {
+  SYSTEM_ROLES,
+  SYSTEM_ROLES_VALUES,
 };
