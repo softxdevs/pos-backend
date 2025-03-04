@@ -13,46 +13,56 @@ module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
     data.email = data.email.toLowerCase();
-  
-    const { success: isSuccessful, user: isUserFound, error } = await UsersServices.getUserByEmail({ email: data.email });
-  
-    if (!isSuccessful) throw error;
-  
-    if (isUserFound) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
-  
+
+    const {
+      success: isSuccessful,
+      user: existingUserInfo,
+      error,
+    } = await UsersServices.getUserByEmail({email: data.email});
+
+    if (existingUserInfo)
+      return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+
     const session = await mongoose.startSession();
     session.startTransaction();
-  
-    const { success, user, error: creationError } = await UsersServices.createUser({ data, session });
-  
+
+    const {
+      success,
+      user,
+      error: creationError,
+    } = await UsersServices.createUser({data, session});
+
     if (!success) {
       await session.abortTransaction();
       session.endSession();
       throw creationError;
     }
-  
+
     user.generateVerificationToken();
 
     await user.save({session});
-  
+
     const linkResult = await UsersServices.createUserOrganization({
       userId: user._id,
-      organizationData: { organizationName: `${data.firstName}'s Organization`, creatorId: user._id },
+      organizationData: {
+        organizationName: `${data.firstName}'s Organization`,
+        creatorId: user._id,
+      },
       session,
     });
-  
+
     if (!linkResult.success) {
       await session.abortTransaction();
       session.endSession();
       throw linkResult.error;
     }
-  
-    await actions.users.verifyUser({ user });
+
+    await actions.users.verifyUser({user});
     await session.commitTransaction();
     session.endSession();
-    
+
     return next(UsersResponsesFactory.userRegisteredSuccessfully());
-  }  
+  }
 
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
