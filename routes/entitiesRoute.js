@@ -117,6 +117,7 @@ router.post(
   '/',
   validatorMiddleware({
     validateFunction: entitiesSchema.validateCreateEntityBody,
+    reqProperty: 'body',
   }),
   catchAsync((req, res, next) => {
     return GeneralController.create({
@@ -421,6 +422,7 @@ router.patch(
   }),
   validatorMiddleware({
     validateFunction: entitiesSchema.validateUpdateEntityBody,
+    reqProperty: 'body',
   }),
   catchAsync((req, res, next) => {
     GeneralController.updateById({
