@@ -56,8 +56,8 @@ module.exports = class UsersController {
       session.endSession();
       throw linkResult.error;
     }
+    await actions.users.verifyUser({user: createdUser});
 
-    await actions.users.verifyUser({createdUser});
     await session.commitTransaction();
     session.endSession();
 

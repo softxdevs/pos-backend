@@ -78,7 +78,7 @@ module.exports = class UsersServices {
     const linkResult = await MongosFactory.updateOne({
       model: UsersModel,
       query: {_id: userId},
-      data: {$push: {organizations: orgResult.doc._id}},
+      data: {$addToSet: {organizations: orgResult.doc._id}},
       session,
     });
 
