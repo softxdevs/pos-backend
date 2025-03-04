@@ -16,11 +16,11 @@ module.exports = class UsersController {
 
     const {
       success: isSuccessful,
-      user: existingUserInfo,
+      user: existingUser,
       error,
     } = await UsersServices.getUserByEmail({email: data.email});
 
-    if (existingUserInfo)
+    if (existingUser)
       return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
     const session = await mongoose.startSession();
