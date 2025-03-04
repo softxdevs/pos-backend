@@ -28,7 +28,7 @@ module.exports = class UsersController {
 
     const {
       success,
-      user,
+      user: createdUser,
       error: creationError,
     } = await UsersServices.createUser({data, session});
 
@@ -38,15 +38,15 @@ module.exports = class UsersController {
       throw creationError;
     }
 
-    user.generateVerificationToken();
+    createdUser.generateVerificationToken();
 
-    await user.save({session});
+    await createdUser.save({session});
 
     const linkResult = await UsersServices.createUserOrganization({
-      userId: user._id,
+      userId: createdUser._id,
       organizationData: {
         organizationName: `${data.firstName}'s Organization`,
-        creatorId: user._id,
+        creatorId: createdUser._id,
       },
       session,
     });
@@ -57,7 +57,7 @@ module.exports = class UsersController {
       throw linkResult.error;
     }
 
-    await actions.users.verifyUser({user});
+    await actions.users.verifyUser({createdUser});
     await session.commitTransaction();
     session.endSession();
 
