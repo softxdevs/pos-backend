@@ -23,10 +23,12 @@ const usersSchema = new Schema(
       minlength: 6,
       maxlength: 2048,
     },
-    organizationId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Organizations',
-    },
+    organizations: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'Organizations',
+      },
+    ],
     role: {
       type: String,
       enum: usersConstants.SYSTEM_ROLES_VALUES,
@@ -74,5 +76,9 @@ usersSchema.methods = {
     return verificationToken;
   },
 };
+
+usersSchema.virtual('organizationId').get(function () {
+  return this.organizations?.[0] || null;
+});
 
 module.exports = mongoose.model('Users', usersSchema);

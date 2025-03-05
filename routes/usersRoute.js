@@ -352,10 +352,6 @@ router.post(
 
 router.post(
   '/signup',
-  authMiddleware,
-  roleBasedAccessMiddleware({
-    action: ACL_ACTIONS.users.create,
-  }),
   validatorMiddleware(usersSchema.validateCreateRequest),
   catchAsync(UsersController.createUser)
 );
