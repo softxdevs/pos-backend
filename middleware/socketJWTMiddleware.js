@@ -7,7 +7,7 @@ module.exports = (socket, next) => {
   const decodedObj = verifyToken({token});
 
   if (decodedObj) {
-    socket.organizationId = decodedObj.user.currentOrganization;
+    socket.organizationId = decodedObj?.user.currentOrganization;
     next();
   } else {
     console.log('Socket cannot be authenticated');
