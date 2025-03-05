@@ -5,14 +5,14 @@ const commonEntitySchema = {
   title: Yup.string().required(),
 };
 
-const validateCreateEntityBody = (entity) => {
+const validateCreateEntityBody = ({data: entity}) => {
   const schema = Yup.object().shape({
     ...commonEntitySchema,
   });
 
   return validatorUtils.validate(schema, entity);
 };
-const validateUpdateEntityBody = (entity) => {
+const validateUpdateEntityBody = ({data: entity}) => {
   const schema = Yup.object().shape({
     ...commonEntitySchema,
   });
@@ -20,7 +20,7 @@ const validateUpdateEntityBody = (entity) => {
   return validatorUtils.validate(schema, entity);
 };
 
-const validateEntityIdParams = (entity) => {
+const validateEntityIdParams = ({data: entity}) => {
   const schema = Yup.object().shape({
     _id: validatorUtils.mongooseIdValidate('Entity'),
   });

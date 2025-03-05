@@ -115,7 +115,10 @@ const options = {
 
 router.post(
   '/',
-  validatorMiddleware(entitiesSchema.validateCreateEntityBody),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateCreateEntityBody,
+    reqProperty: 'body',
+  }),
   catchAsync((req, res, next) => {
     return GeneralController.create({
       model: EntitiesModel,
@@ -280,7 +283,10 @@ router.get(
 
 router.delete(
   '/:_id',
-  validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateEntityIdParams,
+    reqProperty: 'params',
+  }),
   catchAsync((req, res, next) => {
     GeneralController.deleteById({
       model: EntitiesModel,
@@ -410,8 +416,14 @@ router.delete(
 
 router.patch(
   '/:_id',
-  validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
-  validatorMiddleware(entitiesSchema.validateUpdateEntityBody),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateEntityIdParams,
+    reqProperty: 'params',
+  }),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateUpdateEntityBody,
+    reqProperty: 'body',
+  }),
   catchAsync((req, res, next) => {
     GeneralController.updateById({
       model: EntitiesModel,

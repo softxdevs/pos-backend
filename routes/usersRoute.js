@@ -268,7 +268,10 @@ router.get(
 
 router.post(
   '/login',
-  validatorMiddleware(usersSchema.validateLoginRequest),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateLoginRequest,
+    reqProperty: 'body',
+  }),
   catchAsync(UsersController.loginUser)
 );
 
@@ -352,7 +355,10 @@ router.post(
 
 router.post(
   '/signup',
-  validatorMiddleware(usersSchema.validateCreateRequest),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateCreateRequest,
+    reqProperty: 'body',
+  }),
   catchAsync(UsersController.createUser)
 );
 
@@ -438,7 +444,10 @@ router.post(
 
 router.post(
   '/forgot-password',
-  validatorMiddleware(usersSchema.validateEmail),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateEmail,
+    reqProperty: 'body',
+  }),
   catchAsync(UsersController.forgetPassword)
 );
 
@@ -532,7 +541,10 @@ router.post(
 
 router.patch(
   '/reset/:token',
-  validatorMiddleware(usersSchema.validateResetPasswordRequest),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateResetPasswordRequest,
+    reqProperty: 'body',
+  }),
   catchAsync(UsersController.resetPassword)
 );
 
@@ -774,7 +786,10 @@ router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
 
 router.post(
   '/verify/refresh',
-  validatorMiddleware(usersSchema.validateEmail),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateEmail,
+    reqProperty: 'body',
+  }),
   catchAsync(UsersController.regenerateVerifyToken)
 );
 
