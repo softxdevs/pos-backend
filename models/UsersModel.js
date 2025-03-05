@@ -23,15 +23,15 @@ const usersSchema = new Schema(
       minlength: 6,
       maxlength: 2048,
     },
-    organizations: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: 'Organizations',
-      },
-    ],
+    currentOrganization: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
+    },
+    permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
     role: {
       type: String,
       enum: usersConstants.SYSTEM_ROLES_VALUES,
+      default: usersConstants.SYSTEM_ROLES.admin.value,
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
@@ -76,9 +76,5 @@ usersSchema.methods = {
     return verificationToken;
   },
 };
-
-usersSchema.virtual('organizationId').get(function () {
-  return this.organizations?.[0] || null;
-});
 
 module.exports = mongoose.model('Users', usersSchema);

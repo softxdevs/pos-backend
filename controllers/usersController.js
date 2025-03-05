@@ -1,5 +1,5 @@
 const config = require('config');
-const {UsersServices} = require('../services');
+const {UsersServices, GeneralServices} = require('../services');
 const actions = require('../utils/actions');
 const {
   UsersErrorsFactory,
@@ -8,60 +8,87 @@ const {
 } = require('../factories');
 const mongoose = require('mongoose');
 const {jwtUtils} = require('../utils');
+const {PermissionsModel, UsersModel} = require('../models');
+const {usersConstants} = require('../constants');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
-    data.email = data.email.toLowerCase();
+    let session = null;
 
-    const {
-      success: isSuccessful,
-      user: existingUser,
-      error,
-    } = await UsersServices.getUserByEmail({email: data.email});
+    try {
+      const {user: existingUser, error} = await UsersServices.getUserByEmail({
+        email: data.email,
+      });
 
-    if (existingUser)
-      return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+      if (error) throw error;
 
-    const session = await mongoose.startSession();
-    session.startTransaction();
+      if (existingUser)
+        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
-    const {
-      success,
-      user: createdUser,
-      error: creationError,
-    } = await UsersServices.createUser({data, session});
+      session = await mongoose.startSession();
+      session.startTransaction();
 
-    if (!success) {
-      await session.abortTransaction();
-      session.endSession();
-      throw creationError;
+      const {user: createdUser, error: userCreationError} =
+        await UsersServices.createUser({
+          data,
+          session,
+        });
+
+      if (userCreationError) throw userCreationError;
+
+      createdUser.generateVerificationToken();
+
+      await createdUser.save({session});
+
+      const {error: organizationError, organization} =
+        await UsersServices.createUserOrganization({
+          organizationData: {
+            organizationName: `${data.firstName}'s Organization`,
+            creatorId: createdUser._id,
+          },
+          session,
+        });
+
+      if (organizationError) throw organizationError;
+
+      const organizationId = organization._id;
+
+      const {doc: permission, error: createPermissionError} =
+        await GeneralServices.create({
+          model: PermissionsModel,
+          data: {
+            organizations: [
+              {
+                organizationId,
+                permissions: Object.values(usersConstants.ACCESS_LEVELS),
+              },
+            ],
+          },
+          session,
+        });
+      if (createPermissionError) throw createPermissionError;
+      const {error: updateUserError} = await GeneralServices.updateById({
+        _id: createdUser._id,
+        data: {
+          permissions: permission._id,
+          currentOrganization: organizationId,
+        },
+        model: UsersModel,
+        session,
+      });
+      if (updateUserError) throw updateUserError;
+
+      await actions.users.verifyUser({user: createdUser});
+      await session.commitTransaction();
+
+      next(UsersResponsesFactory.userRegisteredSuccessfully());
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
     }
-
-    createdUser.generateVerificationToken();
-
-    await createdUser.save({session});
-
-    const linkResult = await UsersServices.createUserOrganization({
-      userId: createdUser._id,
-      organizationData: {
-        organizationName: `${data.firstName}'s Organization`,
-        creatorId: createdUser._id,
-      },
-      session,
-    });
-
-    if (!linkResult.success) {
-      await session.abortTransaction();
-      session.endSession();
-      throw linkResult.error;
-    }
-    await actions.users.verifyUser({user: createdUser});
-
-    await session.commitTransaction();
-    session.endSession();
-
-    return next(UsersResponsesFactory.userRegisteredSuccessfully());
   }
 
   static async getLoggedInUserInformation(req, res, next) {

@@ -1,5 +1,5 @@
 const express = require('express');
-const {UsersController} = require('../controllers');
+const {UsersController, GeneralController} = require('../controllers');
 const {
   validatorMiddleware,
   authMiddleware,
@@ -10,6 +10,7 @@ const {usersSchema} = require('../schemas');
 const {
   accessConstants: {ACL_ACTIONS},
 } = require('../constants');
+const {UsersModel} = require('../models');
 
 const router = express.Router();
 
@@ -776,6 +777,15 @@ router.post(
   '/verify/refresh',
   validatorMiddleware(usersSchema.validateEmail),
   catchAsync(UsersController.regenerateVerifyToken)
+);
+
+router.get(
+  '/',
+  authMiddleware,
+  roleBasedAccessMiddleware({
+    action: ACL_ACTIONS.users.create,
+  }),
+  catchAsync(GeneralController.findAll({model: UsersModel, key: 'Users'}))
 );
 
 module.exports = router;
