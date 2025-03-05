@@ -359,10 +359,6 @@ router.post(
     validateFunction: usersSchema.validateCreateRequest,
     reqProperty: 'body',
   }),
-  authMiddleware,
-  roleBasedAccessMiddleware({
-    action: ACL_ACTIONS.users.create,
-  }),
   catchAsync(UsersController.createUser)
 );
 
