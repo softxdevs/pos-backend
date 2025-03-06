@@ -778,12 +778,108 @@ router.post(
   validatorMiddleware(usersSchema.validateEmail),
   catchAsync(UsersController.regenerateVerifyToken)
 );
+/**
+ * @swagger
+ * /api/v1/users:
+ *   get:
+ *     tags:
+ *       - Users
+ *     description: Retrieves a list of all users
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: List of users retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       _id:
+ *                         type: string
+ *                         description: User ID
+ *                         example: "65e8a7b63f9e2b001f6c4a5a"
+ *                       firstName:
+ *                         type: string
+ *                         description: User's first name
+ *                         example: "John"
+ *                       lastName:
+ *                         type: string
+ *                         description: User's last name
+ *                         example: "Doe"
+ *                       email:
+ *                         type: string
+ *                         description: User's email address
+ *                         example: "john.doe@example.com"
+ *                       currentRole:
+ *                         type: string
+ *                         description: User's role
+ *                         example: "admin"
+ *                       isVerified:
+ *                         type: boolean
+ *                         description: Whether the user is verified
+ *                         example: true
+ *       401:
+ *         description: Unauthorized - Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Unauthorized access"
+ *       403:
+ *         description: Forbidden - User lacks necessary permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 403
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Access denied"
+ *       500:
+ *         description: Internal Server Error - Unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
 
 router.get(
   '/',
   authMiddleware,
   roleBasedAccessMiddleware({
-    action: ACL_ACTIONS.users.create,
+    action: ACL_ACTIONS.users.read,
   }),
   catchAsync(GeneralController.findAll({model: UsersModel, key: 'Users'}))
 );
