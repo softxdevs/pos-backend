@@ -54,6 +54,8 @@ module.exports = class UsersController {
 
       const organizationId = organization._id;
 
+      const role = usersConstants.SYSTEM_ROLES.employee.value;
+
       const {doc: permission, error: createPermissionError} =
         await GeneralServices.create({
           model: PermissionsModel,
@@ -61,7 +63,8 @@ module.exports = class UsersController {
             organizations: [
               {
                 organizationId,
-                permissions: Object.values(usersConstants.ACCESS_LEVELS),
+                permissions: Object.values(usersConstants.ACCESS_CONTROL_LIST),
+                role,
               },
             ],
           },
@@ -73,6 +76,7 @@ module.exports = class UsersController {
         data: {
           permissions: permission._id,
           currentOrganization: organizationId,
+          currentRole: role,
         },
         model: UsersModel,
         session,

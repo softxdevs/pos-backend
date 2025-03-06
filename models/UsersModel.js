@@ -28,10 +28,9 @@ const usersSchema = new Schema(
       ref: 'Organizations',
     },
     permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
-    role: {
+    currentRole: {
       type: String,
       enum: usersConstants.SYSTEM_ROLES_VALUES,
-      default: usersConstants.SYSTEM_ROLES.admin.value,
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},

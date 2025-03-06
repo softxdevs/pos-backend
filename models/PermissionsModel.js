@@ -3,7 +3,7 @@ const {transformSchema} = require('../utils/mongoTransformUtils');
 const {usersConstants} = require('../constants');
 const {Schema} = mongoose;
 
-const levels = Object.values(usersConstants.ACCESS_LEVELS);
+const levels = Object.values(usersConstants.ACCESS_CONTROL_LIST);
 
 const permissionsSchema = new Schema(
   {
@@ -15,6 +15,11 @@ const permissionsSchema = new Schema(
           ref: 'Organizations',
         },
         permissions: {type: [String], enum: levels, default: []},
+        role: {
+          type: String,
+          enum: usersConstants.SYSTEM_ROLES_VALUES,
+          default: usersConstants.SYSTEM_ROLES.employee.value,
+        },
       },
     ],
   },

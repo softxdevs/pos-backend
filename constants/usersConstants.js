@@ -7,7 +7,7 @@ const SYSTEM_ROLES_VALUES = Object.values(SYSTEM_ROLES).map(
   (role) => role.value
 );
 
-const ACCESS_LEVELS = {
+const ACCESS_CONTROL_LIST = {
   create: 'CREATE',
   read: 'READ',
   update: 'UPDATE',
@@ -17,5 +17,5 @@ const ACCESS_LEVELS = {
 module.exports = {
   SYSTEM_ROLES,
   SYSTEM_ROLES_VALUES,
-  ACCESS_LEVELS,
+  ACCESS_CONTROL_LIST,
 };
