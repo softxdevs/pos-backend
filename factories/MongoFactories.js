@@ -67,7 +67,7 @@ module.exports.updateMany = async ({
   let updatedDocs = [];
   let documentIds = [];
   if (returnUpdatedDocs) {
-    const {docs} = await this.find({model, query, options, select: '_id'});
+    const {docs} = await this.find({model, query, options: {select: '_id'}});
     documentIds = docs;
   }
 
@@ -123,10 +123,15 @@ module.exports.findOne = async ({model, query = {}, options = {}}) => {
   return {success, doc, error};
 };
 
-module.exports.find = async ({model, query = {}, options = {}, select}) => {
+module.exports.find = async ({model, query = {}, options = {}}) => {
   let docs = null;
   // queryProperties includes sort, limit, skip etc
-  const {populateFields, queryProperties = {}, includeDeleted} = options;
+  const {
+    populateFields,
+    queryProperties = {},
+    includeDeleted,
+    select,
+  } = options;
 
   const {success, error, response} = await asyncTryCatch(
     async () =>
