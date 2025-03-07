@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {usersConstants, generalConstant} = require('../constants');
 const {transformSchema} = require('../utils/mongoTransformUtils');
-const softDeleteWithIndexesPlugin = require('./softDeleteWithIndexesPlugin');
+const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
 
 const Schema = mongoose.Schema;
 

@@ -60,11 +60,16 @@ module.exports.updateMany = async ({
   data,
   session = null,
   options = {},
-  getUpdatedDocs = false,
+  returnUpdatedDocs = false,
 }) => {
   const updateArgs = {new: true, session};
   const includeDeleted = options?.includeDeleted;
-  let updatedDocs = null;
+  let updatedDocs = [];
+  let documentIds = [];
+  if (returnUpdatedDocs) {
+    const {docs} = await this.find({model, query, options, select: '_id'});
+    documentIds = docs;
+  }
 
   const {success, error, response} = await asyncTryCatch(
     async () =>
@@ -73,12 +78,16 @@ module.exports.updateMany = async ({
         .setOptions({includeDeleted})
   );
 
-  if (getUpdatedDocs) {
-    const {docs} = await this.find({model, query, options});
+  if (documentIds.length > 0) {
+    const {docs} = await this.find({
+      model,
+      query: {_id: {$in: documentIds}},
+      options,
+    });
     updatedDocs = docs;
   }
 
-  return {success, error, response, docs: updatedDocs};
+  return {success, error, responseObj: response, docs: updatedDocs};
 };
 
 module.exports.updateById = async ({
@@ -114,7 +123,7 @@ module.exports.findOne = async ({model, query = {}, options = {}}) => {
   return {success, doc, error};
 };
 
-module.exports.find = async ({model, query = {}, options = {}}) => {
+module.exports.find = async ({model, query = {}, options = {}, select}) => {
   let docs = null;
   // queryProperties includes sort, limit, skip etc
   const {populateFields, queryProperties = {}, includeDeleted} = options;
@@ -124,6 +133,7 @@ module.exports.find = async ({model, query = {}, options = {}}) => {
       await model
         .find(query, null, queryProperties)
         .populate(populateFields || '')
+        .select(select)
         .setOptions({includeDeleted})
   );
 
