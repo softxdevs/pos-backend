@@ -67,7 +67,11 @@ module.exports.updateMany = async ({
   let updatedDocs = [];
   let documentIds = [];
   if (returnUpdatedDocs) {
-    const {docs} = await this.find({model, query, options: {select: '_id'}});
+    const {docs} = await this.find({
+      model,
+      query,
+      options: {...options, select: '_id'},
+    });
     documentIds = docs;
   }
 
