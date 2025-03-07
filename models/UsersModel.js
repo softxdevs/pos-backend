@@ -7,10 +7,6 @@ const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlug
 
 const Schema = mongoose.Schema;
 
-const levels = Object.values(usersConstants.ACCESS_LEVELS);
-
-const permissionsSchema = {type: String, enum: levels, default: levels};
-
 const usersSchema = new Schema(
   {
     firstName: {type: String, required: [true, 'User must have a first name']},
@@ -27,13 +23,15 @@ const usersSchema = new Schema(
       minlength: 6,
       maxlength: 2048,
     },
-    organizationId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Organizations',
-    },
+    organizations: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'Organizations',
+      },
+    ],
     role: {
       type: String,
-      enum: usersConstants.ROLES_VALUES,
+      enum: usersConstants.SYSTEM_ROLES_VALUES,
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
@@ -85,5 +83,9 @@ usersSchema.methods = {
     return verificationToken;
   },
 };
+
+usersSchema.virtual('organizationId').get(function () {
+  return this.organizations?.[0] || null;
+});
 
 module.exports = mongoose.model('Users', usersSchema);

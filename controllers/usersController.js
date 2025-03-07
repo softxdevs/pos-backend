@@ -18,20 +18,20 @@ module.exports = class UsersController {
 
     const {
       success: isSuccessful,
-      user: isUserFound,
+      user: existingUser,
       error,
     } = await UsersServices.getUserByEmail({email: data.email});
 
-    if (!isSuccessful) throw error;
+    if (existingUser)
+      return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
-    if (isUserFound) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
     const session = await mongoose.startSession();
     session.startTransaction();
 
     const {
       success,
-      user,
+      user: createdUser,
       error: creationError,
     } = await UsersServices.createUser({data, session});
 
@@ -41,15 +41,16 @@ module.exports = class UsersController {
       throw creationError;
     }
 
-    user.generateVerificationToken();
 
-    await user.save({session});
+    createdUser.generateVerificationToken();
+
+    await createdUser.save({session});
 
     const linkResult = await UsersServices.createUserOrganization({
-      userId: user._id,
+      userId: createdUser._id,
       organizationData: {
         organizationName: `${data.firstName}'s Organization`,
-        creatorId: user._id,
+        creatorId: createdUser._id,
       },
       session,
     });
@@ -60,7 +61,9 @@ module.exports = class UsersController {
       throw linkResult.error;
     }
 
-    await actions.users.verifyUser({user});
+    await actions.users.verifyUser({user: createdUser});
+
+
     await session.commitTransaction();
     session.endSession();
 
