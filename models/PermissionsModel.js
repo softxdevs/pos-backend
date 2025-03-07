@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
 const {transformSchema} = require('../utils/mongoTransformUtils');
-const {usersConstants} = require('../constants');
+const {accessConstants, usersConstants} = require('../constants');
 const {Schema} = mongoose;
 
-const levels = Object.values(usersConstants.ACCESS_CONTROL_LIST);
+const levels = Object.values(accessConstants.ACCESS_LEVELS);
 
 const permissionsSchema = new Schema(
   {
@@ -18,8 +18,8 @@ const permissionsSchema = new Schema(
         role: {
           type: String,
           enum: usersConstants.SYSTEM_ROLES_VALUES,
-          default: usersConstants.SYSTEM_ROLES.employee.value,
         },
+        isActive: {type: Boolean},
       },
     ],
   },
@@ -30,5 +30,9 @@ const permissionsSchema = new Schema(
     id: false,
   }
 );
+
+permissionsSchema.virtual('current').get(function () {
+  return this.organizations.find((org) => org.isActive);
+});
 
 module.exports = mongoose.model('Permissions', permissionsSchema);
