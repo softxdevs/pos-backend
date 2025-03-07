@@ -60,9 +60,11 @@ module.exports.updateMany = async ({
   data,
   session = null,
   options = {},
+  getUpdatedDocs = false,
 }) => {
   const updateArgs = {new: true, session};
   const includeDeleted = options?.includeDeleted;
+  let updatedDocs = null;
 
   const {success, error, response} = await asyncTryCatch(
     async () =>
@@ -71,7 +73,12 @@ module.exports.updateMany = async ({
         .setOptions({includeDeleted})
   );
 
-  return {success, error, response};
+  if (getUpdatedDocs) {
+    const {docs} = await this.find({model, query, options});
+    updatedDocs = docs;
+  }
+
+  return {success, error, response, docs: updatedDocs};
 };
 
 module.exports.updateById = async ({
