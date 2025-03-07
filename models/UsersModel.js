@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
-const {usersConstants, generalConstant} = require('../constants');
+const {generalConstant} = require('../constants');
 const {transformSchema} = require('../utils/mongoTransformUtils');
 
 const Schema = mongoose.Schema;
@@ -23,15 +23,9 @@ const usersSchema = new Schema(
       minlength: 6,
       maxlength: 2048,
     },
-    currentOrganization: {
-      type: Schema.Types.ObjectId,
-      ref: 'Organizations',
-    },
+
     permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
-    currentRole: {
-      type: String,
-      enum: usersConstants.SYSTEM_ROLES_VALUES,
-    },
+
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},
@@ -43,6 +37,11 @@ const usersSchema = new Schema(
     id: false,
   }
 );
+
+usersSchema.pre(/^findOne/, function (next) {
+  this.populate('permissions');
+  next();
+});
 
 usersSchema.pre('save', async function (next) {
   // Only run this function if password was actually modified

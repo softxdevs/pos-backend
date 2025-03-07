@@ -3,7 +3,7 @@ const {AuthErrors} = require('../factories');
 module.exports =
   ({action}) =>
   (req, _, next) => {
-    const userRole = req.jwtToken.user.currentRole;
+    const userRole = req.jwtToken.user.permissions.current.role;
 
     const isAccessAllowed = action.includes(userRole);
 

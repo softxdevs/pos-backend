@@ -9,7 +9,7 @@ const {
 const mongoose = require('mongoose');
 const {jwtUtils} = require('../utils');
 const {PermissionsModel, UsersModel} = require('../models');
-const {usersConstants} = require('../constants');
+const {usersConstants, accessConstants} = require('../constants');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
@@ -61,7 +61,9 @@ module.exports = class UsersController {
             organizations: [
               {
                 organizationId,
-                permissions: Object.values(usersConstants.ACCESS_CONTROL_LIST),
+                permissions: Object.values(accessConstants.ACCESS_LEVELS),
+                role: usersConstants.SYSTEM_ROLES.admin.value,
+                isActive: true,
               },
             ],
           },
@@ -73,8 +75,6 @@ module.exports = class UsersController {
         _id: createdUser._id,
         data: {
           permissions: permission._id,
-          currentOrganization: organizationId,
-          currentRole: permission.organizations[0].role,
         },
         model: UsersModel,
         session,
