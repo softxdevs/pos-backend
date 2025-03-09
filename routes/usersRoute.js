@@ -793,4 +793,105 @@ router.post(
   catchAsync(UsersController.regenerateVerifyToken)
 );
 
+/**
+ * @swagger
+ * /api/v1/users/{id}:
+ *   delete:
+ *     tags:
+ *       - Users
+ *     description: Deletes a user by their ID. Requires authentication.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique ID of the user to be deleted
+ *     responses:
+ *       200:
+ *         description: User deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating successful deletion of the user
+ *                   example: "User deleted successfully"
+ *       400:
+ *         description: Bad Request - Invalid or missing user ID
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid or missing user ID"
+ *       401:
+ *         description: Unauthorized - User not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Unauthorized access"
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not found"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
+router.delete(
+  '/:id',
+  authMiddleware,
+  validatorMiddleware(usersSchema.validateUserIdParams, 'params'),
+  catchAsync(UsersController.deleteUser)
+);
+
 module.exports = router;

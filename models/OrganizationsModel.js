@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const {transformSchema} = require('../utils/mongoTransformUtils');
+const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
 const {Schema} = mongoose;
 
 const organizationsSchema = new Schema(
@@ -9,10 +10,14 @@ const organizationsSchema = new Schema(
       required: true,
     },
     creatorId: {
-        type: Schema.Types.ObjectId,
-        required: true,
-        ref: 'Users',
-      },
+      type: Schema.Types.ObjectId,
+      required: true,
+      ref: 'Users',
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -20,5 +25,7 @@ const organizationsSchema = new Schema(
     toJSON: {virtuals: true, transform: transformSchema},
   }
 );
+
+organizationsSchema.plugin(softDeleteWithIndexesPlugin);
 
 module.exports = mongoose.model('Organizations', organizationsSchema);

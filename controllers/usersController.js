@@ -1,24 +1,24 @@
 const config = require('config');
-const {UsersServices} = require('../services');
+const {UsersServices, GeneralServices} = require('../services');
 const actions = require('../utils/actions');
 const {
   UsersErrorsFactory,
   GeneralErrorsFactory,
   UsersResponsesFactory,
+  GeneralResponsesFactory,
 } = require('../factories');
 const mongoose = require('mongoose');
 const {jwtUtils} = require('../utils');
+const {UsersModel} = require('../models');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
     data.email = data.email.toLowerCase();
 
-    const {
-      success: isSuccessful,
-      user: existingUser,
-      error,
-    } = await UsersServices.getUserByEmail({email: data.email});
+    const {user: existingUser} = await UsersServices.getUserByEmail({
+      email: data.email,
+    });
 
     if (existingUser)
       return next(UsersErrorsFactory.userAlreadyRegisteredErr());
@@ -39,7 +39,6 @@ module.exports = class UsersController {
     }
 
     createdUser.generateVerificationToken();
-
     await createdUser.save({session});
 
     const linkResult = await UsersServices.createUserOrganization({
@@ -56,6 +55,7 @@ module.exports = class UsersController {
       session.endSession();
       throw linkResult.error;
     }
+
     await actions.users.verifyUser({user: createdUser});
 
     await session.commitTransaction();
@@ -215,5 +215,22 @@ module.exports = class UsersController {
     await actions.users.verifyUser({user});
 
     next(UsersResponsesFactory.resendVerificationEmail());
+  }
+
+  static async deleteUser(req, res, next) {
+    const userId = req.params.id;
+    const {doc, error} = await GeneralServices.deleteById({
+      model: UsersModel,
+      _id: userId,
+    });
+    if (error) throw error;
+    if (doc)
+      next(
+        GeneralResponsesFactory.dataDeletedSuccessfully({
+          data: doc,
+          key: 'user',
+        })
+      );
+    else next(UsersErrorsFactory.userNotFoundErr());
   }
 };
