@@ -60,10 +60,9 @@ module.exports.updateMany = async ({
   data,
   session = null,
   options = {},
-  returnUpdatedDocs = false,
 }) => {
   const updateArgs = {new: true, session};
-  const includeDeleted = options?.includeDeleted;
+  const {returnUpdatedDocs = false, includeDeleted} = options;
   let updatedDocs = [];
   let documentIds = [];
   if (returnUpdatedDocs) {
