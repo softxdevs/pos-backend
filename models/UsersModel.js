@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {generalConstant} = require('../constants');
 const {transformSchema} = require('../utils/mongoTransformUtils');
+const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
 
 const Schema = mongoose.Schema;
 
@@ -15,7 +16,6 @@ const usersSchema = new Schema(
       required: [true, 'User must have a email'],
       minlength: 4,
       maxlength: 255,
-      unique: true,
     },
     password: {
       type: String,
@@ -29,6 +29,10 @@ const usersSchema = new Schema(
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -42,6 +46,9 @@ usersSchema.pre(/^findOne/, function (next) {
   this.populate('permissions');
   next();
 });
+
+// Use the soft delete plugin
+usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
 
 usersSchema.pre('save', async function (next) {
   // Only run this function if password was actually modified

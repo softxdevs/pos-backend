@@ -5,15 +5,19 @@ const {
   UsersErrorsFactory,
   GeneralErrorsFactory,
   UsersResponsesFactory,
+  GeneralResponsesFactory,
 } = require('../factories');
 const mongoose = require('mongoose');
 const {jwtUtils} = require('../utils');
+
 const {PermissionsModel, UsersModel} = require('../models');
 const {usersConstants, accessConstants} = require('../constants');
+
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
+
     let session = null;
 
     try {
@@ -244,5 +248,22 @@ module.exports = class UsersController {
     await actions.users.verifyUser({user});
 
     next(UsersResponsesFactory.resendVerificationEmail());
+  }
+
+  static async deleteUser(req, res, next) {
+    const userId = req.params.id;
+    const {doc, error} = await GeneralServices.deleteById({
+      model: UsersModel,
+      _id: userId,
+    });
+    if (error) throw error;
+    if (doc)
+      next(
+        GeneralResponsesFactory.dataDeletedSuccessfully({
+          data: doc,
+          key: 'user',
+        })
+      );
+    else next(UsersErrorsFactory.userNotFoundErr());
   }
 };

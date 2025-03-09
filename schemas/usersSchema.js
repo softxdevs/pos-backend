@@ -23,7 +23,7 @@ const commonAuthSchema = {
     ),
 };
 
-module.exports.validateCreateRequest = (user) => {
+module.exports.validateCreateRequest = ({data: user}) => {
   const schema = Yup.object().shape({
     ...commonAuthSchema,
     firstName: Yup.string().min(1).max(255).required('First name is required'),
@@ -34,7 +34,7 @@ module.exports.validateCreateRequest = (user) => {
   return validatorUtils.validate(schema, user);
 };
 
-module.exports.validateLoginRequest = (user) => {
+module.exports.validateLoginRequest = ({data: user}) => {
   const schema = Yup.object().shape({
     email: commonAuthSchema.email,
     password: Yup.string().required('Password is required'),
@@ -43,14 +43,22 @@ module.exports.validateLoginRequest = (user) => {
   return validatorUtils.validate(schema, user);
 };
 
-module.exports.validateEmail = (data) => {
+module.exports.validateEmail = ({data}) => {
   const schema = Yup.object().shape({email: commonAuthSchema.email});
 
   return validatorUtils.validate(schema, data);
 };
 
-module.exports.validateResetPasswordRequest = (data) => {
+module.exports.validateResetPasswordRequest = ({data}) => {
   const schema = Yup.object().shape({password: commonAuthSchema.password});
+
+  return validatorUtils.validate(schema, data);
+};
+
+module.exports.validateUserIdParams = (data) => {
+  const schema = Yup.object().shape({
+    id: validatorUtils.mongooseIdValidate('User'),
+  });
 
   return validatorUtils.validate(schema, data);
 };

@@ -54,18 +54,28 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async delete({model, query, options}) {
+  static async delete({model, query, options, session}) {
     return await MongosFactory.delete({
       model,
       query,
       options,
+      session,
     });
   }
 
-  static async deleteById({model, _id, options}) {
+  static async deleteById({model, _id, options, session}) {
     return await MongosFactory.deleteById({
       model,
       _id,
+      options,
+      session,
+    });
+  }
+
+  static async aggregate({model, pipeline, options}) {
+    return await MongosFactory.aggregate({
+      model,
+      pipeline,
       options,
     });
   }
