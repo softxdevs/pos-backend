@@ -1,15 +1,17 @@
 const {tryCatch} = require('./tryCatchUtils');
 const {URL} = require('url');
 
-module.exports.getCookieDomain = (url) => {
-  return tryCatch(() => {
-    const hostname = new URL(url).hostname;
+/**
+ * Extracts the hostname from a given URL, removing the protocol.
+ * Examples:
+ * getUrlWithoutProtocol("https://desolint.com") -> "desolint.com"
+ * getUrlWithoutProtocol("https://app.desolint.com") -> "app.desolint.com"
+ * getUrlWithoutProtocol("https://www.desolint.com") -> "www.desolint.com"
+ * getUrlWithoutProtocol("http://blog.example.co.uk") -> "blog.example.co.uk"
+ */
 
-    const parts = hostname.split('.');
-    if (parts.length > 2) {
-      return '.' + parts.slice(-2).join('.');
-    }
-
-    return hostname;
+module.exports.getUrlWithoutProtocol = (url) =>
+  tryCatch(() => {
+    const modifiedUrl = new URL(url).hostname; // Extracts only the hostname
+    return modifiedUrl;
   });
-};
