@@ -10,7 +10,7 @@ const {
 const mongoose = require('mongoose');
 const {jwtUtils} = require('../utils');
 const {UsersModel} = require('../models');
-const {getCookieDomain} = require('../utils/getCookieDomain');
+const {getUrlWithoutProtocol} = require('../utils/getCookieDomain');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
@@ -170,7 +170,7 @@ module.exports = class UsersController {
 
   static async logout(req, res, next) {
     const BASE_URL = config.get('frontendURL');
-    const {response: cookieDomain} = getCookieDomain(BASE_URL);
+    const {response: cookieDomain} = getUrlWithoutProtocol(BASE_URL);
     const cookieName = config.get('tokenVariable');
 
     res.clearCookie(cookieName, {

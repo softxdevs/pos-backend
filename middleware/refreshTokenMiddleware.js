@@ -1,9 +1,9 @@
 const config = require('config');
 
 const {AppError} = require('../factories');
-const {jwtUtils, isEnvDev} = require('../utils');
+const {jwtUtils} = require('../utils');
 const {generalConstant} = require('../constants');
-const {getCookieDomain} = require('../utils/getCookieDomain');
+const {getUrlWithoutProtocol} = require('../utils/getCookieDomain');
 
 module.exports = (data, req, res, next) => {
   if (data instanceof AppError) return next(data);
@@ -19,7 +19,7 @@ module.exports = (data, req, res, next) => {
   };
   const token = jwtUtils.generateToken({payload});
   const BASE_URL = config.get('frontendURL');
-  const {response: cookieDomain} = getCookieDomain(BASE_URL);
+  const {response: cookieDomain} = getUrlWithoutProtocol(BASE_URL);
   // Setting cookies
   const cookiesOpts = {
     httpOnly: true,
