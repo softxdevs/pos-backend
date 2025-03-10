@@ -20,7 +20,7 @@ module.exports = class UsersController {
 
     try {
       const {user: existingUser, error} = await UsersServices.getUserByEmail({
-        email: data.email.toLowerCase(),
+        email: data.email,
       });
 
       if (error) throw error;

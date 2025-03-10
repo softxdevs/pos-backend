@@ -1,7 +1,14 @@
 const populateFieldsPlugin = (schema, options = {}) => {
-  const {fields = [], preHook = /^find/} = options;
+  const defaultPreHooks = [
+    'find',
+    'findOne',
+    'findOneAndUpdate',
+    'findOneAndDelete',
+    'save',
+  ];
+  const {fields = [], preHooks = defaultPreHooks} = options;
 
-  schema.pre(preHook, function (next) {
+  schema.pre(preHooks, function (next) {
     if (fields.length > 0) {
       fields.forEach((field) => this.populate(field));
     }
