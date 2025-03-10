@@ -56,7 +56,7 @@ module.exports = class UsersController {
 
       const organizationId = organization._id;
 
-      const {doc: permission, error: createPermissionError} =
+      const {doc: permissions, error: createPermissionError} =
         await GeneralServices.create({
           model: PermissionsModel,
           data: {
@@ -76,7 +76,7 @@ module.exports = class UsersController {
       const {error: updateUserError} = await GeneralServices.updateById({
         _id: createdUser._id,
         data: {
-          permissions: permission._id,
+          permissions: permissions._id,
         },
         model: UsersModel,
         session,
