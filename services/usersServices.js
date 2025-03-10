@@ -1,9 +1,8 @@
 const {MongosFactory} = require('../factories');
 const UsersModel = require('../models/UsersModel');
 const OrganizationsModel = require('../models/OrganizationsModel');
-const mongoose = require('mongoose');
 const {passwordsUtils} = require('../utils');
-const {asyncTryCatch, tryCatch} = require('../utils/tryCatchUtils');
+const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
 module.exports = class UsersServices {
   static async getUserByEmail({email, isPasswordRequired = false}) {
@@ -39,54 +38,23 @@ module.exports = class UsersServices {
   }
 
   static async createUser({data, session}) {
-    const userResult = await MongosFactory.create({
+    const {doc, error, success} = await MongosFactory.create({
       model: UsersModel,
       data,
       session,
     });
 
-    if (!userResult.success) {
-      return {success: false, error: userResult.error};
-    }
-    const newUser = userResult.doc;
-
-    const tokenResult = await MongosFactory.updateOne({
-      model: UsersModel,
-      query: {_id: newUser._id},
-      data: newUser,
-      session,
-    });
-
-    if (!tokenResult.success) {
-      return {success: false, error: tokenResult.error};
-    }
-
-    return {success: true, user: newUser};
+    return {success, user: doc, error};
   }
 
-  static async createUserOrganization({userId, organizationData, session}) {
-    const orgResult = await MongosFactory.create({
+  static async createUserOrganization({organizationData, session}) {
+    const {doc, error, success} = await MongosFactory.create({
       model: OrganizationsModel,
       data: organizationData,
       session,
     });
 
-    if (!orgResult.success) {
-      return {success: false, error: orgResult.error};
-    }
-
-    const linkResult = await MongosFactory.updateOne({
-      model: UsersModel,
-      query: {_id: userId},
-      data: {$addToSet: {organizations: orgResult.doc._id}},
-      session,
-    });
-
-    if (!linkResult.success) {
-      return {success: false, error: linkResult.error};
-    }
-
-    return {success: true};
+    return {success, organization: doc, error};
   }
 
   static async verifyUserPassword({inputPassword, dbPassword}) {
