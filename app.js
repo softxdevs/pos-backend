@@ -25,6 +25,7 @@ Sentry.init({
   ],
   tracesSampleRate: 1.0,
   profilesSampleRate: 1.0,
+  environment: config.get('env'),
 });
 
 app.use(Sentry.Handlers.requestHandler());
