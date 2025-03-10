@@ -10,6 +10,7 @@ const {
 const mongoose = require('mongoose');
 const {jwtUtils} = require('../utils');
 const {UsersModel} = require('../models');
+const {getCookieDomain} = require('../utils/getCookieDomain');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
