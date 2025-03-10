@@ -168,7 +168,15 @@ module.exports = class UsersController {
   }
 
   static async logout(req, res, next) {
-    res.clearCookie(config.get('tokenVariable'));
+    const BASE_URL = config.get('frontendURL');
+    const {response: cookieDomain} = getCookieDomain(BASE_URL);
+    const cookieName = config.get('tokenVariable');
+
+    res.clearCookie(cookieName, {
+      domain: cookieDomain,
+      path: '/',
+    });
+
     next(UsersResponsesFactory.logoutSuccessfully());
   }
 
