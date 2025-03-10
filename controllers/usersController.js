@@ -9,10 +9,8 @@ const {
 } = require('../factories');
 const mongoose = require('mongoose');
 const {jwtUtils} = require('../utils');
-
 const {PermissionsModel, UsersModel} = require('../models');
 const {usersConstants, accessConstants} = require('../constants');
-
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
@@ -22,7 +20,7 @@ module.exports = class UsersController {
 
     try {
       const {user: existingUser, error} = await UsersServices.getUserByEmail({
-        email: data.email,
+        email: data.email.toLowerCase(),
       });
 
       if (error) throw error;
