@@ -25,8 +25,14 @@ const ACL_ACTIONS = {
     remove: [admin],
   },
 };
-
+const ACCESS_LEVELS = {
+  create: 'CREATE',
+  read: 'READ',
+  update: 'UPDATE',
+  delete: 'DELETE',
+};
 module.exports = {
   ACL_ACTIONS,
   SYSTEM_ENTITIES,
+  ACCESS_LEVELS,
 };
