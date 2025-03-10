@@ -1,9 +1,10 @@
 const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
-const {usersConstants, generalConstant} = require('../constants');
+const {generalConstant} = require('../constants');
 const {transformSchema} = require('../utils/mongoTransformUtils');
 const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
+const populateFieldsPlugin = require('./plugins/populateFieldsPlugin');
 
 const Schema = mongoose.Schema;
 
@@ -23,16 +24,9 @@ const usersSchema = new Schema(
       minlength: 6,
       maxlength: 2048,
     },
-    organizations: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: 'Organizations',
-      },
-    ],
-    role: {
-      type: String,
-      enum: usersConstants.SYSTEM_ROLES_VALUES,
-    },
+
+    permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
+
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},
@@ -51,6 +45,9 @@ const usersSchema = new Schema(
 
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
+
+// Use the populate fields plugin
+usersSchema.plugin(populateFieldsPlugin, {fields: ['permissions']});
 
 usersSchema.pre('save', async function (next) {
   // Only run this function if password was actually modified
@@ -83,9 +80,5 @@ usersSchema.methods = {
     return verificationToken;
   },
 };
-
-usersSchema.virtual('organizationId').get(function () {
-  return this.organizations?.[0] || null;
-});
 
 module.exports = mongoose.model('Users', usersSchema);
