@@ -9,6 +9,8 @@ const {
 } = require('../factories');
 const mongoose = require('mongoose');
 const {jwtUtils} = require('../utils');
+
+const {getCookieDomain} = require('../utils/urlUtils');
 const {PermissionsModel, UsersModel} = require('../models');
 const {usersConstants, accessConstants} = require('../constants');
 
@@ -199,7 +201,15 @@ module.exports = class UsersController {
   }
 
   static async logout(req, res, next) {
-    res.clearCookie(config.get('tokenVariable'));
+    const BASE_URL = config.get('frontendURL');
+    const  cookieDomain = getCookieDomain(BASE_URL);
+    const cookieName = config.get('tokenVariable');
+
+    res.clearCookie(cookieName, {
+      domain: cookieDomain,
+      path: '/',
+    });
+
     next(UsersResponsesFactory.logoutSuccessfully());
   }
 
