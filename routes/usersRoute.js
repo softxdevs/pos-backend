@@ -996,7 +996,10 @@ router.get(
 router.delete(
   '/:id',
   authMiddleware,
-  validatorMiddleware(usersSchema.validateUserIdParams, 'params'),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUserIdParams,
+    reqProperty: 'params',
+  }),
   catchAsync(UsersController.deleteUser)
 );
 
