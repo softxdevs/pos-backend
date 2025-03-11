@@ -15,7 +15,14 @@ const options = {
     include: [''], //Pass key name you want to include in response like createdAt for sorting
   },
   populateFields: '',
+  includeDeleted: false, //Set to true if you want to include soft deleted records by default its value is false
+  returnUpdatedDocs: false, //Set to true if you want to return updated document after update operation and it is only used in updateMany
+  select: '', //Pass the fields you want to select or deSelect in the response e.g '-password' etc and its only used in find *
+  hardDelete: false, //Set to true if you want to hard delete the record by default its value is false and used in deleteMany , deleteById , delete
+  queryProperties: {}, //Pass the query properties you want to apply on the query e.g {sort:'-createdAt'} etc it is only used in find *
 };
+
+// *: "Options marked with * above are configured for specific operations only. Refer to the MongoFactory file for exact details. You can extend these options as needed."
 
 /**
  * @swagger

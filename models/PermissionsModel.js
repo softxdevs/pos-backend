@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const {transformSchema} = require('../utils/mongoTransformUtils');
 const {accessConstants, usersConstants} = require('../constants');
+const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
 const {Schema} = mongoose;
 
 const levels = Object.values(accessConstants.ACCESS_LEVELS);
@@ -20,6 +21,10 @@ const permissionsSchema = new Schema(
           enum: usersConstants.SYSTEM_ROLES_VALUES,
         },
         isActive: {type: Boolean},
+        deletedAt: {
+          type: Date,
+          default: null,
+        },
       },
     ],
   },
@@ -30,6 +35,8 @@ const permissionsSchema = new Schema(
     id: false,
   }
 );
+
+permissionsSchema.plugin(softDeleteWithIndexesPlugin);
 
 permissionsSchema.virtual('current').get(function () {
   return this.organizations.find((org) => org.isActive);

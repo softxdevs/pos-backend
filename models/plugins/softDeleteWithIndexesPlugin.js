@@ -1,23 +1,22 @@
 const softDeleteWithIndexesPlugin = (schema, options = {}) => {
+  const defaultPreHooks = [
+    'find',
+    'findOne',
+    'findOneAndUpdate',
+    'updateOne',
+    'updateMany',
+    'findOneAndDelete',
+  ];
+
+  const {preHooks = defaultPreHooks} = options;
+
   // Apply `deletedAt` filter to standard query operations
-  schema.pre(
-    [
-      'find',
-      'findOne',
-      'findOneAndUpdate',
-      'update',
-      'updateOne',
-      'updateMany',
-      'findOneAndDelete',
-    ],
-    function (next) {
-      const includeDeleted = Boolean(this.options?.includeDeleted);
+  schema.pre(preHooks, function (next) {
+    const includeDeleted = Boolean(this.options?.includeDeleted);
 
-      if (!includeDeleted) this.where({deletedAt: {$eq: null}});
-
-      next();
-    }
-  );
+    if (!includeDeleted) this.where({deletedAt: {$eq: null}});
+    next();
+  });
 
   // Apply `deletedAt` filter to aggregation operations
   schema.pre('aggregate', function (next) {
