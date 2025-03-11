@@ -29,18 +29,21 @@ const { URL } = require('url');
  * 
  * Examples:
  * getDomainInfo({ url: "https://app.desolint.com" })
- * -> { fullURL: "app.desolint.com", domain: "desolint.com", isSubdomain: true }
+ * -> { domain: "app.desolint.com", baseDomain: "desolint.com", isSubdomain: true, port: null,  pathname: "/", protocol: "https" }
  * 
  * getDomainInfo({ url: "https://desolint.com" })
- * -> { fullURL: "desolint.com", domain: "desolint.com", isSubdomain: false }
+ * -> { domain: "desolint.com", baseDomain: "desolint.com", isSubdomain: false, port: null,  pathname: "/", protocol: "https" }
  * 
  * getDomainInfo({ url: "https://blog.example.co.uk" })
- * -> { fullURL: "blog.example.co.uk", domain: "example.co.uk", isSubdomain: true }
+ * -> { domain: "blog.example.co.uk", baseDomain: "example.co.uk", isSubdomain: true, port: null,  pathname: "/", protocol: "https" }
+ * 
+ * getDomainInfo({ url: "http://localhost:5000/api/test" })
+ * -> { domain: "localhost", baseDomain: "localhost", isSubdomain: false, port: "5000",  pathname: "/api/test", protocol: "http" }
  */
 const getDomainInfo = ({ url }) => {
-    const { hostname } = new URL(url);
+    const { hostname, port, pathname, protocol } = new URL(url);
     const parts = hostname.split('.');
-    
+
     // List of known multi-level domain suffixes (expand as needed)
     const knownSuffixes = ["co.uk", "com.au", "gov.uk", "ac.in"];
 
@@ -54,17 +57,28 @@ const getDomainInfo = ({ url }) => {
 
       Example:
       - "blog.example.co.uk" → ["blog", "example", "co", "uk"]
-        - Since "co.uk" is a known suffix, the base domain is "example.co.uk".
+      - Since "co.uk" is a known suffix, the base domain is "example.co.uk".
       - "sub.domain.example.com" → ["sub", "domain", "example", "com"]
-        - No known suffix match, so the base domain is "example.com".
+      - No known suffix match, so the base domain is "example.com".
+      
+      The slice(-2).join('.') and slice(-3).join('.') operations are used to extract the base domain correctly.
+
+      - slice(-2).join('.'): Extracts the last two elements (assumes a regular domain like "example.com").
+      - slice(-3).join('.'): Extracts the last three elements (handles multi-level suffixes like "example.co.uk").
+      
+      The includes condition checks if the extracted domain (slice(-2).join('.')) matches a known suffix.
+      If true, we use the three-part version (slice(-3).join('.')), otherwise, we default to the two-part version.
     */
     const domainOptions = [parts.slice(-2).join('.'), parts.slice(-3).join('.')];
     const baseDomain = knownSuffixes.includes(domainOptions[0]) ? domainOptions[1] : domainOptions[0];
 
     return {
-        domain: hostname,  // Full hostname of the URL
-        baseDomain,        // Extracted base domain
-        isSubdomain        // Boolean indicating if the hostname includes a subdomain
+        domain: hostname,   // Full hostname of the URL (e.g., "sub.example.com")
+        baseDomain,         // Extracted base domain (e.g., "example.com" or "example.co.uk")
+        isSubdomain,        // Boolean indicating if the hostname includes a subdomain
+        port: port || null, // Port number (if specified in the URL)
+        pathname: pathname || "/", // Path after domain (e.g., "/blog/foo/bar")
+        protocol: protocol.replace(':', '') // Protocol used (e.g., "https")
     };
 };
 
