@@ -39,21 +39,35 @@ const { URL } = require('url');
  */
 const getDomainInfo = ({ url }) => {
     const { hostname } = new URL(url);
-    const parts = hostname.split('.');  
-    const knownSuffixes = ["co.uk", "com.au", "gov.uk", "ac.in"]; // Expand as needed
+    const parts = hostname.split('.');
+    
+    // List of known multi-level domain suffixes (expand as needed)
+    const knownSuffixes = ["co.uk", "com.au", "gov.uk", "ac.in"];
+
+    // A hostname is considered a subdomain if it contains more than two parts
     const isSubdomain = parts.length > 2;
 
+    /* 
+      Extracting the base domain:
+      - If the domain has a known multi-level suffix (e.g., "co.uk"), we take the last three parts.
+      - Otherwise, we assume a standard domain structure and take the last two parts.
+
+      Example:
+      - "blog.example.co.uk" → ["blog", "example", "co", "uk"]
+        - Since "co.uk" is a known suffix, the base domain is "example.co.uk".
+      - "sub.domain.example.com" → ["sub", "domain", "example", "com"]
+        - No known suffix match, so the base domain is "example.com".
+    */
     const domainOptions = [parts.slice(-2).join('.'), parts.slice(-3).join('.')];
-
-
-     const domain = knownSuffixes.includes(domainOptions[0]) ? domainOptions[1] : domainOptions[0];
+    const baseDomain = knownSuffixes.includes(domainOptions[0]) ? domainOptions[1] : domainOptions[0];
 
     return {
-        fullURL: hostname,
-        domain,
-        isSubdomain
+        domain: hostname,  // Full hostname of the URL
+        baseDomain,        // Extracted base domain
+        isSubdomain        // Boolean indicating if the hostname includes a subdomain
     };
 };
+
 
 
 /**
@@ -66,8 +80,8 @@ const getDomainInfo = ({ url }) => {
  * getCookieDomain("https://blog.example.co.uk") -> ".example.co.uk"
  */
 const getCookieDomain = (url) => {
-    const { domain, isSubdomain } = getDomainInfo({ url });
-    const cookieDomain = isSubdomain ? `.${domain}` : domain;
+    const { baseDomain, isSubdomain } = getDomainInfo({ url });
+    const cookieDomain = isSubdomain ? `.${baseDomain}` : baseDomain;
     return cookieDomain;
 };
 
