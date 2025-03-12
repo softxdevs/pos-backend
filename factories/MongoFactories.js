@@ -51,7 +51,7 @@ module.exports.updateOne = async ({
         .setOptions({includeDeleted})
   );
 
-  if (returnDoc && responseObj?.modifiedCount > 0) {
+  if (returnDoc) {
     const {doc} = await this.findOne({
       model,
       query,
