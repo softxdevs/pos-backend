@@ -36,7 +36,7 @@ module.exports.updateOne = async ({
   session = null,
   options = {},
 }) => {
-  const {returnUpdatedDoc = false, includeDeleted} = options;
+  const {returnDoc = false, includeDeleted} = options;
   const updateArgs = {new: true, session};
   let updatedDoc = null;
 
@@ -51,11 +51,11 @@ module.exports.updateOne = async ({
         .setOptions({includeDeleted})
   );
 
-  if (returnUpdatedDoc) {
+  if (returnDoc && responseObj?.modifiedCount > 0) {
     const {doc} = await this.findOne({
       model,
       query,
-      options,
+      options: {...options, includeDeleted: true},
       session,
     });
     updatedDoc = doc;
@@ -202,7 +202,7 @@ module.exports.findById = async ({model, _id, options = {}}) =>
     options,
   });
 
-module.exports.deleteOne = async ({
+module.exports.findOneAndDelete = async ({
   model,
   query = {},
   session = null,
@@ -215,6 +215,35 @@ module.exports.deleteOne = async ({
 
   deletedDoc = cleanDataWithOptions({success, response, options});
   return {success, doc: deletedDoc, error};
+};
+
+module.exports.deleteOne = async ({
+  model,
+  query = {},
+  session = null,
+  options = {},
+}) => {
+  const {returnDoc = false} = options;
+
+  let deletedDoc = null;
+
+  if (returnDoc) {
+    const {doc} = await this.findOne({
+      model,
+      query,
+      options,
+      session,
+    });
+    deletedDoc = doc;
+  }
+
+  const {
+    success,
+    error,
+    response: responseObj,
+  } = await asyncTryCatch(async () => await model.deleteOne(query, {session}));
+
+  return {success, doc: deletedDoc, error, responseObj};
 };
 
 module.exports.delete = async ({

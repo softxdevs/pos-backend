@@ -20,8 +20,7 @@ const options = {
   select: '', //Pass the fields you want to select or deSelect in the response e.g '-password' etc and its only used in find *
   hardDelete: false, //Set to true if you want to hard delete the record by default its value is false and used in deleteMany , deleteById , delete
   queryProperties: {}, //Pass the query properties you want to apply on the query e.g {sort:'-createdAt'} etc it is only used in find *
-  returnUpdatedDoc: false, //Set to true if you want to return updated document after update operation and it is only used in update
-  returnDeletedDoc: false, //Set to true if you want to return deleted document after delete operation and it is only used in delete
+  returnDoc: false, //Set to true if you want to return updated document after update or delete operation and it is only used in update or delete
 };
 
 // *: "Options marked with * above are configured for specific operations only. Refer to the MongoFactory file for exact details. You can extend these options as needed."
