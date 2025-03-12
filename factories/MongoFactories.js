@@ -36,17 +36,50 @@ module.exports.updateOne = async ({
   session = null,
   options = {},
 }) => {
+  const {returnUpdatedDoc = false, includeDeleted} = options;
   const updateArgs = {new: true, session};
-  const popOpts = options?.populateFields;
-  const includeDeleted = options?.includeDeleted;
+  let updatedDoc = null;
 
+  const {
+    success,
+    error,
+    response: responseObj,
+  } = await asyncTryCatch(
+    async () =>
+      await model
+        .updateOne(query, data, updateArgs)
+        .setOptions({includeDeleted})
+  );
+
+  if (returnUpdatedDoc) {
+    const {doc} = await this.findOne({
+      model,
+      query,
+      options,
+      session,
+    });
+    updatedDoc = doc;
+  }
+
+  return {success, doc: updatedDoc, error, responseObj};
+};
+
+module.exports.findOneAndUpdate = async ({
+  model,
+  query = {},
+  data,
+  session = null,
+  options = {},
+}) => {
+  const {includeDeleted, populateFields} = options;
+  const updateArgs = {new: true, session};
   let updatedDoc = null;
 
   const {success, error, response} = await asyncTryCatch(
     async () =>
       await model
         .findOneAndUpdate(query, data, updateArgs)
-        .populate(popOpts || '')
+        .populate(populateFields || '')
         .setOptions({includeDeleted})
   );
 
@@ -109,7 +142,12 @@ module.exports.updateById = async ({
   });
 };
 
-module.exports.findOne = async ({model, query = {}, options = {}}) => {
+module.exports.findOne = async ({
+  model,
+  query = {},
+  options = {},
+  session = null,
+}) => {
   let doc = null;
   const popOpts = options?.populateFields;
   const includeDeleted = options?.includeDeleted;
@@ -118,6 +156,7 @@ module.exports.findOne = async ({model, query = {}, options = {}}) => {
     async () =>
       await model
         .findOne(query)
+        .session(session)
         .populate(popOpts || '')
         .setOptions({includeDeleted})
   );
