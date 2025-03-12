@@ -119,6 +119,7 @@ module.exports.updateMany = async ({
       model,
       query: {_id: {$in: documentIds}},
       options,
+      session,
     });
     updatedDocs = docs;
   }
@@ -165,7 +166,12 @@ module.exports.findOne = async ({
   return {success, doc, error};
 };
 
-module.exports.find = async ({model, query = {}, options = {}}) => {
+module.exports.find = async ({
+  model,
+  query = {},
+  options = {},
+  session = null,
+}) => {
   let docs = null;
   // queryProperties includes sort, limit, skip etc
   const {
@@ -179,6 +185,7 @@ module.exports.find = async ({model, query = {}, options = {}}) => {
     async () =>
       await model
         .find(query, null, queryProperties)
+        .session(session)
         .populate(populateFields || '')
         .select(select)
         .setOptions({includeDeleted})
@@ -188,18 +195,20 @@ module.exports.find = async ({model, query = {}, options = {}}) => {
   return {success, docs, error};
 };
 
-module.exports.findAll = async ({model, options = {}}) =>
+module.exports.findAll = async ({model, options = {}, session = null}) =>
   await this.find({
     model,
     query: {},
     options,
+    session,
   });
 
-module.exports.findById = async ({model, _id, options = {}}) =>
+module.exports.findById = async ({model, _id, options = {}, session = null}) =>
   await this.findOne({
     model,
     query: {_id},
     options,
+    session,
   });
 
 module.exports.findOneAndDelete = async ({
