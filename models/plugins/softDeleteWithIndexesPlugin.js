@@ -7,6 +7,8 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
     'updateMany',
     'findOneAndDelete',
     'deleteOne',
+    'deleteMany',
+    'countDocuments',
   ];
 
   const {preHooks = defaultPreHooks} = options;
@@ -26,23 +28,6 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
     // Add `deletedAt` filter if not already present in the aggregation
     if (!includeDeleted)
       this.pipeline().unshift({$match: {deletedAt: {$eq: null}}});
-
-    next();
-  });
-
-  // Apply `deletedAt` filter for count and similar operations
-  schema.pre('count', function (next) {
-    const includeDeleted = Boolean(this.options?.includeDeleted);
-
-    if (!includeDeleted) this.where({deletedAt: {$eq: null}});
-
-    next();
-  });
-
-  schema.pre('countDocuments', function (next) {
-    const includeDeleted = Boolean(this.options?.includeDeleted);
-
-    if (!includeDeleted) this.where({deletedAt: {$eq: null}});
 
     next();
   });

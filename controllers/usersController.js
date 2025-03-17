@@ -73,7 +73,7 @@ module.exports = class UsersController {
         });
 
       if (createPermissionError) throw createPermissionError;
-      const {error: updateUserError} = await GeneralServices.updateById({
+      const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
         _id: createdUser._id,
         data: {
           permissions: permissions._id,
@@ -187,13 +187,14 @@ module.exports = class UsersController {
     if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
 
     const resetArgs = {email: decodedToken.email, newPassword, token};
-    const {success, user, error} = await UsersServices.resetPassword({
+    const {operationSuccess, error} = await UsersServices.resetPassword({
       resetArgs,
     });
 
-    if (!success) throw error;
+    if (error) throw error;
 
-    if (!user) return next(UsersErrorsFactory.loginResetTokenUserErr());
+    if (!operationSuccess)
+      return next(UsersErrorsFactory.loginResetTokenUserErr());
 
     next(UsersResponsesFactory.passwordResetSuccessfully());
   }
@@ -222,12 +223,14 @@ module.exports = class UsersController {
     if (user.isVerified)
       return next(UsersErrorsFactory.userAlreadyVerifiedErr());
 
-    const {success, error: verificationError} = await UsersServices.verifyUser({
-      decodedToken,
-    });
+    const {error: verificationError, operationSuccess} =
+      await UsersServices.verifyUser({
+        decodedToken,
+      });
+    if (verificationError) throw verificationError;
 
-    if (success) return next(UsersResponsesFactory.userVerifiedSuccessfully());
-    else throw verificationError;
+    if (operationSuccess)
+      return next(UsersResponsesFactory.userVerifiedSuccessfully());
   }
 
   static async regenerateVerifyToken(req, res, next) {
@@ -250,7 +253,7 @@ module.exports = class UsersController {
 
   static async deleteUser(req, res, next) {
     const userId = req.params.id;
-    const {doc, error} = await GeneralServices.deleteById({
+    const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,
       _id: userId,
     });

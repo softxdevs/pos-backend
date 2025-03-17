@@ -44,8 +44,8 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async updateById({model, _id, data, options, session}) {
-    return await MongosFactory.updateById({
+  static async findByIdAndUpdate({model, _id, data, options, session}) {
+    return await MongosFactory.findByIdAndUpdate({
       model,
       _id,
       data,
@@ -54,19 +54,31 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async delete({model, query, options, session}) {
-    return await MongosFactory.delete({
+  static async findOneAndUpdate({model, query, data, options, session}) {
+    // query can be for example {_id} , {status: "active"}
+    return await MongosFactory.findOneAndUpdate({
       model,
       query,
+      data,
       options,
       session,
     });
   }
 
-  static async deleteById({model, _id, options, session}) {
-    return await MongosFactory.deleteById({
+  static async findByIdAndDelete({model, _id, options, session}) {
+    return await MongosFactory.findByIdAndDelete({
       model,
       _id,
+      options,
+      session,
+    });
+  }
+
+  static async findOneAndDelete({model, query, options, session}) {
+    // query can be for example {_id} , {status: "active
+    return await MongosFactory.findOneAndDelete({
+      model,
+      query,
       options,
       session,
     });
