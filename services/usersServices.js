@@ -96,6 +96,7 @@ module.exports = class UsersServices {
       success,
       doc: user,
       error,
+      operationSuccess,
     } = await MongosFactory.findOneAndUpdate({
       model: UsersModel,
       query,
@@ -103,7 +104,7 @@ module.exports = class UsersServices {
       session,
     });
 
-    return {success, user, error};
+    return {success, user, error, operationSuccess};
   }
 
   static async removePermissions({mapKey}) {

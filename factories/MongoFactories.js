@@ -192,7 +192,7 @@ module.exports.findOneAndUpdate = async ({
   );
 
   const updatedDoc = cleanDataWithOptions({success, response: doc, options});
-  return {success, doc: updatedDoc, error};
+  return {success, doc: updatedDoc, error, operationSuccess: !!doc};
 };
 
 // findByIdAndUpdate function is used to update a single document only by _id and return the updated document
@@ -318,7 +318,7 @@ module.exports.findOneAndDelete = async ({
   }
 
   const deletedDoc = cleanDataWithOptions({success, response: doc, options});
-  return {success, doc: deletedDoc, error};
+  return {success, doc: deletedDoc, error, operationSuccess: !!doc};
 };
 
 // findByIdAndDelete function is used to delete a single document only by _id and return the deleted document
