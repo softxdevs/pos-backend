@@ -1,4 +1,4 @@
-module.exports.generalErrorTypes = {
+module.exports.GENERAL_ERROR_TYPES = {
   invalidToken: {
     value: 'INVALID_TOKEN',
   },

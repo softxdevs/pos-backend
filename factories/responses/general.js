@@ -1,5 +1,5 @@
 const {
-  generalSuccessTypes,
+  GENERAL_SUCCESS_TYPES,
 } = require('../../constants/responses/success/general');
 const AppResponse = require('./AppResponse');
 
@@ -18,7 +18,7 @@ module.exports = class GeneralResponsesFactory {
       statusCode: 201,
       data,
       key,
-      type: generalSuccessTypes.dataSavedSuccessfully.value,
+      type: GENERAL_SUCCESS_TYPES.dataSavedSuccessfully.value,
     });
   }
 
@@ -28,7 +28,7 @@ module.exports = class GeneralResponsesFactory {
       statusCode: 200,
       data,
       key,
-      type: generalSuccessTypes.dataRetrievedSuccessfully.value,
+      type: GENERAL_SUCCESS_TYPES.dataRetrievedSuccessfully.value,
     });
   }
 
@@ -38,7 +38,7 @@ module.exports = class GeneralResponsesFactory {
       statusCode: 200,
       data,
       key,
-      type: generalSuccessTypes.dataUpdatedSuccessfully.value,
+      type: GENERAL_SUCCESS_TYPES.dataUpdatedSuccessfully.value,
     });
   }
 
@@ -48,7 +48,7 @@ module.exports = class GeneralResponsesFactory {
       statusCode: 200,
       data,
       key,
-      type: generalSuccessTypes.dataDeletedSuccessfully.value,
+      type: GENERAL_SUCCESS_TYPES.dataDeletedSuccessfully.value,
     });
   }
 };

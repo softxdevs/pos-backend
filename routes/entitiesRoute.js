@@ -6,8 +6,8 @@ const {entitiesSchema} = require('../schemas');
 const EntitiesModel = require('../models/EntitiesModel');
 const router = express.Router();
 
-const singularKey = 'entity';
-const pluralKey = 'entity';
+const SINGULAR_KEY = 'entity';
+const PLURAL_KEY = 'entity';
 
 const options = {
   fieldsInclusion: {
@@ -129,7 +129,7 @@ router.post(
   catchAsync((req, res, next) => {
     return GeneralController.create({
       model: EntitiesModel,
-      key: singularKey,
+      key: SINGULAR_KEY,
       data: req.body,
     })(req, res, next);
   })
@@ -201,7 +201,7 @@ router.post(
 
 router.get(
   '/',
-  catchAsync(GeneralController.findAll({model: EntitiesModel, key: pluralKey}))
+  catchAsync(GeneralController.findAll({model: EntitiesModel, key: PLURAL_KEY}))
 );
 
 /**
@@ -298,7 +298,7 @@ router.delete(
     GeneralController.deleteById({
       model: EntitiesModel,
       _id: req.params._id,
-      key: singularKey,
+      key: SINGULAR_KEY,
     })(req, res, next);
   })
 );
@@ -435,7 +435,7 @@ router.patch(
     GeneralController.updateById({
       model: EntitiesModel,
       _id: req.params._id,
-      key: singularKey,
+      key: SINGULAR_KEY,
       data: req.body,
     })(req, res, next);
   })

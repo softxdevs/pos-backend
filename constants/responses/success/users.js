@@ -1,4 +1,4 @@
-module.exports.userSuccessTypes = {
+module.exports.USER_SUCCESS_TYPES = {
   userRegisteredSuccessfully: {
     value: 'USER_REGISTERED_SUCCESSFULLY',
   },
