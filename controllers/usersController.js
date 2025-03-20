@@ -187,13 +187,13 @@ module.exports = class UsersController {
     if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
 
     const resetArgs = {email: decodedToken.email, newPassword, token};
-    const {operationSuccess, error} = await UsersServices.resetPassword({
+    const {isDocumentUpdated, error} = await UsersServices.resetPassword({
       resetArgs,
     });
 
     if (error) throw error;
 
-    if (!operationSuccess)
+    if (!isDocumentUpdated)
       return next(UsersErrorsFactory.loginResetTokenUserErr());
 
     next(UsersResponsesFactory.passwordResetSuccessfully());
@@ -223,13 +223,13 @@ module.exports = class UsersController {
     if (user.isVerified)
       return next(UsersErrorsFactory.userAlreadyVerifiedErr());
 
-    const {error: verificationError, operationSuccess} =
+    const {error: verificationError, isDocumentUpdated} =
       await UsersServices.verifyUser({
         decodedToken,
       });
     if (verificationError) throw verificationError;
 
-    if (operationSuccess)
+    if (!isDocumentUpdated)
       return next(UsersResponsesFactory.userVerifiedSuccessfully());
   }
 
