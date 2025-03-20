@@ -72,14 +72,14 @@ module.exports = class UsersServices {
     const query = {email, loginResetToken: token};
     const update = {password, $unset: {loginResetToken: 1}};
 
-    const {success, error, operationSuccess, responseObj} =
+    const {success, error, isDocumentUpdated, responseObj} =
       await MongosFactory.updateOne({
         model: UsersModel,
         query,
         data: update,
       });
 
-    return {success, error, operationSuccess, responseObj};
+    return {success, error, isDocumentUpdated, responseObj};
   }
 
   static async setPermissions({userId, permissions}, session) {
@@ -96,7 +96,7 @@ module.exports = class UsersServices {
       success,
       doc: user,
       error,
-      operationSuccess,
+      isDocumentUpdated,
     } = await MongosFactory.findOneAndUpdate({
       model: UsersModel,
       query,
@@ -104,33 +104,33 @@ module.exports = class UsersServices {
       session,
     });
 
-    return {success, user, error, operationSuccess};
+    return {success, user, error, isDocumentUpdated};
   }
 
   static async removePermissions({mapKey}) {
     const query = {[mapKey]: {$exists: true}};
     const update = {$unset: {[mapKey]: 1}};
 
-    const {success, error, operationSuccess, responseObj} =
+    const {success, error, areDocumentsUpdated, responseObj} =
       await MongosFactory.updateMany({
         model: UsersModel,
         query,
         data: update,
       });
 
-    return {success, error, operationSuccess, responseObj};
+    return {success, error, areDocumentsUpdated, responseObj};
   }
 
   static async verifyUser({decodedToken}) {
     const query = {_id: decodedToken._id};
     const update = {isVerified: true, $unset: {verificationToken: 1}};
 
-    const {error, operationSuccess, responseObj, success} =
+    const {error, isDocumentUpdated, responseObj, success} =
       await MongosFactory.updateOne({
         model: UsersModel,
         query,
         data: update,
       });
-    return {error, operationSuccess, responseObj, success};
+    return {error, isDocumentUpdated, responseObj, success};
   }
 };

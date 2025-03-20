@@ -225,7 +225,7 @@ module.exports.findAllAndUpdate = async ({
   const {docs: documentIds} = await this.find({
     model,
     query,
-    options: {includeDeleted, select: '_id'},
+    options: {includeDeleted, select: '_id'}, // these are the only options we need in the first find, while in the next one we'll pass all the options eventually. This is just to get ids of the documents to be updated
   });
 
   const {success, error, areDocumentsUpdated} = await updateMany({
@@ -369,7 +369,7 @@ module.exports.findAllAndDelete = async ({
       session,
     }));
 
-    // Updating the deletedAt field in the documents
+    //  Update the `deletedAt` field in each document to mark them as soft-deleted.
     documentsToBeDeleted.forEach((doc) => (doc.deletedAt = deletedAt));
   }
 
