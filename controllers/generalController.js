@@ -37,7 +37,7 @@ module.exports = class GeneralController {
 
   static findAll({model, key, options}) {
     return async (req, res, next) => {
-      const {success, docs, error} = await GeneralServices.findAll({
+      const {success, docs, error} = await GeneralServices.find({
         model,
         options,
       });

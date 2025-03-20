@@ -18,9 +18,11 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async findAll({model, options}) {
-    return await MongosFactory.findAll({
+  static async findOne({model, query, options}) {
+    // query can be for example {_id} , {status: "active"}
+    return await MongosFactory.findOne({
       model,
+      query,
       options,
     });
   }
@@ -35,12 +37,14 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async findOne({model, query, options}) {
+  static async findOneAndUpdate({model, query, data, options, session}) {
     // query can be for example {_id} , {status: "active"}
-    return await MongosFactory.findOne({
+    return await MongosFactory.findOneAndUpdate({
       model,
       query,
+      data,
       options,
+      session,
     });
   }
 
@@ -54,12 +58,11 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async findOneAndUpdate({model, query, data, options, session}) {
-    // query can be for example {_id} , {status: "active"}
-    return await MongosFactory.findOneAndUpdate({
+  static async findOneAndDelete({model, query, options, session}) {
+    // query can be for example {_id} , {status: "active
+    return await MongosFactory.findOneAndDelete({
       model,
       query,
-      data,
       options,
       session,
     });
@@ -69,16 +72,6 @@ module.exports = class GeneralServices {
     return await MongosFactory.findByIdAndDelete({
       model,
       _id,
-      options,
-      session,
-    });
-  }
-
-  static async findOneAndDelete({model, query, options, session}) {
-    // query can be for example {_id} , {status: "active
-    return await MongosFactory.findOneAndDelete({
-      model,
-      query,
       options,
       session,
     });

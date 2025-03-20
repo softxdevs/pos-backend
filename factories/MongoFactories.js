@@ -22,7 +22,7 @@ async function hardDeleteMany({model, query = {}, session = null}) {
     success,
     error,
     responseObj: response,
-    operationSuccess: response.deletedCount > 0,
+    areDocumentsDeleted: response.deletedCount > 0,
   };
 }
 
@@ -35,7 +35,7 @@ async function hardDeleteOne({model, query = {}, session = null}) {
     success,
     error,
     responseObj: response,
-    operationSuccess: response.deletedCount > 0,
+    isDocumentDeleted: response.deletedCount > 0,
   };
 }
 
@@ -59,7 +59,7 @@ async function updateOne({
     success,
     error,
     responseObj: response,
-    operationSuccess: response.modifiedCount > 0,
+    isDocumentUpdated: response.modifiedCount > 0,
   };
 }
 
@@ -83,7 +83,7 @@ async function updateMany({
     success,
     error,
     responseObj: response,
-    operationSuccess: response.modifiedCount > 0,
+    areDocumentsUpdated: response.modifiedCount > 0,
   };
 }
 
@@ -124,9 +124,9 @@ module.exports.find = async ({
     async () =>
       await model
         .find(query, null, queryProperties)
-        .session(session)
         .populate(populateFields)
         .select(select)
+        .session(session)
         .setOptions({includeDeleted})
   );
 
@@ -148,9 +148,9 @@ module.exports.findOne = async ({
     async () =>
       await model
         .findOne(query)
-        .session(session)
-        .select(select)
         .populate(populateFields)
+        .select(select)
+        .session(session)
         .setOptions({includeDeleted})
   );
 
@@ -176,7 +176,7 @@ module.exports.findOneAndUpdate = async ({
   session = null,
   options = {},
 }) => {
-  const {includeDeleted, populateFields = ''} = options;
+  const {includeDeleted, populateFields = '', select} = options;
 
   const {
     success,
@@ -186,13 +186,14 @@ module.exports.findOneAndUpdate = async ({
     async () =>
       await model
         .findOneAndUpdate(query, data, {new: true})
-        .session(session)
         .populate(populateFields)
+        .select(select)
+        .session(session)
         .setOptions({includeDeleted})
   );
 
   const updatedDoc = cleanDataWithOptions({success, response: doc, options});
-  return {success, doc: updatedDoc, error, operationSuccess: !!doc};
+  return {success, doc: updatedDoc, error, isDocumentUpdated: !!doc};
 };
 
 // findByIdAndUpdate function is used to update a single document only by _id and return the updated document
@@ -210,6 +211,43 @@ module.exports.findByIdAndUpdate = async ({
     session,
     options,
   });
+
+// findAllAndUpdate function is used to update multiple documents and return the updated documents
+module.exports.findAllAndUpdate = async ({
+  model,
+  query = {},
+  data,
+  session = null,
+  options = {},
+}) => {
+  let updatedDocs = [];
+  const {includeDeleted} = options;
+  const {docs: documentIds} = await this.find({
+    model,
+    query,
+    options: {includeDeleted, select: '_id'},
+  });
+
+  const {success, error, areDocumentsUpdated} = await updateMany({
+    data,
+    model,
+    query,
+    session,
+    options,
+  });
+
+  if (documentIds.length > 0) {
+    const {docs} = await this.find({
+      model,
+      query: {_id: {$in: documentIds}},
+      options,
+      session,
+    });
+    updatedDocs = docs;
+  }
+
+  return {success, error, docs: updatedDocs, areDocumentsUpdated};
+};
 
 // updateOne function is used to update a single document but doest not return the updated document
 module.exports.updateOne = async ({
@@ -243,42 +281,6 @@ module.exports.updateMany = async ({
     options,
   });
 
-// findAllAndUpdate function is used to update multiple documents and return the updated documents
-module.exports.findAllAndUpdate = async ({
-  model,
-  query = {},
-  data,
-  session = null,
-  options = {},
-}) => {
-  let updatedDocs = [];
-  const {docs: documentIds} = await this.find({
-    model,
-    query,
-    options: {...options, select: '_id'},
-  });
-
-  const {success, error, responseObj, operationSuccess} = await updateMany({
-    data,
-    model,
-    query,
-    session,
-    options,
-  });
-
-  if (documentIds.length > 0) {
-    const {docs} = await this.find({
-      model,
-      query: {_id: {$in: documentIds}},
-      options,
-      session,
-    });
-    updatedDocs = docs;
-  }
-
-  return {success, error, responseObj, docs: updatedDocs, operationSuccess};
-};
-
 // DELETE FUNCTIONS
 
 // findOneAndDelete function is used to delete a single document and return the deleted document
@@ -288,7 +290,7 @@ module.exports.findOneAndDelete = async ({
   session = null,
   options = {},
 }) => {
-  const {hardDelete, populateFields} = options;
+  const {hardDelete, populateFields = '', select} = options;
   let {success, error, doc} = {};
 
   if (hardDelete) {
@@ -300,8 +302,9 @@ module.exports.findOneAndDelete = async ({
       async () =>
         await model
           .findOneAndDelete(query)
-          .session(session)
           .populate(populateFields)
+          .select(select)
+          .session(session)
     ));
   } else {
     ({
@@ -312,13 +315,14 @@ module.exports.findOneAndDelete = async ({
       async () =>
         await model
           .findOneAndUpdate(query, {deletedAt: new Date()}, {new: true})
-          .session(session)
           .populate(populateFields)
+          .select(select)
+          .session(session)
     ));
   }
 
   const deletedDoc = cleanDataWithOptions({success, response: doc, options});
-  return {success, doc: deletedDoc, error, operationSuccess: !!doc};
+  return {success, doc: deletedDoc, error, isDocumentDeleted: !!doc};
 };
 
 // findByIdAndDelete function is used to delete a single document only by _id and return the deleted document
@@ -329,6 +333,56 @@ module.exports.findByIdAndDelete = async ({
   session = null,
 }) => await this.findOneAndDelete({model, query: {_id}, options, session});
 
+// findAllAndDelete function is used to delete multiple documents and return the deleted documents
+module.exports.findAllAndDelete = async ({
+  model,
+  query = {},
+  options = {},
+  session = null,
+}) => {
+  const {hardDelete} = options;
+  let {success, error, areDocumentsDeleted} = {};
+
+  const {docs: documentsToBeDeleted} = await this.find({
+    model,
+    query,
+    options,
+    session,
+  });
+  if (hardDelete) {
+    ({error, success, areDocumentsDeleted} = await hardDeleteMany({
+      model,
+      query,
+      session,
+    }));
+  } else {
+    const deletedAt = new Date();
+    ({
+      error,
+      success,
+      areDocumentsUpdated: areDocumentsDeleted,
+    } = await this.updateMany({
+      model,
+      query,
+      data: {deletedAt},
+      options,
+      session,
+    }));
+
+    // Updating the deletedAt field in the documents
+    documentsToBeDeleted.forEach((doc) => (doc.deletedAt = deletedAt));
+  }
+
+  const deleteType = hardDelete ? 'hardDelete' : 'softDelete';
+  return {
+    success,
+    error,
+    docs: documentsToBeDeleted,
+    deleteType,
+    areDocumentsDeleted,
+  };
+};
+
 // deleteOne function is used to delete a single document but doest not return the deleted document
 module.exports.deleteOne = async ({
   model,
@@ -337,17 +391,22 @@ module.exports.deleteOne = async ({
   options = {},
 }) => {
   const {hardDelete} = options;
-  let {success, error, responseObj, operationSuccess} = {};
+  let {success, error, responseObj, isDocumentDeleted} = {};
 
   if (hardDelete) {
-    ({error, responseObj, success, operationSuccess} = await hardDeleteOne({
+    ({error, responseObj, success, isDocumentDeleted} = await hardDeleteOne({
       model,
       options,
       query,
       session,
     }));
   } else {
-    ({error, responseObj, success, operationSuccess} = await this.updateOne({
+    ({
+      error,
+      responseObj,
+      success,
+      isDocumentUpdated: isDocumentDeleted,
+    } = await this.updateOne({
       model,
       query,
       data: {deletedAt: new Date()},
@@ -362,7 +421,7 @@ module.exports.deleteOne = async ({
     error,
     responseObj,
     deleteType,
-    operationSuccess,
+    isDocumentDeleted,
   };
 };
 
@@ -374,15 +433,20 @@ module.exports.deleteMany = async ({
   options = {},
 }) => {
   const {hardDelete} = options;
-  let {success, error, responseObj, operationSuccess} = {};
+  let {success, error, responseObj, areDocumentsDeleted} = {};
   if (hardDelete) {
-    ({error, operationSuccess, responseObj, success} = await hardDeleteMany({
+    ({error, responseObj, success, areDocumentsDeleted} = await hardDeleteMany({
       model,
       query,
       session,
     }));
   } else {
-    ({error, operationSuccess, responseObj, success} = await this.updateMany({
+    ({
+      error,
+      responseObj,
+      success,
+      areDocumentsUpdated: areDocumentsDeleted,
+    } = await this.updateMany({
       model,
       query,
       data: {deletedAt: new Date()},
@@ -397,51 +461,7 @@ module.exports.deleteMany = async ({
     error,
     responseObj,
     deleteType,
-    operationSuccess,
-  };
-};
-// findAllAndDelete function is used to delete multiple documents and return the deleted documents
-module.exports.findAllAndDelete = async ({
-  model,
-  query = {},
-  options = {},
-  session = null,
-}) => {
-  const {hardDelete} = options;
-  let {success, error, responseObj, operationSuccess} = {};
-
-  const {docs: documentsToBeDeleted} = await this.find({
-    model,
-    query,
-    options,
-    session,
-  });
-  if (hardDelete) {
-    ({error, responseObj, success, operationSuccess} = await hardDeleteMany({
-      model,
-      query,
-      session,
-    }));
-  } else {
-    const deletedAt = new Date();
-    ({error, responseObj, success, operationSuccess} = await this.updateMany({
-      model,
-      query,
-      data: {deletedAt},
-      options,
-      session,
-    }));
-    documentsToBeDeleted.forEach((doc) => (doc.deletedAt = deletedAt));
-  }
-
-  const deleteType = hardDelete ? 'hardDelete' : 'softDelete';
-  return {
-    success,
-    error,
-    docs: documentsToBeDeleted,
-    responseObj,
-    deleteType,
-    operationSuccess,
+    areDocumentsDeleted,
   };
 };
 

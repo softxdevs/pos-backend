@@ -2,13 +2,18 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
   const defaultPreHooks = [
     'find',
     'findOne',
+    'findById',
     'findOneAndUpdate',
+    'findByIdAndUpdate',
     'updateOne',
     'updateMany',
     'findOneAndDelete',
+    'findByIdAndDelete',
+    'findOneAndReplace',
     'deleteOne',
     'deleteMany',
     'countDocuments',
+    'replaceOne',
   ];
 
   const {preHooks = defaultPreHooks} = options;
