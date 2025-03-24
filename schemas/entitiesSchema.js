@@ -12,6 +12,7 @@ const validateCreateEntityBody = ({data: entity}) => {
 
   return validatorUtils.validate(schema, entity);
 };
+
 const validateUpdateEntityBody = ({data: entity}) => {
   const schema = Yup.object().shape({
     ...commonEntitySchema,
@@ -24,6 +25,7 @@ const validateEntityIdParams = ({data: entity}) => {
   const schema = Yup.object().shape({
     _id: validatorUtils.mongooseIdValidate('Entity'),
   });
+
   return validatorUtils.validate(schema, entity);
 };
 

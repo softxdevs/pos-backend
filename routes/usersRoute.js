@@ -1,5 +1,6 @@
 const express = require('express');
 const {UsersController, GeneralController} = require('../controllers');
+
 const {
   validatorMiddleware,
   authMiddleware,
@@ -7,6 +8,7 @@ const {
 } = require('../middleware');
 const {catchAsync} = require('../utils');
 const {usersSchema} = require('../schemas');
+
 const {
   accessConstants: {ACL_ACTIONS},
 } = require('../constants');
@@ -793,6 +795,7 @@ router.post(
   }),
   catchAsync(UsersController.regenerateVerifyToken)
 );
+
 /**
  * @swagger
  * /api/v1/users:

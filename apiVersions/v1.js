@@ -1,4 +1,5 @@
 const {authMiddleware} = require('../middleware');
+
 const {
   usersRoute,
   publicRoute,
@@ -7,6 +8,7 @@ const {
 } = require(`../routes`);
 
 const apiPrefix = '/api/v1/';
+
 const prepareV1Routes = (app) => {
   app.use(`${apiPrefix}users`, usersRoute); // This route is public mostly and whenever it's not, it's protected by the authMiddleware inside the specific route
   app.use(`${apiPrefix}public`, publicRoute);

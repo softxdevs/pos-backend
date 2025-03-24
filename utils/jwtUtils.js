@@ -7,12 +7,14 @@ module.exports.generateToken = ({payload, expiry}) => {
   const options = {expiresIn: expiry || generalConstant.tokenExpirationTime};
 
   const token = jwt.sign(payload, secret, options);
+
   return token;
 };
 
 module.exports.verifyToken = ({token}) => {
   try {
     const decodedObj = jwt.verify(token, config.get('jwtPrivateKey'));
+
     return decodedObj;
   } catch (error) {
     return false;
@@ -21,10 +23,12 @@ module.exports.verifyToken = ({token}) => {
 
 module.exports.getToken = ({cookieStr}) => {
   if (!cookieStr) return null;
+
   const cookies = cookieStr.split('; ').reduce((prev, current) => {
     const [name, ...value] = current.split('=');
 
     prev[name] = value.join('=');
+
     return prev;
   }, {});
 

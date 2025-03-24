@@ -30,6 +30,7 @@ module.exports.prepare = (app) => {
     if (!organizationId) return;
 
     socket.join(organizationId);
+
     // Send a private socket message to all clients in the specified organization room
     sendPrivateSocketMessage({
       data: 'Hello from server',

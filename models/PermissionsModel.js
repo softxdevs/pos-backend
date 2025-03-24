@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const {transformSchema} = require('../utils/mongoTransformUtils');
 const {accessConstants, usersConstants} = require('../constants');
 const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
+
 const {Schema} = mongoose;
 
 const levels = Object.values(accessConstants.ACCESS_LEVELS);

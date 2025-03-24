@@ -3,7 +3,7 @@ const {accessMiddleware} = require('../middleware');
 
 const router = express.Router();
 
-const sampleAccessCustomFunction = (req) => {};
+const sampleAccessCustomFunction = () => {};
 
 /**
  * @swagger

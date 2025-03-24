@@ -1,5 +1,6 @@
 const {transformData} = require('../utils/mongoTransformUtils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
+
 function cleanDataWithOptions({success, response, options = {}}) {
   const fieldsInclusion = options?.fieldsInclusion || {};
 
@@ -10,6 +11,7 @@ function cleanDataWithOptions({success, response, options = {}}) {
   ) {
     return transformData({doc: response, options});
   }
+
   return response;
 }
 
@@ -47,6 +49,7 @@ async function updateOne({
   options = {},
 }) {
   const {includeDeleted} = options;
+
   const {success, error, response} = await asyncTryCatch(
     async () =>
       await model
@@ -71,6 +74,7 @@ async function updateMany({
   session = null,
 }) {
   const {includeDeleted} = options;
+
   const {success, error, response} = await asyncTryCatch(
     async () =>
       await model
@@ -96,11 +100,13 @@ module.exports.create = async ({model, data, session = null, options = {}}) => {
       return await model.create(data, {session});
     } else {
       const doc = new model(data);
+
       return await doc.save({session});
     }
   });
 
   savedData = cleanDataWithOptions({success, response, options});
+
   return {success, doc: savedData, error};
 };
 
@@ -112,6 +118,7 @@ module.exports.find = async ({
   session = null,
 }) => {
   let docs = null;
+
   // queryProperties includes sort, limit, skip etc
   const {
     populateFields = '',
@@ -131,6 +138,7 @@ module.exports.find = async ({
   );
 
   docs = cleanDataWithOptions({success, response, options});
+
   return {success, docs, error};
 };
 
@@ -155,6 +163,7 @@ module.exports.findOne = async ({
   );
 
   doc = cleanDataWithOptions({success, response, options});
+
   return {success, doc, error};
 };
 
@@ -193,6 +202,7 @@ module.exports.findOneAndUpdate = async ({
   );
 
   const updatedDoc = cleanDataWithOptions({success, response: doc, options});
+
   return {success, doc: updatedDoc, error, isDocumentUpdated: !!doc};
 };
 
@@ -222,6 +232,7 @@ module.exports.findAllAndUpdate = async ({
 }) => {
   let updatedDocs = [];
   const {includeDeleted} = options;
+
   const {docs: documentIds} = await this.find({
     model,
     query,
@@ -322,6 +333,7 @@ module.exports.findOneAndDelete = async ({
   }
 
   const deletedDoc = cleanDataWithOptions({success, response: doc, options});
+
   return {success, doc: deletedDoc, error, isDocumentDeleted: !!doc};
 };
 
@@ -374,6 +386,7 @@ module.exports.findAllAndDelete = async ({
   }
 
   const deleteType = hardDelete ? 'hardDelete' : 'softDelete';
+
   return {
     success,
     error,
@@ -416,6 +429,7 @@ module.exports.deleteOne = async ({
   }
 
   const deleteType = hardDelete ? 'hardDelete' : 'softDelete';
+
   return {
     success,
     error,
@@ -456,6 +470,7 @@ module.exports.deleteMany = async ({
   }
 
   const deleteType = hardDelete ? 'hardDelete' : 'softDelete';
+
   return {
     success,
     error,
@@ -468,10 +483,12 @@ module.exports.deleteMany = async ({
 // AGGREGATE FUNCTION
 module.exports.aggregate = async ({model, pipeline, options}) => {
   const {includeDeleted} = options;
+
   const {success, error, response} = await asyncTryCatch(
     async () => await model.aggregate(pipeline, {includeDeleted})
   );
 
   const docs = cleanDataWithOptions({success, response, options});
+
   return {success, docs, error};
 };

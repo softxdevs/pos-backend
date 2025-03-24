@@ -16,6 +16,7 @@ module.exports = ({
   const fileFilter = (req, file, cb) => {
     const timestamp = Date.now(); // Get the current timestamp
     const fileExtension = path.extname(file.originalname); // Extract the file extension
+
     let filenameWithoutExtension = path.basename(
       file.originalname,
       path.extname(file.originalname)

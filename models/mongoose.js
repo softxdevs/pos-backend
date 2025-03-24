@@ -1,6 +1,7 @@
 const {isMainThread} = require('worker_threads');
 const mongoose = require('mongoose');
 const config = require('config');
+
 let conn;
 
 if (isMainThread) {

@@ -29,5 +29,6 @@ module.exports.transformData = ({doc, options}) => {
       return doc.toObject(options);
     }
   }
+
   return doc;
 };

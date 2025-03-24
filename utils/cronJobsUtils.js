@@ -10,6 +10,7 @@ async function createCronJob(timer, action, successMessage, failureMessage) {
       logger.error(failureMessage);
     }
   });
+
   return someJob;
 }
 

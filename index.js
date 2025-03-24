@@ -4,7 +4,6 @@ const config = require('config');
 const socket = require('./socket');
 
 const app = require('./app');
-const {mongoose} = require('./models'); // import connection
 
 const {cronJobsUtils} = require('./utils');
 
