@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
-const {transformSchema} = require('../utils/mongoTransformUtils');
 const {accessConstants, usersConstants} = require('../constants');
-const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
+const {
+  hideTimestampsPlugin,
+  softDeleteWithIndexesPlugin,
+} = require('./plugins');
 const {Schema} = mongoose;
 
 const levels = Object.values(accessConstants.ACCESS_LEVELS);
@@ -30,13 +32,13 @@ const permissionsSchema = new Schema(
   },
   {
     timestamps: true,
-    toObject: {virtuals: true, transform: transformSchema},
-    toJSON: {virtuals: true, transform: transformSchema},
     id: false,
+    versionKey: false,
   }
 );
 
 permissionsSchema.plugin(softDeleteWithIndexesPlugin);
+permissionsSchema.plugin(hideTimestampsPlugin);
 
 permissionsSchema.virtual('current').get(function () {
   return this.organizations.find((org) => org.isActive);

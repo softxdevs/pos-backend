@@ -7,7 +7,7 @@ const {asyncTryCatch} = require('../utils/tryCatchUtils');
 module.exports = class UsersServices {
   static async getUserByEmail({email, isPasswordRequired = false}) {
     const options = {
-      omittedFieldsToInclude: !isPasswordRequired ? [] : ['password'],
+      fieldsInclusion: {include: !isPasswordRequired ? [] : ['password']},
     };
 
     const query = {email: email.toLowerCase()};

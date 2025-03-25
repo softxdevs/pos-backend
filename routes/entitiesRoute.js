@@ -13,8 +13,9 @@ const options = {
   // --> Find Options or Find and Update Options
   // --------> Find One or Find Many Options
   fieldsInclusion: {
-    omit: [''], //Pass Key name you want to remove from the response
-    include: [''], //Pass key name you want to include in response like createdAt for sorting
+    exclude: [''], // Array of field names to exclude from the response. Example: ['verificationToken'] . no need to add fields that are marked as `select: false` in the schema as they are excluded by default.
+    include: [''], // Array of fields that are marked as `select: false` in the schema but should be included in the response. Example: ['password', 'createdAt', 'updatedAt'].
+    includeSpecificFields: [''], // If provided, only these specific fields will be included in the response, ignoring `exclude` and `include` options. Example: ['_id', 'name', 'email'].
   },
   populateFields: '',
   includeDeleted: false, //Set to true if you want to include soft deleted records by default its value is false
