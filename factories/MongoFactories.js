@@ -1,18 +1,21 @@
-const {transformData} = require('../utils/mongoTransformUtils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
-function cleanDataWithOptions({success, response, options = {}}) {
-  const fieldsInclusion = options?.fieldsInclusion || {};
+function generateSelectFields({fieldsInclusion = {}}) {
+  const {
+    exclude = [], // Array of field names to exclude from the response. Example: ['verificationToken'] . no need to add fields that are marked as `select: false` in the schema as they are excluded by default.
+    include = [], // Array of fields that are marked as `select: false` in the schema but should be included in the response. Example: ['password', 'createdAt', 'updatedAt'].
+    includeSpecificFields = [], // If provided, only these specific fields will be included in the response, ignoring `exclude` and `include` options. Example: ['_id', 'name', 'email'].
+  } = fieldsInclusion;
 
-  if (
-    success &&
-    response &&
-    (fieldsInclusion?.omit?.length || fieldsInclusion?.include?.length)
-  ) {
-    return transformData({doc: response, options});
-  }
+  // If specific fields are provided, return them directly
+  if (includeSpecificFields.length > 0) return includeSpecificFields.join(' ');
 
-  return response;
+  // Create field selection strings
+  const excludeString = exclude.map((field) => `-${field}`).join(' ');
+  const includeString = include.map((field) => `+${field}`).join(' ');
+
+  // Combine exclude and include strings, filtering out empty strings
+  return [includeString, excludeString].filter(Boolean).join(' ');
 }
 
 async function hardDeleteMany({model, query = {}, session = null}) {
@@ -93,9 +96,12 @@ async function updateMany({
 
 // CREATE FUNCTIONS
 module.exports.create = async ({model, data, session = null, options = {}}) => {
-  let savedData = null;
-
-  const {success, error, response} = await asyncTryCatch(async () => {
+  let doc = null;
+  const {
+    success,
+    error,
+    response: createdDoc,
+  } = await asyncTryCatch(async () => {
     if (Array.isArray(data)) {
       return await model.create(data, {session});
     } else {
@@ -105,9 +111,23 @@ module.exports.create = async ({model, data, session = null, options = {}}) => {
     }
   });
 
-  savedData = cleanDataWithOptions({success, response, options});
+  if (success && Array.isArray(createdDoc)) {
+    ({docs: doc} = await this.find({
+      model,
+      session,
+      options,
+      query: {_id: {$in: createdDoc.map((doc) => doc._id)}},
+    }));
+  } else if (success) {
+    ({doc} = await this.findById({
+      model,
+      _id: createdDoc._id,
+      session,
+      options,
+    }));
+  }
 
-  return {success, doc: savedData, error};
+  return {success, doc, error};
 };
 
 // FIND FUNCTIONS
@@ -117,17 +137,20 @@ module.exports.find = async ({
   options = {},
   session = null,
 }) => {
-  let docs = null;
-
   // queryProperties includes sort, limit, skip etc
   const {
     populateFields = '',
     queryProperties = {},
     includeDeleted,
-    select,
+    fieldsInclusion,
   } = options;
+  const select = generateSelectFields({fieldsInclusion});
 
-  const {success, error, response} = await asyncTryCatch(
+  const {
+    success,
+    error,
+    response: docs,
+  } = await asyncTryCatch(
     async () =>
       await model
         .find(query, null, queryProperties)
@@ -136,8 +159,6 @@ module.exports.find = async ({
         .session(session)
         .setOptions({includeDeleted})
   );
-
-  docs = cleanDataWithOptions({success, response, options});
 
   return {success, docs, error};
 };
@@ -148,11 +169,14 @@ module.exports.findOne = async ({
   options = {},
   session = null,
 }) => {
-  let doc = null;
+  const {populateFields = '', includeDeleted, fieldsInclusion} = options;
+  const select = generateSelectFields({fieldsInclusion});
 
-  const {populateFields = '', includeDeleted, select} = options;
-
-  const {success, error, response} = await asyncTryCatch(
+  const {
+    success,
+    error,
+    response: doc,
+  } = await asyncTryCatch(
     async () =>
       await model
         .findOne(query)
@@ -161,8 +185,6 @@ module.exports.findOne = async ({
         .session(session)
         .setOptions({includeDeleted})
   );
-
-  doc = cleanDataWithOptions({success, response, options});
 
   return {success, doc, error};
 };
@@ -185,7 +207,8 @@ module.exports.findOneAndUpdate = async ({
   session = null,
   options = {},
 }) => {
-  const {includeDeleted, populateFields = '', select} = options;
+  const {includeDeleted, populateFields = '', fieldsInclusion} = options;
+  const select = generateSelectFields({fieldsInclusion});
 
   const {
     success,
@@ -201,9 +224,7 @@ module.exports.findOneAndUpdate = async ({
         .setOptions({includeDeleted})
   );
 
-  const updatedDoc = cleanDataWithOptions({success, response: doc, options});
-
-  return {success, doc: updatedDoc, error, isDocumentUpdated: !!doc};
+  return {success, doc, error, isDocumentUpdated: !!doc};
 };
 
 // findByIdAndUpdate function is used to update a single document only by _id and return the updated document
@@ -236,7 +257,12 @@ module.exports.findAllAndUpdate = async ({
   const {docs: documentIds} = await this.find({
     model,
     query,
-    options: {includeDeleted, select: '_id'}, // these are the only options we need in the first find, while in the next one we'll pass all the options eventually. This is just to get ids of the documents to be updated
+    options: {
+      includeDeleted,
+      fieldsInclusion: {
+        includeSpecificFields: ['_id'],
+      },
+    }, // these are the only options we need in the first find, while in the next one we'll pass all the options eventually. This is just to get ids of the documents to be updated
   });
 
   const {success, error, areDocumentsUpdated} = await updateMany({
@@ -301,7 +327,10 @@ module.exports.findOneAndDelete = async ({
   session = null,
   options = {},
 }) => {
-  const {hardDelete, populateFields = '', select} = options;
+  const {hardDelete, populateFields = '', fieldsInclusion} = options;
+
+  const select = generateSelectFields({fieldsInclusion});
+
   let {success, error, doc} = {};
 
   if (hardDelete) {
@@ -332,9 +361,7 @@ module.exports.findOneAndDelete = async ({
     ));
   }
 
-  const deletedDoc = cleanDataWithOptions({success, response: doc, options});
-
-  return {success, doc: deletedDoc, error, isDocumentDeleted: !!doc};
+  return {success, doc, error, isDocumentDeleted: !!doc};
 };
 
 // findByIdAndDelete function is used to delete a single document only by _id and return the deleted document
@@ -483,12 +510,13 @@ module.exports.deleteMany = async ({
 // AGGREGATE FUNCTION
 module.exports.aggregate = async ({model, pipeline, options}) => {
   const {includeDeleted} = options;
-
-  const {success, error, response} = await asyncTryCatch(
+  const {
+    success,
+    error,
+    response: docs,
+  } = await asyncTryCatch(
     async () => await model.aggregate(pipeline, {includeDeleted})
   );
-
-  const docs = cleanDataWithOptions({success, response, options});
 
   return {success, docs, error};
 };
