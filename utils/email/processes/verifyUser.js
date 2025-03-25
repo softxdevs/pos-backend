@@ -1,4 +1,5 @@
 const sendEmail = require('../send');
+
 const {
   DEFAULT_EMAIL_NAME,
   DEFAULT_EMAIL_ADDRESS,

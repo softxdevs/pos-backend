@@ -1,4 +1,5 @@
 const config = require('config');
+
 const {
   S3Client,
   DeleteObjectCommand,
@@ -21,6 +22,7 @@ const client = new S3Client({
 module.exports.uploadFile = async ({file, fileDir}) => {
   try {
     const fileName = file.originalname;
+
     const upload = new Upload({
       client,
       params: {
@@ -49,6 +51,7 @@ module.exports.deleteFile = async ({key}) => {
 
     return {key};
   } catch (err) {
+    logger.error(err);
     throw err;
   }
 };

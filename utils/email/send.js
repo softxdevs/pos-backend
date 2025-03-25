@@ -1,4 +1,3 @@
-const config = require('config');
 const sgMail = require('@sendgrid/mail');
 const {logger} = require('../../middleware');
 

@@ -1,14 +1,15 @@
 const config = require('config');
+const mongoose = require('mongoose');
 const {UsersServices, GeneralServices} = require('../services');
 const actions = require('../utils/actions');
+const {jwtUtils} = require('../utils');
+
 const {
   UsersErrorsFactory,
   GeneralErrorsFactory,
   UsersResponsesFactory,
   GeneralResponsesFactory,
 } = require('../factories');
-const mongoose = require('mongoose');
-const {jwtUtils} = require('../utils');
 
 const {getCookieDomain} = require('../utils/urlUtils');
 const {PermissionsModel, UsersModel} = require('../models');
@@ -75,6 +76,7 @@ module.exports = class UsersController {
         });
 
       if (createPermissionError) throw createPermissionError;
+
       const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
         _id: createdUser._id,
         data: {
@@ -189,6 +191,7 @@ module.exports = class UsersController {
     if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
 
     const resetArgs = {email: decodedToken.email, newPassword, token};
+
     const {isDocumentUpdated, error} = await UsersServices.resetPassword({
       resetArgs,
     });
@@ -203,7 +206,7 @@ module.exports = class UsersController {
 
   static async logout(req, res, next) {
     const BASE_URL = config.get('frontendURL');
-    const  cookieDomain = getCookieDomain(BASE_URL);
+    const cookieDomain = getCookieDomain(BASE_URL);
     const cookieName = config.get('tokenVariable');
 
     res.clearCookie(cookieName, {
@@ -263,6 +266,7 @@ module.exports = class UsersController {
 
   static async deleteUser(req, res, next) {
     const userId = req.params.id;
+
     const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,
       _id: userId,

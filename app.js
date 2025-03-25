@@ -6,12 +6,15 @@ const cors = require('cors');
 const config = require('config');
 
 const v1 = require('./apiVersions/v1');
+
 const {
   refreshTokenMiddleware,
   finalResponseMiddleware,
   errorMiddleware,
-  ddosProtectionMiddleware,
+
+  // ddosProtectionMiddleware,
 } = require('./middleware');
+
 const {corsOrigins} = require('./utils');
 const swagger = require('./swagger');
 

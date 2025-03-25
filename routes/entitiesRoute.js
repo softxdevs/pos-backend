@@ -4,11 +4,13 @@ const {catchAsync} = require('../utils');
 const {validatorMiddleware} = require('../middleware');
 const {entitiesSchema} = require('../schemas');
 const EntitiesModel = require('../models/EntitiesModel');
+
 const router = express.Router();
 
 const SINGULAR_KEY = 'entity';
 const PLURAL_KEY = 'entity';
 
+/*
 const options = {
   // --> Find Options or Find and Update Options
   // --------> Find One or Find Many Options
@@ -27,6 +29,7 @@ const options = {
   // Delete Options
   hardDelete: false, //Set to true if you want to hard delete the record by default its value is false and used in findOneAndDelete , findByIdAndDelete , deleteOne , deleteMany and findAllAndDelete
 };
+*/
 
 // *: "Options marked with * above are configured for specific operations only. Refer to the MongoFactory file for exact details. You can extend these options as needed."
 

@@ -17,6 +17,7 @@ module.exports = class GeneralEntityFactory {
     fieldsToOmit = fieldsToOmit.filter(
       (field) => !omittedFieldsToInclude.includes(field)
     );
+
     const cleanObject = (obj) => ({
       ...omit(obj, fieldsToOmit),
     });

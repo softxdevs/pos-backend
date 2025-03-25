@@ -11,6 +11,7 @@ module.exports = class UsersServices {
     };
 
     const query = {email: email.toLowerCase()};
+
     const {
       success,
       doc: user,
@@ -20,11 +21,13 @@ module.exports = class UsersServices {
       query,
       options,
     });
+
     return {success, user, error};
   }
 
   static async getUserById({_id}) {
     const query = {_id};
+
     const {
       success,
       doc: user,
@@ -61,6 +64,7 @@ module.exports = class UsersServices {
     const {success, response, error} = await asyncTryCatch(
       async () => await passwordsUtils.verify({inputPassword, dbPassword})
     );
+
     return {success, isPasswordVerified: response, error};
   }
 
@@ -85,6 +89,7 @@ module.exports = class UsersServices {
   static async setPermissions({userId, permissions}, session) {
     const query = {_id: userId};
     const update = {};
+
     const addPermission = ({entityType, entityId, accessLevelsToSet}) => {
       update[`${entityType}.${entityId}`] = accessLevelsToSet;
     };
@@ -131,6 +136,7 @@ module.exports = class UsersServices {
         query,
         data: update,
       });
+
     return {error, isDocumentUpdated, responseObj, success};
   }
 };

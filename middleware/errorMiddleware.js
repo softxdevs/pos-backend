@@ -16,5 +16,6 @@ module.exports = (data, req, res, next) => {
     error: data.internalErr?.type ? data.internalErr : undefined,
   };
   logger.error(errData.error);
+
   return next(errData);
 };
