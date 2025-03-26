@@ -9,6 +9,9 @@ const populateFieldsPlugin = (schema, options = {}) => {
   const {fields = [], preHooks = defaultPreHooks} = options;
 
   schema.pre(preHooks, function (next) {
+    const skipPopulation = this.options?.skipPopulation;
+    if (skipPopulation) return next();
+
     if (fields.length > 0) {
       fields.forEach((field) => this.populate(field));
     }

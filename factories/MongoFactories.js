@@ -8,14 +8,19 @@ function generateSelectFields({fieldsInclusion = {}}) {
   } = fieldsInclusion;
 
   // If specific fields are provided, return them directly
-  if (includeSpecificFields.length > 0) return includeSpecificFields.join(' ');
+  if (includeSpecificFields.length > 0)
+    return {select: includeSpecificFields.join(' '), skipPopulation: true};
 
   // Create field selection strings
   const excludeString = exclude.map((field) => `-${field}`).join(' ');
   const includeString = include.map((field) => `+${field}`).join(' ');
 
   // Combine exclude and include strings, filtering out empty strings
-  return [includeString, excludeString].filter(Boolean).join(' ');
+
+  return {
+    select: [includeString, excludeString].filter(Boolean).join(' '),
+    skipPopulation: false,
+  };
 }
 
 async function hardDeleteMany({model, query = {}, session = null}) {
@@ -57,7 +62,7 @@ async function updateOne({
       await model
         .updateOne(query, data)
         .session(session)
-        .setOptions({includeDeleted})
+        .setOptions({includeDeleted, skipPopulation})
   );
 
   return {
@@ -81,7 +86,7 @@ async function updateMany({
       await model
         .updateMany(query, data)
         .session(session)
-        .setOptions({includeDeleted})
+        .setOptions({includeDeleted, skipPopulation})
   );
 
   return {
@@ -136,7 +141,7 @@ module.exports.find = async ({
     includeDeleted,
     fieldsInclusion,
   } = options;
-  const select = generateSelectFields({fieldsInclusion});
+  const {select, skipPopulation} = generateSelectFields({fieldsInclusion});
 
   const {
     success,
@@ -149,7 +154,7 @@ module.exports.find = async ({
         .populate(populateFields)
         .select(select)
         .session(session)
-        .setOptions({includeDeleted})
+        .setOptions({includeDeleted, skipPopulation})
   );
 
   return {success, docs, error};
@@ -162,7 +167,7 @@ module.exports.findOne = async ({
   session = null,
 }) => {
   const {populateFields = '', includeDeleted, fieldsInclusion} = options;
-  const select = generateSelectFields({fieldsInclusion});
+  const {select, skipPopulation} = generateSelectFields({fieldsInclusion});
 
   const {
     success,
@@ -175,7 +180,7 @@ module.exports.findOne = async ({
         .populate(populateFields)
         .select(select)
         .session(session)
-        .setOptions({includeDeleted})
+        .setOptions({includeDeleted, skipPopulation})
   );
 
   return {success, doc, error};
@@ -200,7 +205,7 @@ module.exports.findOneAndUpdate = async ({
   options = {},
 }) => {
   const {includeDeleted, populateFields = '', fieldsInclusion} = options;
-  const select = generateSelectFields({fieldsInclusion});
+  const {select, skipPopulation} = generateSelectFields({fieldsInclusion});
 
   const {
     success,
@@ -213,7 +218,7 @@ module.exports.findOneAndUpdate = async ({
         .populate(populateFields)
         .select(select)
         .session(session)
-        .setOptions({includeDeleted})
+        .setOptions({includeDeleted, skipPopulation})
   );
 
   return {success, doc, error, isDocumentUpdated: !!doc};
@@ -320,7 +325,7 @@ module.exports.findOneAndDelete = async ({
 }) => {
   const {hardDelete, populateFields = '', fieldsInclusion} = options;
 
-  const select = generateSelectFields({fieldsInclusion});
+  const {select, skipPopulation} = generateSelectFields({fieldsInclusion});
 
   let {success, error, doc} = {};
 
@@ -336,6 +341,7 @@ module.exports.findOneAndDelete = async ({
           .populate(populateFields)
           .select(select)
           .session(session)
+          .setOptions({skipPopulation})
     ));
   } else {
     ({
@@ -349,6 +355,7 @@ module.exports.findOneAndDelete = async ({
           .populate(populateFields)
           .select(select)
           .session(session)
+          .setOptions({skipPopulation})
     ));
   }
 
