@@ -96,11 +96,11 @@ async function updateMany({
 
 // CREATE FUNCTIONS
 module.exports.create = async ({model, data, session = null, options = {}}) => {
-  let doc = null;
+  let docs = null;
   const {
     success,
     error,
-    response: createdDoc,
+    response: createdDocs,
   } = await asyncTryCatch(async () => {
     if (Array.isArray(data)) {
       return await model.create(data, {session});
@@ -111,23 +111,18 @@ module.exports.create = async ({model, data, session = null, options = {}}) => {
     }
   });
 
-  if (success && Array.isArray(createdDoc)) {
-    ({docs: doc} = await this.find({
+  const docsToFetch = Array.isArray(createdDocs) ? createdDocs : [createdDocs];
+
+  if (success) {
+    ({docs} = await this.find({
       model,
       session,
       options,
-      query: {_id: {$in: createdDoc.map((doc) => doc._id)}},
-    }));
-  } else if (success) {
-    ({doc} = await this.findById({
-      model,
-      _id: createdDoc._id,
-      session,
-      options,
+      query: {_id: {$in: docsToFetch.map((doc) => doc._id)}},
     }));
   }
 
-  return {success, doc, error};
+  return {success, doc: Array.isArray(data) ? docs : docs[0], error};
 };
 
 // FIND FUNCTIONS
