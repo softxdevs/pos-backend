@@ -62,7 +62,7 @@ async function updateOne({
       await model
         .updateOne(query, data)
         .session(session)
-        .setOptions({includeDeleted, skipPopulation})
+        .setOptions({includeDeleted})
   );
 
   return {
@@ -86,7 +86,7 @@ async function updateMany({
       await model
         .updateMany(query, data)
         .session(session)
-        .setOptions({includeDeleted, skipPopulation})
+        .setOptions({includeDeleted})
   );
 
   return {
