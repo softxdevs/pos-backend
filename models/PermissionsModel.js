@@ -34,6 +34,8 @@ const permissionsSchema = new Schema(
     timestamps: true,
     id: false,
     versionKey: false,
+    toJSON: {virtuals: true},
+    toObject: {virtuals: true},
   }
 );
 
