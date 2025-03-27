@@ -1,11 +1,9 @@
 const mongoose = require('mongoose');
 const {transformSchema} = require('../utils/mongoTransformUtils');
-const {accessConstants, usersConstants} = require('../constants');
+const {usersConstants} = require('../constants');
 const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
 
 const {Schema} = mongoose;
-
-const levels = Object.values(accessConstants.ACCESS_LEVELS);
 
 const permissionsSchema = new Schema(
   {
@@ -16,7 +14,6 @@ const permissionsSchema = new Schema(
           type: Schema.Types.ObjectId,
           ref: 'Organizations',
         },
-        permissions: {type: [String], enum: levels, default: []},
         role: {
           type: String,
           enum: usersConstants.SYSTEM_ROLES_VALUES,
