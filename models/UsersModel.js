@@ -2,9 +2,11 @@ const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {generalConstant} = require('../constants');
-const {transformSchema} = require('../utils/mongoTransformUtils');
-const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
-const populateFieldsPlugin = require('./plugins/populateFieldsPlugin');
+const {
+  softDeleteWithIndexesPlugin,
+  populateFieldsPlugin,
+  hideTimestampsPlugin,
+} = require('./plugins');
 
 const Schema = mongoose.Schema;
 
@@ -23,6 +25,7 @@ const usersSchema = new Schema(
       required: [true, 'User must have a password'],
       minlength: 6,
       maxlength: 2048,
+      select: false,
     },
 
     permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
@@ -37,11 +40,13 @@ const usersSchema = new Schema(
   },
   {
     timestamps: true,
-    toObject: {virtuals: true, transform: transformSchema},
-    toJSON: {virtuals: true, transform: transformSchema},
     id: false,
+    versionKey: false,
   }
 );
+
+// Use the hide timestamps plugin
+usersSchema.plugin(hideTimestampsPlugin);
 
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
