@@ -1,51 +1,42 @@
 {
+  // Enable bracket pair guides
   "editor.guides.bracketPairs": "active",
+
+  // Format settings for different languages using Prettier
   "[javascript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[css]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[typescript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[html]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[scss]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[typescriptreact]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "javascript.updateImportsOnFileMove.enabled": "always",
-  "git.confirmSync": false,
-  "[javascriptreact]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "workbench.startupEditor": "none",
-  "editor.formatOnSave": true,
-  "editor.formatOnPaste": true,
-  "editor.formatOnType": true,
-  "editor.suggestSelection": "first",
-  "editor.linkedEditing": true,
-  "prettier.configPath": ".prettierrc",
   "[jsonc]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
+
+  // Auto-formatting options
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+  "editor.formatOnType": true,
+
+  // Auto-update imports on file move
+  "javascript.updateImportsOnFileMove.enabled": "always",
   "typescript.updateImportsOnFileMove.enabled": "always",
-  "workbench.iconTheme": "material-icon-theme",
-  "reactSnippets.settings.prettierEnabled": true,
-  "prettier.useEditorConfig": false,
+
+  // Editor suggestions and linked editing
+  "editor.suggestSelection": "first",
+  "editor.linkedEditing": true,
+
+  // Git-related settings
   "git.ignoreRebaseWarning": true,
-  "extensions.ignoreRecommendations": true,
   "git.autofetch": true,
-  "editor.cursorWidth": 1,
-  "editor.cursorBlinking": "expand",
-  "editor.cursorSurroundingLines": 1,
   "git.enableSmartCommit": true,
-  "explorer.confirmDelete": false
+
+  // Confirmation settings
+  "explorer.confirmDelete": false,
+
+  // Prettier and snippet settings
+  "prettier.useEditorConfig": false,
+
+  // Spell checker settings
+  "cSpell.userWords": ["desol desolint desol int"]
 }
