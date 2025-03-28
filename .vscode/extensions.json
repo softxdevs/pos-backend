@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint", // ESLint for linting JavaScript/TypeScript
+    "esbenp.prettier-vscode", // Prettier for code formatting
+    "streetsidesoftware.code-spell-checker", // Spell checker for catching typos
+    "xabikos.javascriptsnippets" // JavaScript snippets for faster coding
+  ]
+}

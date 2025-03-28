@@ -10,7 +10,7 @@ on:
 
 jobs:
   lint:
-    name: Run ESLint and Prettier on Staged Files
+    name: Run ESLint and Prettier
     runs-on: ubuntu-latest
 
     steps:
