@@ -105,6 +105,7 @@ async function updateMany({
 // CREATE FUNCTIONS
 module.exports.create = async ({model, data, session = null, options = {}}) => {
   let docs = null;
+
   const {
     success,
     error,
@@ -147,6 +148,7 @@ module.exports.find = async ({
     includeDeleted,
     fieldsInclusion,
   } = options;
+
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
   });
@@ -175,6 +177,7 @@ module.exports.findOne = async ({
   session = null,
 }) => {
   const {populateFields = '', includeDeleted, fieldsInclusion} = options;
+
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
   });
@@ -215,6 +218,7 @@ module.exports.findOneAndUpdate = async ({
   options = {},
 }) => {
   const {includeDeleted, populateFields = '', fieldsInclusion} = options;
+
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
   });
@@ -523,6 +527,7 @@ module.exports.deleteMany = async ({
 // AGGREGATE FUNCTION
 module.exports.aggregate = async ({model, pipeline, options}) => {
   const {includeDeleted} = options;
+
   const {
     success,
     error,
