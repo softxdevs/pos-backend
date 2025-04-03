@@ -1,17 +1,8 @@
 {
+  // ...............................General Settings............................................ //
+
   // Enable bracket pair guides
   "editor.guides.bracketPairs": "active",
-
-  // Format settings for different languages using Prettier
-  "[javascript]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[json]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
-  "[jsonc]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
 
   // Auto-formatting options
   "editor.formatOnSave": true,
@@ -31,12 +22,23 @@
   "git.autofetch": true,
   "git.enableSmartCommit": true,
 
-  // Confirmation settings
+  // Confirmation and Prettier settings
   "explorer.confirmDelete": false,
-
-  // Prettier and snippet settings
   "prettier.useEditorConfig": false,
 
   // Spell checker settings
-  "cSpell.userWords": ["desol desolint desol int"]
+  "cSpell.userWords": ["desol", "desolint", "desol int"],
+
+  // ...............................Backend Specfic Settings............................................ //
+
+  // Format settings for different languages using Prettier
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }
