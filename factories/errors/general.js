@@ -1,11 +1,13 @@
-const {generalErrorTypes} = require('../../constants/responses/errors/general');
+const {
+  GENERAL_ERROR_TYPES,
+} = require('../../constants/responses/errors/general');
 const AppError = require('./AppError');
 
 module.exports = class GeneralErrorsFactory {
   static invalidTokenErr({customMessage} = {}) {
     return new AppError({
       message: customMessage || 'invalid token',
-      error: {type: generalErrorTypes.invalidToken.value},
+      error: {type: GENERAL_ERROR_TYPES.invalidToken.value},
       statusCode: 400,
     });
   }
@@ -13,14 +15,14 @@ module.exports = class GeneralErrorsFactory {
   static badRequestErr({customMessage} = {}) {
     return new AppError({
       message: customMessage || 'bad request',
-      error: {type: generalErrorTypes.badRequest.value},
+      error: {type: GENERAL_ERROR_TYPES.badRequest.value},
       statusCode: 400,
     });
   }
   static notFoundErr({customMessage} = {}) {
     return new AppError({
       message: customMessage || 'not found',
-      error: {type: generalErrorTypes.notFound.value},
+      error: {type: GENERAL_ERROR_TYPES.notFound.value},
       statusCode: 404,
     });
   }
@@ -29,14 +31,14 @@ module.exports = class GeneralErrorsFactory {
     return new AppError({
       message: customMessage || 'Something went wrong',
       statusCode: statusCode || 500,
-      error: {type: generalErrorTypes.internalError.value},
+      error: {type: GENERAL_ERROR_TYPES.internalError.value},
     });
   }
 
   static missingObjectId() {
     return new AppError({
       message: 'ID missing. Please provide and id',
-      error: {type: generalErrorTypes.missingObjectId.value},
+      error: {type: GENERAL_ERROR_TYPES.missingObjectId.value},
       statusCode: 400,
     });
   }
@@ -44,7 +46,7 @@ module.exports = class GeneralErrorsFactory {
   static invalidObjectId() {
     return new AppError({
       message: 'ID invalid. Please provide a valid ID',
-      error: {type: generalErrorTypes.invalidObjectId.value},
+      error: {type: GENERAL_ERROR_TYPES.invalidObjectId.value},
       statusCode: 400,
     });
   }
@@ -52,8 +54,23 @@ module.exports = class GeneralErrorsFactory {
   static tooManyRequestsErr() {
     return new AppError({
       message: 'Too many requests. You are temporarily blocked.',
-      error: {type: generalErrorTypes.temporarilyBlocked.value},
+      error: {type: GENERAL_ERROR_TYPES.temporarilyBlocked.value},
       statusCode: 500,
+    });
+  }
+
+  static fileTypeNotAllowedErr({allowedTypes}) {
+    return new AppError({
+      message: `Please upload only files of type: ${allowedTypes}`,
+      statusCode: 400,
+      error: {type: GENERAL_ERROR_TYPES.fileTypeNotAllowed.value},
+    });
+  }
+  static fileNotFoundErr() {
+    return new AppError({
+      message: `No file was uploaded. Please upload a file.`,
+      statusCode: 400,
+      error: {type: GENERAL_ERROR_TYPES.fileNotFound.value},
     });
   }
 };

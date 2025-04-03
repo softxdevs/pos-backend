@@ -5,6 +5,7 @@ const connectMockMongoose = async () => {
   const mongoServer = await MongoMemoryServer.create();
   const mongoUri = mongoServer.getUri();
   await mongoose.connect(mongoUri);
+
   return mongoServer;
 };
 

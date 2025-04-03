@@ -18,23 +18,6 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async findAll({model, options}) {
-    return await MongosFactory.findAll({
-      model,
-      options,
-    });
-  }
-
-  static async findAllByUserId({model, _id, options}) {
-    // Method for finding all documents associated with a login user
-    let query = {user: _id};
-    return await MongosFactory.find({
-      model,
-      query,
-      options,
-    });
-  }
-
   static async findOne({model, query, options}) {
     // query can be for example {_id} , {status: "active"}
     return await MongosFactory.findOne({
@@ -44,8 +27,30 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async updateById({model, _id, data, options, session}) {
-    return await MongosFactory.updateById({
+  static async findAllByUserId({model, _id, options}) {
+    // Method for finding all documents associated with a login user
+    let query = {user: _id};
+
+    return await MongosFactory.find({
+      model,
+      query,
+      options,
+    });
+  }
+
+  static async findOneAndUpdate({model, query, data, options, session}) {
+    // query can be for example {_id} , {status: "active"}
+    return await MongosFactory.findOneAndUpdate({
+      model,
+      query,
+      data,
+      options,
+      session,
+    });
+  }
+
+  static async findByIdAndUpdate({model, _id, data, options, session}) {
+    return await MongosFactory.findByIdAndUpdate({
       model,
       _id,
       data,
@@ -54,18 +59,29 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async delete({model, query, options}) {
-    return await MongosFactory.delete({
+  static async findOneAndDelete({model, query, options, session}) {
+    // query can be for example {_id} , {status: "active
+    return await MongosFactory.findOneAndDelete({
       model,
       query,
       options,
+      session,
     });
   }
 
-  static async deleteById({model, _id, options}) {
-    return await MongosFactory.deleteById({
+  static async findByIdAndDelete({model, _id, options, session}) {
+    return await MongosFactory.findByIdAndDelete({
       model,
       _id,
+      options,
+      session,
+    });
+  }
+
+  static async aggregate({model, pipeline, options}) {
+    return await MongosFactory.aggregate({
+      model,
+      pipeline,
       options,
     });
   }

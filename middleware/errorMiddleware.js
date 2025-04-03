@@ -1,4 +1,5 @@
 const {AppError} = require('../factories');
+const logger = require('./loggerMiddleware');
 
 module.exports = (data, req, res, next) => {
   if (!(data instanceof AppError)) return next(data);
@@ -14,6 +15,7 @@ module.exports = (data, req, res, next) => {
     message: data.message,
     error: data.internalErr?.type ? data.internalErr : undefined,
   };
+  logger.error(errData.error);
 
   return next(errData);
 };

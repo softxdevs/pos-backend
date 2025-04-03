@@ -6,7 +6,10 @@ const finalResponseMiddleware = require('./finalResponseMiddleware');
 const loggerMiddleware = require('./loggerMiddleware');
 const accessMiddleware = require('./accessMiddleware');
 const preparedObjectMiddleware = require('./preparedObjectMiddleware');
-const { ddosProtectionMiddleware } = require('./dedosPreventionMiddleware');
+const ddosProtectionMiddleware = require('./ddosProtectionMiddleware');
+const fileUploadMiddleware = require('./fileUploadMiddleware');
+const socketJWTMiddleware = require('./socketJWTMiddleware');
+const roleBasedAccessMiddleware = require('./roleBasedAccessMiddleware');
 
 module.exports = {
   authMiddleware,
@@ -18,4 +21,7 @@ module.exports = {
   accessMiddleware,
   preparedObjectMiddleware,
   ddosProtectionMiddleware,
+  fileUploadMiddleware,
+  socketJWTMiddleware,
+  roleBasedAccessMiddleware,
 };

@@ -6,12 +6,15 @@ const cors = require('cors');
 const config = require('config');
 
 const v1 = require('./apiVersions/v1');
+
 const {
   refreshTokenMiddleware,
   finalResponseMiddleware,
   errorMiddleware,
-  ddosProtectionMiddleware,
+
+  // ddosProtectionMiddleware,
 } = require('./middleware');
+
 const {corsOrigins} = require('./utils');
 const swagger = require('./swagger');
 
@@ -25,6 +28,7 @@ Sentry.init({
   ],
   tracesSampleRate: 1.0,
   profilesSampleRate: 1.0,
+  environment: config.get('env'),
 });
 
 app.use(Sentry.Handlers.requestHandler());
@@ -56,12 +60,5 @@ app.use(Sentry.Handlers.errorHandler());
 
 app.use(errorMiddleware);
 app.use(finalResponseMiddleware);
-
-if (config.get('env') !== config.get('envVariables.test')) {
-  const PORT = config.get('port') || 3001;
-  app.listen(PORT, () => {
-    console.log(`Server is listening on port ${PORT}`);
-  });
-}
 
 module.exports = app;

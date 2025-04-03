@@ -1,4 +1,4 @@
-module.exports.generalErrorTypes = {
+module.exports.GENERAL_ERROR_TYPES = {
   invalidToken: {
     value: 'INVALID_TOKEN',
   },
@@ -19,5 +19,11 @@ module.exports.generalErrorTypes = {
   },
   temporarilyBlocked: {
     value: 'TEMPORARILY_BLOCKED_REQUEST_LIMIT_EXCEEDED.',
+  },
+  fileTypeNotAllowed: {
+    value: 'FILE_TYPE_NOT_ALLOWED',
+  },
+  fileNotFound: {
+    value: 'FILE_NOT_FOUND',
   },
 };

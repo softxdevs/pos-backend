@@ -4,18 +4,35 @@ const {catchAsync} = require('../utils');
 const {validatorMiddleware} = require('../middleware');
 const {entitiesSchema} = require('../schemas');
 const EntitiesModel = require('../models/EntitiesModel');
+
 const router = express.Router();
 
-const singularKey = 'entity';
-const pluralKey = 'entity';
+const SINGULAR_KEY = 'entity';
+const PLURAL_KEY = 'entity';
 
+/*
 const options = {
+  // --> Find Options or Find and Update Options
+  // --------> Find One or Find Many Options
   fieldsInclusion: {
-    omit: [''], //Pass Key name you want to remove from the response
-    include: [''], //Pass key name you want to include in response like createdAt for sorting
+    exclude: [''], // Array of field names to exclude from the response. Example: ['verificationToken'] . no need to add fields that are marked as `select: false` in the schema as they are excluded by default.
+    include: [''], // Array of fields that are marked as `select: false` in the schema but should be included in the response. Example: ['password', 'createdAt', 'updatedAt'].
+    includeSpecificFields: [''], // If provided, only these specific fields will be included in the response, ignoring `exclude` and `include` options. Example: ['_id', 'name', 'email'].
   },
   populateFields: '',
+  includeDeleted: false, //Set to true if you want to include soft deleted records by default its value is false
+  select: '', //Pass the fields you want to select or deSelect in the response e.g '-password' etc and its only used in all find queries
+  // --------> Find One or Find One and Update Options
+  // No specific options for single record find
+  // --------> Find Many or Find Many and Update Options
+  queryProperties: {}, //Pass the query properties you want to apply on the query e.g {sort:'-createdAt'} etc it is only used in find *
+
+  // Delete Options
+  hardDelete: false, //Set to true if you want to hard delete the record by default its value is false and used in findOneAndDelete , findByIdAndDelete , deleteOne , deleteMany and findAllAndDelete
 };
+*/
+
+// *: "Options marked with * above are configured for specific operations only. Refer to the MongoFactory file for exact details. You can extend these options as needed."
 
 /**
  * @swagger
@@ -115,11 +132,14 @@ const options = {
 
 router.post(
   '/',
-  validatorMiddleware(entitiesSchema.validateCreateEntityBody),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateCreateEntityBody,
+    reqProperty: 'body',
+  }),
   catchAsync((req, res, next) => {
     return GeneralController.create({
       model: EntitiesModel,
-      key: singularKey,
+      key: SINGULAR_KEY,
       data: req.body,
     })(req, res, next);
   })
@@ -191,7 +211,7 @@ router.post(
 
 router.get(
   '/',
-  catchAsync(GeneralController.findAll({model: EntitiesModel, key: pluralKey}))
+  catchAsync(GeneralController.findAll({model: EntitiesModel, key: PLURAL_KEY}))
 );
 
 /**
@@ -280,12 +300,15 @@ router.get(
 
 router.delete(
   '/:_id',
-  validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateEntityIdParams,
+    reqProperty: 'params',
+  }),
   catchAsync((req, res, next) => {
     GeneralController.deleteById({
       model: EntitiesModel,
       _id: req.params._id,
-      key: singularKey,
+      key: SINGULAR_KEY,
     })(req, res, next);
   })
 );
@@ -410,13 +433,19 @@ router.delete(
 
 router.patch(
   '/:_id',
-  validatorMiddleware(entitiesSchema.validateEntityIdParams, 'params'),
-  validatorMiddleware(entitiesSchema.validateUpdateEntityBody),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateEntityIdParams,
+    reqProperty: 'params',
+  }),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateUpdateEntityBody,
+    reqProperty: 'body',
+  }),
   catchAsync((req, res, next) => {
     GeneralController.updateById({
       model: EntitiesModel,
       _id: req.params._id,
-      key: singularKey,
+      key: SINGULAR_KEY,
       data: req.body,
     })(req, res, next);
   })

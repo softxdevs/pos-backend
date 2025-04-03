@@ -1,14 +1,14 @@
 const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
-const {usersConstants, generalConstant} = require('../constants');
-const {transformSchema} = require('../utils/mongoTransformUtils');
+const {generalConstant} = require('../constants');
+const {
+  softDeleteWithIndexesPlugin,
+  populateFieldsPlugin,
+  hideTimestampsPlugin,
+} = require('./plugins');
 
 const Schema = mongoose.Schema;
-
-const levels = Object.values(usersConstants.ACCESS_LEVELS);
-
-const permissionsSchema = {type: String, enum: levels, default: levels};
 
 const usersSchema = new Schema(
   {
@@ -19,29 +19,40 @@ const usersSchema = new Schema(
       required: [true, 'User must have a email'],
       minlength: 4,
       maxlength: 255,
-      unique: true,
     },
     password: {
       type: String,
       required: [true, 'User must have a password'],
       minlength: 6,
       maxlength: 2048,
+      select: false,
     },
-    organizationId: {
-      type: Schema.Types.ObjectId,
-      ref: 'Organizations',
-    },
+
+    permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
+
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
-    toObject: {virtuals: true, transform: transformSchema},
-    toJSON: {virtuals: true, transform: transformSchema},
     id: false,
+    versionKey: false,
   }
 );
+
+// Use the hide timestamps plugin
+usersSchema.plugin(hideTimestampsPlugin);
+
+// Use the soft delete plugin
+usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
+
+// Use the populate fields plugin
+usersSchema.plugin(populateFieldsPlugin, {fields: ['permissions']});
 
 usersSchema.pre('save', async function (next) {
   // Only run this function if password was actually modified

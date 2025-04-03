@@ -1,4 +1,4 @@
-module.exports.userErrorsTypes = {
+module.exports.USER_ERRORS_TYPES = {
   userAlreadyRegistered: {
     value: 'USER_ALREADY_REGISTERED',
   },

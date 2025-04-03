@@ -1,58 +1,102 @@
 const config = require('config');
-const {UsersServices} = require('../services');
+const mongoose = require('mongoose');
+const {UsersServices, GeneralServices} = require('../services');
 const actions = require('../utils/actions');
+const {jwtUtils} = require('../utils');
+
 const {
   UsersErrorsFactory,
   GeneralErrorsFactory,
   UsersResponsesFactory,
+  GeneralResponsesFactory,
 } = require('../factories');
-const mongoose = require('mongoose');
-const {jwtUtils} = require('../utils');
+
+const {getCookieDomain} = require('../utils/urlUtils');
+const {PermissionsModel, UsersModel} = require('../models');
+const {usersConstants} = require('../constants');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
-    data.email = data.email.toLowerCase();
-  
-    const { success: isSuccessful, user: isUserFound, error } = await UsersServices.getUserByEmail({ email: data.email });
-  
-    if (!isSuccessful) throw error;
-  
-    if (isUserFound) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
-  
-    const session = await mongoose.startSession();
-    session.startTransaction();
-  
-    const { success, user, error: creationError } = await UsersServices.createUser({ data, session });
-  
-    if (!success) {
-      await session.abortTransaction();
-      session.endSession();
-      throw creationError;
-    }
-  
-    user.generateVerificationToken();
 
-    await user.save({session});
-  
-    const linkResult = await UsersServices.createUserOrganization({
-      userId: user._id,
-      organizationData: { organizationName: `${data.firstName}'s Organization`, creatorId: user._id },
-      session,
-    });
-  
-    if (!linkResult.success) {
-      await session.abortTransaction();
-      session.endSession();
-      throw linkResult.error;
+    let session = null;
+
+    try {
+      const {user: existingUser, error} = await UsersServices.getUserByEmail({
+        email: data.email,
+      });
+
+      if (error) throw error;
+
+      if (existingUser)
+        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+
+      session = await mongoose.startSession();
+      session.startTransaction();
+
+      const {user: createdUser, error: userCreationError} =
+        await UsersServices.createUser({
+          data,
+          session,
+        });
+
+      if (userCreationError) throw userCreationError;
+
+      createdUser.generateVerificationToken();
+
+      await createdUser.save({session});
+
+      const {error: organizationError, organization} =
+        await UsersServices.createUserOrganization({
+          organizationData: {
+            organizationName: `${data.firstName}'s Organization`,
+            creatorId: createdUser._id,
+          },
+          session,
+        });
+
+      if (organizationError) throw organizationError;
+
+      const organizationId = organization._id;
+
+      const {doc: permissions, error: createPermissionError} =
+        await GeneralServices.create({
+          model: PermissionsModel,
+          data: {
+            organizations: [
+              {
+                organizationId,
+                role: usersConstants.SYSTEM_ROLES.admin.value,
+                isActive: true,
+              },
+            ],
+          },
+          session,
+        });
+
+      if (createPermissionError) throw createPermissionError;
+
+      const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
+        _id: createdUser._id,
+        data: {
+          permissions: permissions._id,
+        },
+        model: UsersModel,
+        session,
+      });
+      if (updateUserError) throw updateUserError;
+
+      await actions.users.verifyUser({user: createdUser});
+      await session.commitTransaction();
+
+      next(UsersResponsesFactory.userRegisteredSuccessfully());
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
     }
-  
-    await actions.users.verifyUser({ user });
-    await session.commitTransaction();
-    session.endSession();
-    
-    return next(UsersResponsesFactory.userRegisteredSuccessfully());
-  }  
+  }
 
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
@@ -146,19 +190,29 @@ module.exports = class UsersController {
     if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
 
     const resetArgs = {email: decodedToken.email, newPassword, token};
-    const {success, user, error} = await UsersServices.resetPassword({
+
+    const {isDocumentUpdated, error} = await UsersServices.resetPassword({
       resetArgs,
     });
 
-    if (!success) throw error;
+    if (error) throw error;
 
-    if (!user) return next(UsersErrorsFactory.loginResetTokenUserErr());
+    if (!isDocumentUpdated)
+      return next(UsersErrorsFactory.loginResetTokenUserErr());
 
     next(UsersResponsesFactory.passwordResetSuccessfully());
   }
 
   static async logout(req, res, next) {
-    res.clearCookie(config.get('tokenVariable'));
+    const BASE_URL = config.get('frontendURL');
+    const cookieDomain = getCookieDomain(BASE_URL);
+    const cookieName = config.get('tokenVariable');
+
+    res.clearCookie(cookieName, {
+      domain: cookieDomain,
+      path: '/',
+    });
+
     next(UsersResponsesFactory.logoutSuccessfully());
   }
 
@@ -181,12 +235,14 @@ module.exports = class UsersController {
     if (user.isVerified)
       return next(UsersErrorsFactory.userAlreadyVerifiedErr());
 
-    const {success, error: verificationError} = await UsersServices.verifyUser({
-      decodedToken,
-    });
+    const {error: verificationError, isDocumentUpdated} =
+      await UsersServices.verifyUser({
+        decodedToken,
+      });
+    if (verificationError) throw verificationError;
 
-    if (success) return next(UsersResponsesFactory.userVerifiedSuccessfully());
-    else throw verificationError;
+    if (!isDocumentUpdated)
+      return next(UsersResponsesFactory.userVerifiedSuccessfully());
   }
 
   static async regenerateVerifyToken(req, res, next) {
@@ -205,5 +261,23 @@ module.exports = class UsersController {
     await actions.users.verifyUser({user});
 
     next(UsersResponsesFactory.resendVerificationEmail());
+  }
+
+  static async deleteUser(req, res, next) {
+    const userId = req.params.id;
+
+    const {doc, error} = await GeneralServices.findByIdAndDelete({
+      model: UsersModel,
+      _id: userId,
+    });
+    if (error) throw error;
+    if (doc)
+      next(
+        GeneralResponsesFactory.dataDeletedSuccessfully({
+          data: doc,
+          key: 'user',
+        })
+      );
+    else next(UsersErrorsFactory.userNotFoundErr());
   }
 };

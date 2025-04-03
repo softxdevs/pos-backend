@@ -1,4 +1,4 @@
-const {userErrorsTypes} = require('../../constants/responses/errors/users');
+const {USER_ERRORS_TYPES} = require('../../constants/responses/errors/users');
 const AppError = require('./AppError');
 
 module.exports = class UsersErrorsFactory {
@@ -6,7 +6,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user already registered',
       statusCode: 400,
-      error: {type: userErrorsTypes.userAlreadyRegistered.value},
+      error: {type: USER_ERRORS_TYPES.userAlreadyRegistered.value},
     });
   }
 
@@ -14,7 +14,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user not found',
       statusCode: 404,
-      error: {type: userErrorsTypes.userNotFound.value},
+      error: {type: USER_ERRORS_TYPES.userNotFound.value},
     });
   }
 
@@ -22,7 +22,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'wrong credentials',
       statusCode: 401,
-      error: {type: userErrorsTypes.wrongEmailOrPassword.value},
+      error: {type: USER_ERRORS_TYPES.wrongEmailOrPassword.value},
     });
   }
 
@@ -31,7 +31,7 @@ module.exports = class UsersErrorsFactory {
       message:
         'Token is either expired or is invalid. Please create a new token and try again',
       statusCode: 400,
-      error: {type: userErrorsTypes.invalidResetToken.value},
+      error: {type: USER_ERRORS_TYPES.invalidResetToken.value},
     });
   }
 
@@ -40,7 +40,7 @@ module.exports = class UsersErrorsFactory {
       message:
         'Password reset failed. Either the reset link is already used or the user is deleted',
       statusCode: 400,
-      error: {type: userErrorsTypes.passwordResetFailed.value},
+      error: {type: USER_ERRORS_TYPES.passwordResetFailed.value},
     });
   }
 
@@ -49,7 +49,7 @@ module.exports = class UsersErrorsFactory {
       message: 'User Not Verified',
       statusCode: 403,
       error: {
-        type: userErrorsTypes.userNotVerified.value,
+        type: USER_ERRORS_TYPES.userNotVerified.value,
       },
     });
   }
@@ -58,7 +58,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message: 'user already verified',
       statusCode: 400,
-      error: {type: userErrorsTypes.userAlreadyVerified.value},
+      error: {type: USER_ERRORS_TYPES.userAlreadyVerified.value},
     });
   }
 };

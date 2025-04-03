@@ -37,7 +37,7 @@ module.exports = class GeneralController {
 
   static findAll({model, key, options}) {
     return async (req, res, next) => {
-      const {success, docs, error} = await GeneralServices.findAll({
+      const {success, docs, error} = await GeneralServices.find({
         model,
         options,
       });
@@ -72,7 +72,7 @@ module.exports = class GeneralController {
 
   static updateById({model, _id, key, data, options}) {
     return async (req, res, next) => {
-      const {success, doc, error} = await GeneralServices.updateById({
+      const {success, doc, error} = await GeneralServices.findByIdAndUpdate({
         model,
         _id,
         data,
@@ -89,7 +89,7 @@ module.exports = class GeneralController {
 
   static delete({model, query, key, options}) {
     return async (req, res, next) => {
-      const {success, doc, error} = await GeneralServices.delete({
+      const {success, doc, error} = await GeneralServices.findOneAndDelete({
         model,
         query,
         options,
@@ -106,7 +106,7 @@ module.exports = class GeneralController {
 
   static deleteById({model, _id, key, options}) {
     return async (req, res, next) => {
-      const {success, doc, error} = await GeneralServices.deleteById({
+      const {success, doc, error} = await GeneralServices.findByIdAndDelete({
         model,
         _id,
         options,
