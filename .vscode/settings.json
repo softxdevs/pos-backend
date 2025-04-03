@@ -29,13 +29,11 @@
   // Spell checker settings
   "cSpell.userWords": ["desol", "desolint", "desol int"],
 
-  // ...............................Backend Specfic Settings............................................ //
-
   // Format settings for different languages using Prettier
-  "[javascript]": {
+  "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
-  "[json]": {
+  "[javascriptreact]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[jsonc]": {
