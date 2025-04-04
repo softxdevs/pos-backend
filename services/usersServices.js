@@ -3,7 +3,6 @@ const UsersModel = require('../models/UsersModel');
 const OrganizationsModel = require('../models/OrganizationsModel');
 const {passwordsUtils} = require('../utils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
-
 module.exports = class UsersServices {
   static async getUserByEmail({email, isPasswordRequired = false}) {
     const options = {
@@ -49,7 +48,23 @@ module.exports = class UsersServices {
 
     return {success, user: doc, error};
   }
+  static async inviteEmployee({data, organizationId}) {
+    try {
+      data.email = data.email.toLowerCase();
+      data.organizationId = organizationId;
+      let user = await UsersModel.create(data);
 
+      user.generateInvitationToken();
+
+      await user.save();
+
+      user = await UsersModel.findById(user._id);
+
+      return {success: true, user};
+    } catch (err) {
+      return {success: false, err};
+    }
+  }
   static async createUserOrganization({organizationData, session}) {
     const {doc, error, success} = await MongosFactory.create({
       model: OrganizationsModel,

@@ -62,3 +62,22 @@ module.exports.validateUserIdParams = ({data}) => {
 
   return validatorUtils.validate(schema, data);
 };
+module.exports.validateInviteEmployeeRequest = ({data}) => {
+  const schema = Yup.object().shape({
+    firstName: Yup.string().min(1).max(255).required('First name is required'),
+    lastName: Yup.string().min(1).max(255).required('Last name is required'),
+    email: commonAuthSchema.email,
+    systemRole: Yup.string()
+      .oneOf([usersConstants.SYSTEM_ROLES.employee.value])
+      .required('System Role is required'),
+  });
+
+  return validatorUtils.validate(schema, data);
+};
+module.exports.validateRegisterAsEmployeeRequest = ({data}) => {
+  const schema = Yup.object().shape({
+    password: commonAuthSchema.password,
+  });
+
+  return validatorUtils.validate(schema, data);
+};

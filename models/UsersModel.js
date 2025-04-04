@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
-const {generalConstant} = require('../constants');
+const {usersConstants, generalConstant} = require('../constants');
+const {SYSTEM_ROLES_VALUES} = usersConstants;
 const {
   softDeleteWithIndexesPlugin,
   populateFieldsPlugin,
@@ -22,12 +23,16 @@ const usersSchema = new Schema(
     },
     password: {
       type: String,
-      required: [true, 'User must have a password'],
       minlength: 6,
       maxlength: 2048,
       select: false,
     },
-
+    systemRole: {
+      type: String,
+      enum: SYSTEM_ROLES_VALUES,
+      required: true,
+    },
+    organizationId: {type: 'ObjectId', ref: 'Organizations'},
     permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
 
     isVerified: {type: Boolean, default: false},
@@ -83,6 +88,16 @@ usersSchema.methods = {
     this.verificationToken = verificationToken;
 
     return verificationToken;
+  },
+  generateInvitationToken: function () {
+    const data = this;
+    const invitationToken = jwtUtils.generateUserInvitationToken({
+      data,
+    });
+
+    this.invitationToken = invitationToken;
+
+    return invitationToken;
   },
 };
 

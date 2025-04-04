@@ -453,7 +453,26 @@ router.post(
   }),
   catchAsync(UsersController.forgetPassword)
 );
-
+router.post(
+  '/invite/employee',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateInviteEmployeeRequest,
+    reqProperty: 'body',
+  }),
+  roleBasedAccessMiddleware({
+    action: ACL_ACTIONS.users.create,
+  }),
+  catchAsync(UsersController.inviteEmployee)
+);
+router.post(
+  '/register/manager/:token',
+  validatorMiddleware({
+    validationFunction: usersSchema.validateRegisterAsEmployeeRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.addEmployee)
+);
 /**
  * @swagger
  * /api/v1/users/reset/{token}:

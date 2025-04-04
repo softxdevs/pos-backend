@@ -97,7 +97,57 @@ module.exports = class UsersController {
       if (session) session.endSession();
     }
   }
+  static async addEmployee(req, res, next) {
+    const data = req.body;
+    const token = req.params.token;
 
+    const {user} = await UsersServices.getOneUser({
+      query: {invitationToken: token},
+    });
+
+    if (!user) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+
+    data.email = user.email;
+
+    const session = await conn.startSession();
+    session.startTransaction();
+
+    try {
+      const response = await UsersServices.register({data, session});
+      if (!response.success) throw response.err;
+
+      await session.commitTransaction();
+      session.endSession();
+
+      return next(UsersResponsesFactory.userRegisteredSuccessfully());
+    } catch (err) {
+      await session.abortTransaction();
+      session.endSession();
+      throw err;
+    }
+  }
+  static async inviteEmployee(req, res, next) {
+    const data = req.body;
+
+    const {organizationId} = req.jwtToken.user;
+
+    const query = {email: data.email};
+    let retrievedUser = await UsersServices.getUserByEmail(query);
+
+    if (retrievedUser.user)
+      return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+    const response = await UsersServices.inviteEmployee({
+      data,
+      organizationId,
+    });
+    const {success, err, user} = response;
+
+    if (!success) throw err;
+
+    await actions.users.inviteEmployee({user});
+
+    return next(UsersResponsesFactory.userInvitedSuccessfully());
+  }
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
       _id: req.jwtToken.user._id,
