@@ -1,9 +1,11 @@
 const mongoose = require('mongoose');
-const {accessConstants, usersConstants} = require('../constants');
+const {usersConstants} = require('../constants');
+
 const {
   hideTimestampsPlugin,
   softDeleteWithIndexesPlugin,
 } = require('./plugins');
+
 const {Schema} = mongoose;
 
 const permissionsSchema = new Schema(
@@ -20,12 +22,12 @@ const permissionsSchema = new Schema(
           enum: usersConstants.SYSTEM_ROLES_VALUES,
         },
         isActive: {type: Boolean},
-        deletedAt: {
-          type: Date,
-          default: null,
-        },
       },
     ],
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
