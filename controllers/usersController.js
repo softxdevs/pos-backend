@@ -160,7 +160,7 @@ module.exports = class UsersController {
     if (updateUserError) throw updateUserError;
     await actions.users.inviteEmployee({user: createdUser});
 
-    return next(UsersResponsesFactory.userInvitedSuccessfully());
+    return next(UsersResponsesFactory.employeeInvitedSuccessfully());
   }
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({

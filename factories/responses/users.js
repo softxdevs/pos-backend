@@ -11,9 +11,9 @@ module.exports = class UsersResponsesFactory {
       body: {type: USER_SUCCESS_TYPES.userRegisteredSuccessfully.value},
     });
   }
-  static userInvitedSuccessfully() {
+  static employeeInvitedSuccessfully() {
     return new AppResponse({
-      message: 'User invited successfully',
+      message: 'Employee invited successfully',
       statusCode: 201,
       body: {type: USER_SUCCESS_TYPES.userInvitedSuccessfully.value},
     });
