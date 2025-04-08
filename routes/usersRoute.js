@@ -466,9 +466,9 @@ router.post(
   catchAsync(UsersController.inviteEmployee)
 );
 router.post(
-  '/register/manager/:token',
+  '/register/employee/:token',
   validatorMiddleware({
-    validationFunction: usersSchema.validateRegisterAsEmployeeRequest,
+    validateFunction: usersSchema.validateRegisterAsEmployeeRequest,
     reqProperty: 'body',
   }),
   catchAsync(UsersController.addEmployee)

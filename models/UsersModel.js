@@ -1,8 +1,7 @@
 const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
-const {usersConstants, generalConstant} = require('../constants');
-const {SYSTEM_ROLES_VALUES} = usersConstants;
+const {generalConstant} = require('../constants');
 const {
   softDeleteWithIndexesPlugin,
   populateFieldsPlugin,
@@ -27,16 +26,12 @@ const usersSchema = new Schema(
       maxlength: 2048,
       select: false,
     },
-    systemRole: {
-      type: String,
-      enum: SYSTEM_ROLES_VALUES,
-      required: true,
-    },
-    organizationId: {type: 'ObjectId', ref: 'Organizations'},
+
     permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
 
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
+    invitationToken: {type: String},
     loginResetToken: {type: String},
     deletedAt: {
       type: Date,

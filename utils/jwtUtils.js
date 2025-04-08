@@ -39,7 +39,6 @@ module.exports.generateUserInvitationToken = ({data}) => {
     firstName: data?.firstName,
     lastName: data?.lastName,
     email: data?.email,
-    systemRole: data?.systemRole,
   };
 
   const token = this.generateToken({

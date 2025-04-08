@@ -48,10 +48,10 @@ module.exports = class UsersServices {
 
     return {success, user: doc, error};
   }
-  static async inviteEmployee({data, organizationId}) {
+  static async inviteEmployee({data}) {
     try {
       data.email = data.email.toLowerCase();
-      data.organizationId = organizationId;
+
       let user = await UsersModel.create(data);
 
       user.generateInvitationToken();
@@ -60,7 +60,7 @@ module.exports = class UsersServices {
 
       user = await UsersModel.findById(user._id);
 
-      return {success: true, user};
+      return {success: true, createdUser: user};
     } catch (err) {
       return {success: false, err};
     }

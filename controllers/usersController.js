@@ -100,51 +100,65 @@ module.exports = class UsersController {
   static async addEmployee(req, res, next) {
     const data = req.body;
     const token = req.params.token;
-
-    const {user} = await UsersServices.getOneUser({
+    const {doc: user} = await GeneralServices.findOne({
       query: {invitationToken: token},
+      model: UsersModel,
     });
 
     if (!user) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
-    data.email = user.email;
-
-    const session = await conn.startSession();
-    session.startTransaction();
-
+    user.password = data.password;
+    user.invitationToken = undefined;
     try {
-      const response = await UsersServices.register({data, session});
-      if (!response.success) throw response.err;
-
-      await session.commitTransaction();
-      session.endSession();
-
+      await user.save();
       return next(UsersResponsesFactory.userRegisteredSuccessfully());
     } catch (err) {
-      await session.abortTransaction();
-      session.endSession();
       throw err;
     }
   }
   static async inviteEmployee(req, res, next) {
     const data = req.body;
+    const token = req.jwtToken;
+    const activeOrganization = token.user.permissions.current;
 
-    const {organizationId} = req.jwtToken.user;
-
-    const query = {email: data.email};
-    let retrievedUser = await UsersServices.getUserByEmail(query);
+    let retrievedUser = await UsersServices.getUserByEmail({email: data.email});
 
     if (retrievedUser.user)
       return next(UsersErrorsFactory.userAlreadyRegisteredErr());
-    const response = await UsersServices.inviteEmployee({
+
+    const {doc: createdUser, error} = await GeneralServices.create({
       data,
-      organizationId,
+      model: UsersModel,
     });
-    const {success, err, user} = response;
 
-    if (!success) throw err;
+    if (error) throw error;
+    createdUser.generateInvitationToken();
 
-    await actions.users.inviteEmployee({user});
+    await createdUser.save();
+    const {doc: permissions, error: createPermissionError} =
+      await GeneralServices.create({
+        model: PermissionsModel,
+        data: {
+          organizations: [
+            {
+              organizationId: activeOrganization.oraganizationId,
+              role: usersConstants.SYSTEM_ROLES.employee.value,
+              isActive: true,
+            },
+          ],
+        },
+      });
+
+    if (createPermissionError) throw createPermissionError;
+    const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
+      _id: createdUser._id,
+      data: {
+        permissions: permissions._id,
+      },
+      model: UsersModel,
+    });
+    if (updateUserError) throw updateUserError;
+    await actions.users.inviteEmployee({user: createdUser});
 
     return next(UsersResponsesFactory.userInvitedSuccessfully());
   }
