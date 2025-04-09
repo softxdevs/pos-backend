@@ -466,13 +466,185 @@ router.post(
   catchAsync(UsersController.inviteEmployee)
 );
 router.post(
-  '/register/employee/:token',
+  '/verify/employee/:token',
   validatorMiddleware({
-    validateFunction: usersSchema.validateRegisterAsEmployeeRequest,
+    validateFunction: usersSchema.validateVerifyAsEmployeeRequest,
     reqProperty: 'body',
   }),
-  catchAsync(UsersController.addEmployee)
+  catchAsync(UsersController.verifyEmployee)
 );
+
+/**
+ * @swagger
+ * /api/v1/users/invite/employee:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Sends an invitation to an employee to join the organization
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email of the employee to be invited
+ *                 example: "employee@example.com"
+ *     responses:
+ *       200:
+ *         description: Invitation sent successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating the invitation was sent
+ *                   example: "Invitation sent successfully"
+ *       400:
+ *         description: Bad Request - Invalid input data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid email or role"
+ *       403:
+ *         description: Forbidden - User lacks necessary permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 403
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Access denied"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
+/**
+ * @swagger
+ * /api/v1/users/invite/employee:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Sends an invitation to an employee to join the organization
+ *     parameters:
+ *       - in: path
+ *         name: token
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Invitation token for the employee
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               password:
+ *                 type: string
+ *                 description: Password for the invited employee
+ *                 example: "securepassword123"
+ *     responses:
+ *       200:
+ *         description: Invitation sent successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating the invitation was sent
+ *                   example: "Invitation sent successfully"
+ *       400:
+ *         description: Bad Request - Invalid input data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid token or password"
+ *       403:
+ *         description: Forbidden - User lacks necessary permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 403
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Access denied"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
 /**
  * @swagger
  * /api/v1/users/reset/{token}:

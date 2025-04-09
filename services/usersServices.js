@@ -48,23 +48,7 @@ module.exports = class UsersServices {
 
     return {success, user: doc, error};
   }
-  static async inviteEmployee({data}) {
-    try {
-      data.email = data.email.toLowerCase();
 
-      let user = await UsersModel.create(data);
-
-      user.generateInvitationToken();
-
-      await user.save();
-
-      user = await UsersModel.findById(user._id);
-
-      return {success: true, createdUser: user};
-    } catch (err) {
-      return {success: false, err};
-    }
-  }
   static async createUserOrganization({organizationData, session}) {
     const {doc, error, success} = await MongosFactory.create({
       model: OrganizationsModel,

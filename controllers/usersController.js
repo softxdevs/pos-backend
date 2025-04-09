@@ -97,9 +97,10 @@ module.exports = class UsersController {
       if (session) session.endSession();
     }
   }
-  static async addEmployee(req, res, next) {
+  static async verifyEmployee(req, res, next) {
     const data = req.body;
     const token = req.params.token;
+
     const {doc: user} = await GeneralServices.findOne({
       query: {invitationToken: token},
       model: UsersModel,
@@ -108,59 +109,87 @@ module.exports = class UsersController {
     if (!user) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
     user.password = data.password;
+    user.isVerified = true;
     user.invitationToken = undefined;
-    try {
-      await user.save();
-      return next(UsersResponsesFactory.userRegisteredSuccessfully());
-    } catch (err) {
-      throw err;
-    }
+
+    await user.save();
+
+    return next(UsersResponsesFactory.userRegisteredSuccessfully());
   }
   static async inviteEmployee(req, res, next) {
     const data = req.body;
     const token = req.jwtToken;
     const activeOrganization = token.user.permissions.current;
 
-    let retrievedUser = await UsersServices.getUserByEmail({email: data.email});
+    let session = null;
 
-    if (retrievedUser.user)
-      return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+    try {
+      session = await mongoose.startSession();
+      session.startTransaction();
 
-    const {doc: createdUser, error} = await GeneralServices.create({
-      data,
-      model: UsersModel,
-    });
+      const {user} = await UsersServices.getUserByEmail({email: data.email});
 
-    if (error) throw error;
-    createdUser.generateInvitationToken();
+      if (user) {
+        await session.abortTransaction();
 
-    await createdUser.save();
-    const {doc: permissions, error: createPermissionError} =
-      await GeneralServices.create({
-        model: PermissionsModel,
-        data: {
-          organizations: [
-            {
-              organizationId: activeOrganization.oraganizationId,
-              role: usersConstants.SYSTEM_ROLES.employee.value,
-              isActive: true,
-            },
-          ],
-        },
+        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+      }
+
+      const {doc: createdUser, error} = await GeneralServices.create({
+        data,
+        model: UsersModel,
+        session, // Pass session to ensure atomicity
       });
 
-    if (createPermissionError) throw createPermissionError;
-    const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
-      _id: createdUser._id,
-      data: {
-        permissions: permissions._id,
-      },
-      model: UsersModel,
-    });
-    if (updateUserError) throw updateUserError;
-    await actions.users.inviteEmployee({user: createdUser});
+      if (error) throw error;
 
-    return next(UsersResponsesFactory.employeeInvitedSuccessfully());
+      createdUser.generateInvitationToken();
+
+      await createdUser.save({session}); // Save user within the session
+
+      const {doc: permissions, error: createPermissionError} =
+        await GeneralServices.create({
+          model: PermissionsModel,
+          data: {
+            organizations: [
+              {
+                organizationId: activeOrganization.organizationId,
+                role: usersConstants.SYSTEM_ROLES.employee.value,
+                isActive: true,
+              },
+            ],
+          },
+          session, // Pass session to ensure atomicity
+        });
+
+      if (createPermissionError) throw createPermissionError;
+
+      const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
+        _id: createdUser._id,
+        data: {
+          permissions: permissions._id,
+        },
+        model: UsersModel,
+        session, // Pass session to ensure atomicity
+      });
+
+      if (updateUserError) throw updateUserError;
+
+      await actions.users.inviteEmployee({user: createdUser});
+
+      await session.commitTransaction(); // Commit the transaction
+
+      return next(UsersResponsesFactory.employeeInvitedSuccessfully());
+    } catch (error) {
+      if (session) {
+        await session.abortTransaction(); // Rollback the transaction on error
+      }
+      throw error;
+    } finally {
+      if (session) {
+        session.endSession(); // Ensure the session is always ended
+      }
+    }
   }
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({

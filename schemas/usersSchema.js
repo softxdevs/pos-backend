@@ -69,7 +69,7 @@ module.exports.validateInviteEmployeeRequest = ({data}) => {
 
   return validatorUtils.validate(schema, data);
 };
-module.exports.validateRegisterAsEmployeeRequest = ({data}) => {
+module.exports.validateVerifyAsEmployeeRequest = ({data}) => {
   const schema = Yup.object().shape({
     password: commonAuthSchema.password,
   });
