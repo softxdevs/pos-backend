@@ -44,8 +44,6 @@ module.exports = class UsersController {
 
       createdUser.generateVerificationToken();
 
-      await createdUser.save({session});
-
       const {error: organizationError, organization} =
         await UsersServices.createUserOrganization({
           organizationData: {
@@ -76,15 +74,8 @@ module.exports = class UsersController {
 
       if (createPermissionError) throw createPermissionError;
 
-      const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
-        _id: createdUser._id,
-        data: {
-          permissions: permissions._id,
-        },
-        model: UsersModel,
-        session,
-      });
-      if (updateUserError) throw updateUserError;
+      createdUser.permissions = permissions._id;
+      await createdUser.save({session});
 
       await actions.users.verifyUser({user: createdUser});
       await session.commitTransaction();
