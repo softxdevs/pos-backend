@@ -3,6 +3,7 @@ const UsersModel = require('../models/UsersModel');
 const OrganizationsModel = require('../models/OrganizationsModel');
 const {passwordsUtils} = require('../utils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
+
 module.exports = class UsersServices {
   static async getUserByEmail({email, isPasswordRequired = false}) {
     const options = {
