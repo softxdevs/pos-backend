@@ -453,6 +453,75 @@ router.post(
   }),
   catchAsync(UsersController.forgetPassword)
 );
+
+/**
+ * @swagger
+ * /api/v1/users/invite/employee:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Invite a new employee by email. If the email is already registered, it returns an error.
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email of the employee to invite
+ *                 example: "employee@example.com"
+ *     responses:
+ *       201:
+ *         description: Employee invited successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 201
+ *                 message:
+ *                   type: string
+ *                   example: "Employee invited successfully"
+ *                 body:
+ *                   type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       example: "employeeInvitedSuccessfully"
+ *       409:
+ *         description: User is already registered
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 409
+ *                 message:
+ *                   type: string
+ *                   example: "User is already registered"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
+
 router.post(
   '/invite/employee',
   authMiddleware,
@@ -465,112 +534,21 @@ router.post(
   }),
   catchAsync(UsersController.inviteEmployee)
 );
-router.post(
-  '/verify/employee/:token',
-  validatorMiddleware({
-    validateFunction: usersSchema.validateVerifyAsEmployeeRequest,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.verifyEmployee)
-);
 
 /**
  * @swagger
- * /api/v1/users/invite/employee:
+ * /api/v1/users/verify/employee/{token}:
  *   post:
  *     tags:
  *       - Users
- *     description: Sends an invitation to an employee to join the organization
- *     security:
- *       - cookieAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               email:
- *                 type: string
- *                 description: Email of the employee to be invited
- *                 example: "employee@example.com"
- *     responses:
- *       200:
- *         description: Invitation sent successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 200
- *                 message:
- *                   type: string
- *                   description: A message indicating the invitation was sent
- *                   example: "Invitation sent successfully"
- *       400:
- *         description: Bad Request - Invalid input data
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 400
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Invalid email or role"
- *       403:
- *         description: Forbidden - User lacks necessary permissions
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 403
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Access denied"
- *       500:
- *         description: Internal Server Error - An unexpected error occurred
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 500
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Internal server error"
- */
-
-/**
- * @swagger
- * /api/v1/users/invite/employee:
- *   post:
- *     tags:
- *       - Users
- *     description: Sends an invitation to an employee to join the organization
+ *     description: Verifies an invited employee using the invitation token, sets their password, first name, and last name
  *     parameters:
  *       - in: path
  *         name: token
  *         required: true
  *         schema:
  *           type: string
- *         description: Invitation token for the employee
+ *         description: Invitation token provided to the user
  *     requestBody:
  *       required: true
  *       content:
@@ -580,11 +558,19 @@ router.post(
  *             properties:
  *               password:
  *                 type: string
- *                 description: Password for the invited employee
- *                 example: "securepassword123"
+ *                 description: Password for the new employee account
+ *                 example: "StrongP@ssw0rd!"
+ *               firstName:
+ *                 type: string
+ *                 description: First name of the employee
+ *                 example: "New"
+ *               lastName:
+ *                 type: string
+ *                 description: Last name of the employee
+ *                 example: "Employee"
  *     responses:
  *       200:
- *         description: Invitation sent successfully
+ *         description: Employee verified successfully
  *         content:
  *           application/json:
  *             schema:
@@ -592,14 +578,18 @@ router.post(
  *               properties:
  *                 statusCode:
  *                   type: integer
- *                   description: HTTP status code of the response
  *                   example: 200
  *                 message:
  *                   type: string
- *                   description: A message indicating the invitation was sent
- *                   example: "Invitation sent successfully"
- *       400:
- *         description: Bad Request - Invalid input data
+ *                   example: "Employee verified successfully"
+ *                 body:
+ *                   type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       example: "employeeVerifiedSuccessfully"
+ *       404:
+ *         description: Invitation token not found or already used
  *         content:
  *           application/json:
  *             schema:
@@ -607,27 +597,10 @@ router.post(
  *               properties:
  *                 statusCode:
  *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 400
+ *                   example: 404
  *                 message:
  *                   type: string
- *                   description: Error message
- *                   example: "Invalid token or password"
- *       403:
- *         description: Forbidden - User lacks necessary permissions
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 403
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Access denied"
+ *                   example: "User is already registered"
  *       500:
  *         description: Internal Server Error - An unexpected error occurred
  *         content:
@@ -637,13 +610,20 @@ router.post(
  *               properties:
  *                 statusCode:
  *                   type: integer
- *                   description: HTTP status code of the response
  *                   example: 500
  *                 message:
  *                   type: string
- *                   description: Error message
  *                   example: "Internal server error"
  */
+
+router.post(
+  '/verify/employee/:token',
+  validatorMiddleware({
+    validateFunction: usersSchema.validateVerifyAsEmployeeRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.verifyEmployee)
+);
 
 /**
  * @swagger

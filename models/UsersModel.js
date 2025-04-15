@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {generalConstant} = require('../constants');
+
 const {
   softDeleteWithIndexesPlugin,
   populateFieldsPlugin,
@@ -85,9 +86,12 @@ usersSchema.methods = {
     return verificationToken;
   },
   generateInvitationToken: function () {
-    const data = this;
-    const invitationToken = jwtUtils.generateUserInvitationToken({
-      data,
+    const payload = {_id: this._id, email: this.email};
+    const expiry = generalConstant.userInvitationTokenExpiry;
+
+    const invitationToken = jwtUtils.generateToken({
+      payload,
+      expiry,
     });
 
     this.invitationToken = invitationToken;

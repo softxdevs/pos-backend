@@ -101,12 +101,15 @@ module.exports = class UsersController {
     const data = req.body;
     const token = req.params.token;
 
+    const decodedToken = jwtUtils.verifyToken({token});
+    if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
+
     const {doc: user} = await GeneralServices.findOne({
       query: {invitationToken: token},
       model: UsersModel,
     });
 
-    if (!user) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+    if (!user) return next(UsersErrorsFactory.loginResetTokenErr());
 
     user.password = data.password;
     user.isVerified = true;
@@ -114,8 +117,9 @@ module.exports = class UsersController {
 
     await user.save();
 
-    return next(UsersResponsesFactory.userRegisteredSuccessfully());
+    return next(UsersResponsesFactory.employeeVerifiedSuccessfully());
   }
+
   static async inviteEmployee(req, res, next) {
     const data = req.body;
     const token = req.jwtToken;
@@ -124,16 +128,13 @@ module.exports = class UsersController {
     let session = null;
 
     try {
+      const {user} = await UsersServices.getUserByEmail({email: data.email});
+      if (user) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+
       session = await mongoose.startSession();
       session.startTransaction();
-
-      const {user} = await UsersServices.getUserByEmail({email: data.email});
-
-      if (user) {
-        await session.abortTransaction();
-
-        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
-      }
+      data.firstName = 'New';
+      data.lastName = 'Employee';
 
       const {doc: createdUser, error} = await GeneralServices.create({
         data,
@@ -144,8 +145,6 @@ module.exports = class UsersController {
       if (error) throw error;
 
       createdUser.generateInvitationToken();
-
-      await createdUser.save({session}); // Save user within the session
 
       const {doc: permissions, error: createPermissionError} =
         await GeneralServices.create({
@@ -164,16 +163,8 @@ module.exports = class UsersController {
 
       if (createPermissionError) throw createPermissionError;
 
-      const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
-        _id: createdUser._id,
-        data: {
-          permissions: permissions._id,
-        },
-        model: UsersModel,
-        session, // Pass session to ensure atomicity
-      });
-
-      if (updateUserError) throw updateUserError;
+      createdUser.permissions = permissions._id; // Assign permissions to user
+      await createdUser.save({session}); // Save user within the session
 
       await actions.users.inviteEmployee({user: createdUser});
 
@@ -181,14 +172,11 @@ module.exports = class UsersController {
 
       return next(UsersResponsesFactory.employeeInvitedSuccessfully());
     } catch (error) {
-      if (session) {
-        await session.abortTransaction(); // Rollback the transaction on error
-      }
+      if (session) await session.abortTransaction(); // Rollback the transaction on error
+
       throw error;
     } finally {
-      if (session) {
-        session.endSession(); // Ensure the session is always ended
-      }
+      if (session) session.endSession(); // Ensure the session is always ended
     }
   }
   static async getLoggedInUserInformation(req, res, next) {

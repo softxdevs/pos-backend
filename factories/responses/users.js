@@ -11,6 +11,15 @@ module.exports = class UsersResponsesFactory {
       body: {type: USER_SUCCESS_TYPES.userRegisteredSuccessfully.value},
     });
   }
+
+  static employeeVerifiedSuccessfully() {
+    return new AppResponse({
+      message: 'Employee verified successfully',
+      statusCode: 200,
+      body: {type: USER_SUCCESS_TYPES.employeeVerifiedSuccessfully.value},
+    });
+  }
+
   static employeeInvitedSuccessfully() {
     return new AppResponse({
       message: 'Employee invited successfully',

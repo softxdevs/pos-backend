@@ -34,16 +34,3 @@ module.exports.getToken = ({cookieStr}) => {
 
   return cookies[config.get('tokenVariable')];
 };
-module.exports.generateUserInvitationToken = ({data}) => {
-  const payload = {
-    firstName: data?.firstName,
-    lastName: data?.lastName,
-    email: data?.email,
-  };
-
-  const token = this.generateToken({
-    payload,
-    expiry: generalConstant.userInvitationTokenExpiry,
-  });
-  return token;
-};
