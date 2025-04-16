@@ -12,19 +12,11 @@ module.exports = class UsersResponsesFactory {
     });
   }
 
-  static employeeVerifiedSuccessfully() {
+  static userInvitedSuccessfully() {
     return new AppResponse({
-      message: 'Employee verified successfully',
-      statusCode: 200,
-      body: {type: USER_SUCCESS_TYPES.employeeVerifiedSuccessfully.value},
-    });
-  }
-
-  static employeeInvitedSuccessfully() {
-    return new AppResponse({
-      message: 'Employee invited successfully',
+      message: 'User invited successfully',
       statusCode: 201,
-      body: {type: USER_SUCCESS_TYPES.employeeInvitedSuccessfully.value},
+      body: {type: USER_SUCCESS_TYPES.userInvitedSuccessfully.value},
     });
   }
   static userLoggedInSuccessfully({user, isLoginRequest}) {

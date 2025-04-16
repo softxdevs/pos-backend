@@ -89,7 +89,7 @@ module.exports = class UsersController {
     }
   }
 
-  static async inviteEmployee(req, res, next) {
+  static async inviteUser(req, res, next) {
     const {email, role} = req.body;
     const token = req.jwtToken;
     const activeOrganization = token.user.permissions.current;
@@ -103,7 +103,7 @@ module.exports = class UsersController {
       session = await mongoose.startSession();
       session.startTransaction();
 
-      const {doc: createdEmployee, error} = await GeneralServices.create({
+      const {doc: invitedUser, error} = await GeneralServices.create({
         data: {email, role},
         model: UsersModel,
         session, // Pass session to ensure atomicity
@@ -111,7 +111,7 @@ module.exports = class UsersController {
 
       if (error) throw error;
 
-      createdEmployee.generateInvitationToken();
+      invitedUser.generateInvitationToken();
 
       const {doc: permissions, error: createPermissionError} =
         await GeneralServices.create({
@@ -130,14 +130,14 @@ module.exports = class UsersController {
 
       if (createPermissionError) throw createPermissionError;
 
-      createdEmployee.permissions = permissions._id; // Assign permissions to user
-      await createdEmployee.save({session}); // Save user within the session
+      invitedUser.permissions = permissions._id; // Assign permissions to user
+      await invitedUser.save({session}); // Save user within the session
 
-      await actions.users.inviteEmployee({employee: createdEmployee});
+      await actions.users.inviteUser({user: invitedUser});
 
       await session.commitTransaction(); // Commit the transaction
 
-      return next(UsersResponsesFactory.employeeInvitedSuccessfully());
+      return next(UsersResponsesFactory.userInvitedSuccessfully());
     } catch (error) {
       if (session) await session.abortTransaction(); // Rollback the transaction on error
 
@@ -146,8 +146,8 @@ module.exports = class UsersController {
       if (session) session.endSession(); // Ensure the session is always ended
     }
   }
-  static async verifyEmployee(req, res, next) {
-    const data = req.body;
+  static async verifyInvitedUser(req, res, next) {
+    const {password, firstName, lastName} = req.body;
     const token = req.params.token;
 
     const decodedToken = jwtUtils.verifyToken({token});
@@ -160,13 +160,15 @@ module.exports = class UsersController {
 
     if (!user) return next(UsersErrorsFactory.loginResetTokenErr());
 
-    user.password = data.password;
+    user.password = password;
+    user.firstName = firstName;
+    user.lastName = lastName;
     user.isVerified = true;
     user.invitationToken = undefined;
 
     await user.save();
 
-    return next(UsersResponsesFactory.employeeVerifiedSuccessfully());
+    return next(UsersResponsesFactory.userVerifiedSuccessfully());
   }
 
   static async getLoggedInUserInformation(req, res, next) {
@@ -199,7 +201,8 @@ module.exports = class UsersController {
 
     if (!isSuccessful) throw error;
 
-    if (!userToLogin) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+    if (!userToLogin || !userToLogin.password)
+      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
 
     const {
       success,

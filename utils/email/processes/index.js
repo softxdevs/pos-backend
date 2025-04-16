@@ -1,9 +1,9 @@
 const resetPassword = require('./resetPassword');
 const verifyUser = require('./verifyUser');
-const inviteEmployee = require('./inviteEmployee');
+const inviteUser = require('./inviteUser');
 
 module.exports = {
   resetPassword,
   verifyUser,
-  inviteEmployee,
+  inviteUser,
 };
