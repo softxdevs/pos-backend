@@ -112,10 +112,6 @@ module.exports = class UsersController {
       session = await mongoose.startSession();
       session.startTransaction();
 
-      // Assign default values for firstName and lastName for newly invited employee
-      data.firstName = 'New';
-      data.lastName = 'Employee';
-
       const {doc: createdEmployee, error} = await GeneralServices.create({
         data,
         model: UsersModel,

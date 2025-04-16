@@ -13,8 +13,12 @@ const Schema = mongoose.Schema;
 
 const usersSchema = new Schema(
   {
-    firstName: {type: String, required: [true, 'User must have a first name']},
-    lastName: {type: String, required: [true, 'User must have a last name']},
+    firstName: {
+      type: String,
+    },
+    lastName: {
+      type: String,
+    },
     email: {
       type: String,
       required: [true, 'User must have a email'],
