@@ -133,7 +133,7 @@ module.exports = class UsersController {
             organizations: [
               {
                 organizationId: activeOrganization.organizationId,
-                role: usersConstants.SYSTEM_ROLES.employee.value,
+                role: data.role,
                 isActive: true,
               },
             ],
