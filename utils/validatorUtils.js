@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 
 module.exports.validate = async (schema, data) => {
   return await schema
-    .validate(data, {abortEarly: false})
+    .validate(data, {abortEarly: false, stripUnknown: true})
     .then((parameters) => {
       return {parameters};
     })

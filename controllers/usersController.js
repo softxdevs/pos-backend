@@ -99,21 +99,21 @@ module.exports = class UsersController {
   }
 
   static async inviteEmployee(req, res, next) {
-    const data = req.body;
+    const {email, role} = req.body;
     const token = req.jwtToken;
     const activeOrganization = token.user.permissions.current;
 
     let session = null;
 
     try {
-      const {user} = await UsersServices.getUserByEmail({email: data.email});
+      const {user} = await UsersServices.getUserByEmail({email});
       if (user) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
       session = await mongoose.startSession();
       session.startTransaction();
 
       const {doc: createdEmployee, error} = await GeneralServices.create({
-        data,
+        data: {email, role},
         model: UsersModel,
         session, // Pass session to ensure atomicity
       });
@@ -129,7 +129,7 @@ module.exports = class UsersController {
             organizations: [
               {
                 organizationId: activeOrganization.organizationId,
-                role: data.role,
+                role,
                 isActive: true,
               },
             ],
