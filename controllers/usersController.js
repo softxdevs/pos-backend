@@ -89,6 +89,86 @@ module.exports = class UsersController {
     }
   }
 
+  static async inviteEmployee(req, res, next) {
+    const {email, role} = req.body;
+    const token = req.jwtToken;
+    const activeOrganization = token.user.permissions.current;
+
+    let session = null;
+
+    try {
+      const {user} = await UsersServices.getUserByEmail({email});
+      if (user) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+
+      session = await mongoose.startSession();
+      session.startTransaction();
+
+      const {doc: createdEmployee, error} = await GeneralServices.create({
+        data: {email, role},
+        model: UsersModel,
+        session, // Pass session to ensure atomicity
+      });
+
+      if (error) throw error;
+
+      createdEmployee.generateInvitationToken();
+
+      const {doc: permissions, error: createPermissionError} =
+        await GeneralServices.create({
+          model: PermissionsModel,
+          data: {
+            organizations: [
+              {
+                organizationId: activeOrganization.organizationId,
+                role,
+                isActive: true,
+              },
+            ],
+          },
+          session, // Pass session to ensure atomicity
+        });
+
+      if (createPermissionError) throw createPermissionError;
+
+      createdEmployee.permissions = permissions._id; // Assign permissions to user
+      await createdEmployee.save({session}); // Save user within the session
+
+      await actions.users.inviteEmployee({employee: createdEmployee});
+
+      await session.commitTransaction(); // Commit the transaction
+
+      return next(UsersResponsesFactory.employeeInvitedSuccessfully());
+    } catch (error) {
+      if (session) await session.abortTransaction(); // Rollback the transaction on error
+
+      throw error;
+    } finally {
+      if (session) session.endSession(); // Ensure the session is always ended
+    }
+  }
+  static async verifyEmployee(req, res, next) {
+    const data = req.body;
+    const token = req.params.token;
+
+    const decodedToken = jwtUtils.verifyToken({token});
+    if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
+
+    const {doc: user} = await GeneralServices.findOne({
+      query: {invitationToken: token},
+      model: UsersModel,
+    });
+
+    if (!user) return next(UsersErrorsFactory.loginResetTokenErr());
+
+    user.password = data.password;
+    user.isVerified = true;
+    user.invitationToken = undefined;
+
+    await user.save();
+
+    return next(UsersResponsesFactory.employeeVerifiedSuccessfully());
+  }
+
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
       _id: req.jwtToken.user._id,

@@ -2,6 +2,9 @@ module.exports.USER_SUCCESS_TYPES = {
   userRegisteredSuccessfully: {
     value: 'USER_REGISTERED_SUCCESSFULLY',
   },
+  employeeInvitedSuccessfully: {
+    value: 'EMPLOYEE_INVITED_SUCCESSFULLY',
+  },
   userLoggedInSuccessfully: {
     value: 'USER_LOGGED_IN_SUCCESSFULLY',
   },
@@ -22,5 +25,8 @@ module.exports.USER_SUCCESS_TYPES = {
   },
   verificationEmailSentSuccessfully: {
     value: 'VERIFICATION_EMAIL_SENT_SUCCESSFULLY',
+  },
+  employeeVerifiedSuccessfully: {
+    value: 'EMPLOYEE_VERIFIED_SUCCESSFULLY',
   },
 };

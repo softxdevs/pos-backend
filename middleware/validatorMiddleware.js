@@ -24,5 +24,9 @@ module.exports =
       );
     }
 
+    // Replace the original request property with the validated parameters
+    if (validationResult?.parameters)
+      req[reqProperty] = validationResult.parameters;
+
     next();
   };

@@ -456,6 +456,184 @@ router.post(
 
 /**
  * @swagger
+ * /api/v1/users/invite:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Invite a new employee by email and assign a role. If the email is already registered, it returns an error.
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - role
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email of the employee to invite
+ *                 example: "employee@example.com"
+ *               role:
+ *                 type: string
+ *                 description: Role to assign to the invited employee
+ *                 example: "employee"
+ *     responses:
+ *       201:
+ *         description: Employee invited successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 201
+ *                 message:
+ *                   type: string
+ *                   example: "Employee invited successfully"
+ *                 body:
+ *                   type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       example: "employeeInvitedSuccessfully"
+ *       409:
+ *         description: User is already registered
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 409
+ *                 message:
+ *                   type: string
+ *                   example: "User is already registered"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
+
+router.post(
+  '/invite',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateInviteEmployeeRequest,
+    reqProperty: 'body',
+  }),
+  roleBasedAccessMiddleware({
+    action: ACL_ACTIONS.users.create,
+  }),
+  catchAsync(UsersController.inviteEmployee)
+);
+
+/**
+ * @swagger
+ * /api/v1/users/verify/{token}:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Verifies an invited employee using the invitation token, sets their password, first name, and last name
+ *     parameters:
+ *       - in: path
+ *         name: token
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Invitation token provided to the user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               password:
+ *                 type: string
+ *                 description: Password for the new employee account
+ *                 example: "StrongP@ssw0rd!"
+ *               firstName:
+ *                 type: string
+ *                 description: First name of the employee
+ *                 example: "New"
+ *               lastName:
+ *                 type: string
+ *                 description: Last name of the employee
+ *                 example: "Employee"
+ *     responses:
+ *       200:
+ *         description: Employee verified successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   example: "Employee verified successfully"
+ *                 body:
+ *                   type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       example: "employeeVerifiedSuccessfully"
+ *       404:
+ *         description: Invitation token not found or already used
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   example: "User is already registered"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
+
+router.post(
+  '/verify/:token',
+  validatorMiddleware({
+    validateFunction: usersSchema.validateVerifyAsEmployeeRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.verifyEmployee)
+);
+
+/**
+ * @swagger
  * /api/v1/users/reset/{token}:
  *   patch:
  *     tags:

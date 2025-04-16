@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
 const {generalConstant} = require('../constants');
+
 const {
   softDeleteWithIndexesPlugin,
   populateFieldsPlugin,
@@ -12,8 +13,12 @@ const Schema = mongoose.Schema;
 
 const usersSchema = new Schema(
   {
-    firstName: {type: String, required: [true, 'User must have a first name']},
-    lastName: {type: String, required: [true, 'User must have a last name']},
+    firstName: {
+      type: String,
+    },
+    lastName: {
+      type: String,
+    },
     email: {
       type: String,
       required: [true, 'User must have a email'],
@@ -22,7 +27,6 @@ const usersSchema = new Schema(
     },
     password: {
       type: String,
-      required: [true, 'User must have a password'],
       minlength: 6,
       maxlength: 2048,
       select: false,
@@ -32,6 +36,7 @@ const usersSchema = new Schema(
 
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
+    invitationToken: {type: String},
     loginResetToken: {type: String},
     deletedAt: {
       type: Date,
@@ -83,6 +88,19 @@ usersSchema.methods = {
     this.verificationToken = verificationToken;
 
     return verificationToken;
+  },
+  generateInvitationToken: function () {
+    const payload = {_id: this._id, email: this.email};
+    const expiry = generalConstant.userInvitationTokenExpiry;
+
+    const invitationToken = jwtUtils.generateToken({
+      payload,
+      expiry,
+    });
+
+    this.invitationToken = invitationToken;
+
+    return invitationToken;
   },
 };
 

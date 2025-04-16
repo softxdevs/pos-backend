@@ -21,13 +21,13 @@ const commonAuthSchema = {
       /[A-Z]/,
       'Must contain at least 8 characters and at least 1 uppercase letter'
     ),
+  firstName: Yup.string().min(1).max(255).required('First name is required'),
+  lastName: Yup.string().min(1).max(255).required('Last name is required'),
 };
 
 module.exports.validateCreateRequest = ({data: user}) => {
   const schema = Yup.object().shape({
     ...commonAuthSchema,
-    firstName: Yup.string().min(1).max(255).required('First name is required'),
-    lastName: Yup.string().min(1).max(255).required('Last name is required'),
     role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES),
   });
 
@@ -58,6 +58,23 @@ module.exports.validateResetPasswordRequest = ({data}) => {
 module.exports.validateUserIdParams = ({data}) => {
   const schema = Yup.object().shape({
     id: validatorUtils.mongooseIdValidate('User'),
+  });
+
+  return validatorUtils.validate(schema, data);
+};
+module.exports.validateInviteEmployeeRequest = ({data}) => {
+  const schema = Yup.object().shape({
+    email: commonAuthSchema.email,
+    role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES).required(),
+  });
+
+  return validatorUtils.validate(schema, data);
+};
+module.exports.validateVerifyAsEmployeeRequest = ({data}) => {
+  const schema = Yup.object().shape({
+    password: commonAuthSchema.password,
+    firstName: commonAuthSchema.firstName,
+    lastName: commonAuthSchema.lastName,
   });
 
   return validatorUtils.validate(schema, data);
