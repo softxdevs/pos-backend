@@ -456,11 +456,11 @@ router.post(
 
 /**
  * @swagger
- * /api/v1/users/invite/employee:
+ * /api/v1/users/invite:
  *   post:
  *     tags:
  *       - Users
- *     description: Invite a new employee by email. If the email is already registered, it returns an error.
+ *     description: Invite a new employee by email and assign a role. If the email is already registered, it returns an error.
  *     security:
  *       - cookieAuth: []
  *     requestBody:
@@ -469,11 +469,18 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - email
+ *               - role
  *             properties:
  *               email:
  *                 type: string
  *                 description: Email of the employee to invite
  *                 example: "employee@example.com"
+ *               role:
+ *                 type: string
+ *                 description: Role to assign to the invited employee
+ *                 example: "employee"
  *     responses:
  *       201:
  *         description: Employee invited successfully
@@ -523,7 +530,7 @@ router.post(
  */
 
 router.post(
-  '/invite/employee',
+  '/invite',
   authMiddleware,
   validatorMiddleware({
     validateFunction: usersSchema.validateInviteEmployeeRequest,
@@ -537,7 +544,7 @@ router.post(
 
 /**
  * @swagger
- * /api/v1/users/verify/employee/{token}:
+ * /api/v1/users/verify/{token}:
  *   post:
  *     tags:
  *       - Users
@@ -617,7 +624,7 @@ router.post(
  */
 
 router.post(
-  '/verify/employee/:token',
+  '/verify/:token',
   validatorMiddleware({
     validateFunction: usersSchema.validateVerifyAsEmployeeRequest,
     reqProperty: 'body',

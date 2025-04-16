@@ -65,6 +65,7 @@ module.exports.validateUserIdParams = ({data}) => {
 module.exports.validateInviteEmployeeRequest = ({data}) => {
   const schema = Yup.object().shape({
     email: commonAuthSchema.email,
+    role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES).required(),
   });
 
   return validatorUtils.validate(schema, data);
