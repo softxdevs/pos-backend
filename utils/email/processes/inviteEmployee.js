@@ -6,8 +6,8 @@ const {
   SENDGRID_INVITE_EMPLOYEE_TEMPLATE_ID,
 } = require('../../../constants/email');
 
-module.exports = async ({user, url}) => {
-  const {email, firstName, lastName} = user;
+module.exports = async ({employee, url}) => {
+  const {email, firstName, lastName} = employee;
   const name = `${firstName} ${lastName}`;
 
   const to = {email, name};
