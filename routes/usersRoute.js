@@ -460,7 +460,7 @@ router.post(
  *   post:
  *     tags:
  *       - Users
- *     description: Invite a new employee by email and assign a role. If the email is already registered, it returns an error.
+ *     description: Invite a new user by email and assign a role. If the email is already registered, it returns an error.
  *     security:
  *       - cookieAuth: []
  *     requestBody:
@@ -475,15 +475,15 @@ router.post(
  *             properties:
  *               email:
  *                 type: string
- *                 description: Email of the employee to invite
- *                 example: "employee@example.com"
+ *                 description: Email of the user to invite
+ *                 example: "user@example.com"
  *               role:
  *                 type: string
- *                 description: Role to assign to the invited employee
+ *                 description: Role to assign to the invited user
  *                 example: "employee"
  *     responses:
  *       201:
- *         description: Employee invited successfully
+ *         description: User invited successfully
  *         content:
  *           application/json:
  *             schema:
@@ -494,13 +494,13 @@ router.post(
  *                   example: 201
  *                 message:
  *                   type: string
- *                   example: "Employee invited successfully"
+ *                   example: "User invited successfully"
  *                 body:
  *                   type: object
  *                   properties:
  *                     type:
  *                       type: string
- *                       example: "employeeInvitedSuccessfully"
+ *                       example: "userInvitedSuccessfully"
  *       409:
  *         description: User is already registered
  *         content:
@@ -533,13 +533,13 @@ router.post(
   '/invite',
   authMiddleware,
   validatorMiddleware({
-    validateFunction: usersSchema.validateInviteEmployeeRequest,
+    validateFunction: usersSchema.validateInviteUserRequest,
     reqProperty: 'body',
   }),
   roleBasedAccessMiddleware({
     action: ACL_ACTIONS.users.create,
   }),
-  catchAsync(UsersController.inviteEmployee)
+  catchAsync(UsersController.inviteUser)
 );
 
 /**
@@ -548,7 +548,7 @@ router.post(
  *   post:
  *     tags:
  *       - Users
- *     description: Verifies an invited employee using the invitation token, sets their password, first name, and last name
+ *     description: Verifies an invited user using the invitation token, sets their password, first name, and last name
  *     parameters:
  *       - in: path
  *         name: token
@@ -565,19 +565,19 @@ router.post(
  *             properties:
  *               password:
  *                 type: string
- *                 description: Password for the new employee account
+ *                 description: Password for the new user account
  *                 example: "StrongP@ssw0rd!"
  *               firstName:
  *                 type: string
- *                 description: First name of the employee
+ *                 description: First name of the user
  *                 example: "New"
  *               lastName:
  *                 type: string
- *                 description: Last name of the employee
- *                 example: "Employee"
+ *                 description: Last name of the user
+ *                 example: "User"
  *     responses:
  *       200:
- *         description: Employee verified successfully
+ *         description: User verified successfully
  *         content:
  *           application/json:
  *             schema:
@@ -588,13 +588,13 @@ router.post(
  *                   example: 200
  *                 message:
  *                   type: string
- *                   example: "Employee verified successfully"
+ *                   example: "User verified successfully"
  *                 body:
  *                   type: object
  *                   properties:
  *                     type:
  *                       type: string
- *                       example: "employeeVerifiedSuccessfully"
+ *                       example: "userVerifiedSuccessfully"
  *       404:
  *         description: Invitation token not found or already used
  *         content:
@@ -626,10 +626,10 @@ router.post(
 router.post(
   '/verify/:token',
   validatorMiddleware({
-    validateFunction: usersSchema.validateVerifyAsEmployeeRequest,
+    validateFunction: usersSchema.validateVerifyInvitedUserRequest,
     reqProperty: 'body',
   }),
-  catchAsync(UsersController.verifyEmployee)
+  catchAsync(UsersController.verifyInvitedUser)
 );
 
 /**

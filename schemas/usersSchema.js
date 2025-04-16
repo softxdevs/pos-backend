@@ -62,7 +62,7 @@ module.exports.validateUserIdParams = ({data}) => {
 
   return validatorUtils.validate(schema, data);
 };
-module.exports.validateInviteEmployeeRequest = ({data}) => {
+module.exports.validateInviteUserRequest = ({data}) => {
   const schema = Yup.object().shape({
     email: commonAuthSchema.email,
     role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES).required(),
@@ -70,7 +70,7 @@ module.exports.validateInviteEmployeeRequest = ({data}) => {
 
   return validatorUtils.validate(schema, data);
 };
-module.exports.validateVerifyAsEmployeeRequest = ({data}) => {
+module.exports.validateVerifyInvitedUserRequest = ({data}) => {
   const schema = Yup.object().shape({
     password: commonAuthSchema.password,
     firstName: commonAuthSchema.firstName,
