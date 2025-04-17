@@ -8,7 +8,7 @@ module.exports = class GeneralErrorsFactory {
     return new AppError({
       message: customMessage || 'invalid token',
       error: {type: GENERAL_ERROR_TYPES.invalidToken.value},
-      statusCode: 400,
+      statusCode: 401,
     });
   }
 
