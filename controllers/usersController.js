@@ -63,6 +63,14 @@ module.exports = class UsersController {
           data: {
             userId: createdUser._id,
             organizationId,
+            levels: {
+              users: {
+                create: true,
+                view: true,
+                update: true,
+                remove: true,
+              },
+            },
           },
           session,
         });
@@ -136,6 +144,14 @@ module.exports = class UsersController {
           data: {
             userId: invitedUser._id,
             organizationId,
+            levels: {
+              users: {
+                create: false,
+                view: true,
+                update: false,
+                remove: false,
+              },
+            },
           },
           session, // Pass session to ensure atomicity
         });

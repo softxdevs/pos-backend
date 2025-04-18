@@ -537,7 +537,7 @@ router.post(
     reqProperty: 'body',
   }),
   roleBasedAccessMiddleware({
-    action: ACL_ACTIONS.users.create,
+    action: ACL_ACTIONS.users.inviteUser,
   }),
   catchAsync(UsersController.inviteUser)
 );
@@ -1075,7 +1075,7 @@ router.get(
   '/',
   authMiddleware,
   roleBasedAccessMiddleware({
-    action: ACL_ACTIONS.users.read,
+    action: ACL_ACTIONS.users.view,
   }),
   catchAsync(GeneralController.findAll({model: UsersModel, key: 'Users'}))
 );
