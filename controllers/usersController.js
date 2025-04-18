@@ -93,7 +93,7 @@ module.exports = class UsersController {
   static async inviteUser(req, res, next) {
     const {email, role} = req.body;
     const token = req.jwtToken;
-    const organizationId = token.user.current.organizationId;
+    const organizationId = token.user.currentActiveOrganization.organizationId;
 
     let session = null;
     let invitedUser = null;

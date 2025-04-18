@@ -68,7 +68,7 @@ usersSchema.plugin(hideTimestampsPlugin);
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
 
-usersSchema.virtual('current').get(function () {
+usersSchema.virtual('currentActiveOrganization').get(function () {
   return this?.organizations?.find((org) => org.isActive) || null;
 });
 
