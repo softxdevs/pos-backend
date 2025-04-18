@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const {usersConstants} = require('../constants');
 
 const {
   hideTimestampsPlugin,
@@ -10,20 +9,15 @@ const {Schema} = mongoose;
 
 const permissionsSchema = new Schema(
   {
-    organizations: [
-      {
-        _id: false,
-        organizationId: {
-          type: Schema.Types.ObjectId,
-          ref: 'Organizations',
-        },
-        role: {
-          type: String,
-          enum: usersConstants.SYSTEM_ROLES_VALUES,
-        },
-        isActive: {type: Boolean},
-      },
-    ],
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      required: true,
+      ref: 'Users',
+    },
     deletedAt: {
       type: Date,
       default: null,
@@ -33,16 +27,10 @@ const permissionsSchema = new Schema(
     timestamps: true,
     id: false,
     versionKey: false,
-    toJSON: {virtuals: true},
-    toObject: {virtuals: true},
   }
 );
 
 permissionsSchema.plugin(softDeleteWithIndexesPlugin);
 permissionsSchema.plugin(hideTimestampsPlugin);
-
-permissionsSchema.virtual('current').get(function () {
-  return this.organizations.find((org) => org.isActive);
-});
 
 module.exports = mongoose.model('Permissions', permissionsSchema);

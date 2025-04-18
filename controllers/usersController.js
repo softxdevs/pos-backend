@@ -61,20 +61,21 @@ module.exports = class UsersController {
         await GeneralServices.create({
           model: PermissionsModel,
           data: {
-            organizations: [
-              {
-                organizationId,
-                role: usersConstants.SYSTEM_ROLES.admin.value,
-                isActive: true,
-              },
-            ],
+            userId: createdUser._id,
+            organizationId,
           },
           session,
         });
 
       if (createPermissionError) throw createPermissionError;
 
-      createdUser.permissions = permissions._id;
+      createdUser.organizations.push({
+        organizationId,
+        permissions: permissions._id,
+        role: usersConstants.SYSTEM_ROLES.admin.value,
+        isActive: true,
+      });
+
       await createdUser.save({session});
 
       await actions.users.verifyUser({user: createdUser});
@@ -92,45 +93,62 @@ module.exports = class UsersController {
   static async inviteUser(req, res, next) {
     const {email, role} = req.body;
     const token = req.jwtToken;
-    const activeOrganization = token.user.permissions.current;
+    const organizationId = token.user.current.organizationId;
 
     let session = null;
+    let invitedUser = null;
 
     try {
-      const {user} = await UsersServices.getUserByEmail({email});
-      if (user) return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+      // Check if the user with the given email already exists
+      const {user: existingUser} = await UsersServices.getUserByEmail({email});
+
+      const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
+        (org) => org.organizationId.toString() === organizationId
+      );
+
+      // If the user exists and is already part of the organization, return an error
+      if (isUserPartOfCurrentOrganization)
+        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
 
       session = await mongoose.startSession();
       session.startTransaction();
 
-      const {doc: invitedUser, error} = await GeneralServices.create({
-        data: {email, role},
-        model: UsersModel,
-        session, // Pass session to ensure atomicity
-      });
+      if (existingUser) {
+        // Reuse the existing user if found
+        invitedUser = existingUser;
+      } else {
+        // Create a new user if not found
+        const {doc, error} = await GeneralServices.create({
+          data: {email, role},
+          model: UsersModel,
+          session,
+        });
 
-      if (error) throw error;
+        if (error) throw error;
 
-      invitedUser.generateInvitationToken();
+        doc.generateInvitationToken();
+        invitedUser = doc;
+      }
 
       const {doc: permissions, error: createPermissionError} =
         await GeneralServices.create({
           model: PermissionsModel,
           data: {
-            organizations: [
-              {
-                organizationId: activeOrganization.organizationId,
-                role,
-                isActive: true,
-              },
-            ],
+            userId: invitedUser._id,
+            organizationId,
           },
           session, // Pass session to ensure atomicity
         });
 
       if (createPermissionError) throw createPermissionError;
 
-      invitedUser.permissions = permissions._id; // Assign permissions to user
+      invitedUser.organizations.push({
+        organizationId,
+        permissions: permissions._id,
+        role,
+        isActive: !existingUser,
+      });
+
       await invitedUser.save({session}); // Save user within the session
 
       await actions.users.inviteUser({user: invitedUser});
