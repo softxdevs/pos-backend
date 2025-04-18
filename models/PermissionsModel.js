@@ -1,9 +1,11 @@
 const mongoose = require('mongoose');
-const {accessConstants, usersConstants} = require('../constants');
+const {usersConstants} = require('../constants');
+
 const {
   hideTimestampsPlugin,
   softDeleteWithIndexesPlugin,
 } = require('./plugins');
+
 const {Schema} = mongoose;
 
 const permissionsSchema = new Schema(
