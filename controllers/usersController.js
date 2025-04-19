@@ -13,7 +13,7 @@ const {
 
 const {getCookieDomain} = require('../utils/urlUtils');
 const {PermissionsModel, UsersModel} = require('../models');
-const {usersConstants} = require('../constants');
+const {usersConstants, accessConstants} = require('../constants');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
@@ -65,10 +65,8 @@ module.exports = class UsersController {
             organizationId,
             levels: {
               users: {
-                create: true,
-                view: true,
-                update: true,
-                remove: true,
+                view: [accessConstants.ACCESS_LEVELS.all],
+                update: [accessConstants.ACCESS_LEVELS.all],
               },
             },
           },
@@ -146,10 +144,8 @@ module.exports = class UsersController {
             organizationId,
             levels: {
               users: {
-                create: false,
-                view: true,
-                update: false,
-                remove: false,
+                view: [accessConstants.ACCESS_LEVELS.self],
+                update: [accessConstants.ACCESS_LEVELS.self],
               },
             },
           },

@@ -8,25 +8,18 @@ const {
 const {Schema} = mongoose;
 
 const userAccessLevelSchema = {
-  create: {
-    type: Schema.Types.Mixed,
-    default: false,
-  },
   view: {
-    type: Schema.Types.Mixed, // true | false | [ObjectId]
-    default: false,
+    type: [String],
+    default: [],
 
-    // true    => can view all users
-    // [IDs]   => can view only specific users
-    // false   => cannot view any user
+    // [ALL]    => can view all users
+    // [ids1,ids2]   => can view only the users with these ids
+    // [SELF]    => can only view his own user, but not others
+    // []   => cannot view any user
   },
   update: {
-    type: Schema.Types.Mixed,
-    default: false,
-  },
-  remove: {
-    type: Schema.Types.Mixed,
-    default: false,
+    type: [String],
+    default: [],
   },
 };
 

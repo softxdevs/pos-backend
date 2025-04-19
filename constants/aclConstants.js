@@ -32,6 +32,8 @@ const ACCESS_LEVELS = {
   view: 'VIEW',
   update: 'UPDATE',
   remove: 'REMOVE',
+  all: 'ALL',
+  self: 'SELF',
 };
 
 module.exports = {
