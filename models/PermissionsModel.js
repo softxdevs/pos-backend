@@ -15,7 +15,7 @@ const userAccessLevelSchema = {
     // [ALL]    => can view all users
     // [ids1,ids2]   => can view only the users with these ids
     // [SELF]    => can only view his own user, but not others
-    // []   => cannot view any user
+    // [NONE]   => cannot view any user
   },
   update: {
     type: [String],
