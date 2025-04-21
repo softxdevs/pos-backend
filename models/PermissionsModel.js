@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const {usersConstants} = require('../constants');
 
 const {
   hideTimestampsPlugin,
@@ -8,22 +7,39 @@ const {
 
 const {Schema} = mongoose;
 
+const userAccessLevelSchema = {
+  view: {
+    type: [String],
+    default: [],
+
+    // [ALL]    => can view all users
+    // [ids1,ids2]   => can view only the users with these ids
+    // [SELF]    => can only view his own user, but not others
+    // [NONE]   => cannot view any user
+  },
+  update: {
+    type: [String],
+    default: [],
+  },
+};
+
 const permissionsSchema = new Schema(
   {
-    organizations: [
-      {
-        _id: false,
-        organizationId: {
-          type: Schema.Types.ObjectId,
-          ref: 'Organizations',
-        },
-        role: {
-          type: String,
-          enum: usersConstants.SYSTEM_ROLES_VALUES,
-        },
-        isActive: {type: Boolean},
-      },
-    ],
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      required: true,
+      ref: 'Users',
+    },
+    levels: {
+      users: userAccessLevelSchema,
+
+      // You can add more modules/resources here
+      // e.g. companies: companyAccessLevelSchema,
+    },
     deletedAt: {
       type: Date,
       default: null,
@@ -33,16 +49,10 @@ const permissionsSchema = new Schema(
     timestamps: true,
     id: false,
     versionKey: false,
-    toJSON: {virtuals: true},
-    toObject: {virtuals: true},
   }
 );
 
 permissionsSchema.plugin(softDeleteWithIndexesPlugin);
 permissionsSchema.plugin(hideTimestampsPlugin);
-
-permissionsSchema.virtual('current').get(function () {
-  return this.organizations.find((org) => org.isActive);
-});
 
 module.exports = mongoose.model('Permissions', permissionsSchema);

@@ -1,11 +1,10 @@
 const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
-const {generalConstant} = require('../constants');
+const {generalConstant, usersConstants} = require('../constants');
 
 const {
   softDeleteWithIndexesPlugin,
-  populateFieldsPlugin,
   hideTimestampsPlugin,
 } = require('./plugins');
 
@@ -31,9 +30,20 @@ const usersSchema = new Schema(
       maxlength: 2048,
       select: false,
     },
-
-    permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
-
+    organizations: [
+      {
+        permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
+        organizationId: {
+          type: Schema.Types.ObjectId,
+          ref: 'Organizations',
+        },
+        role: {
+          type: String,
+          enum: usersConstants.SYSTEM_ROLES_VALUES,
+        },
+        isActive: {type: Boolean},
+      },
+    ],
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     invitationToken: {type: String},
@@ -47,6 +57,8 @@ const usersSchema = new Schema(
     timestamps: true,
     id: false,
     versionKey: false,
+    toJSON: {virtuals: true},
+    toObject: {virtuals: true},
   }
 );
 
@@ -56,8 +68,9 @@ usersSchema.plugin(hideTimestampsPlugin);
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
 
-// Use the populate fields plugin
-usersSchema.plugin(populateFieldsPlugin, {fields: ['permissions']});
+usersSchema.virtual('currentActiveOrganization').get(function () {
+  return this?.organizations?.find((org) => org.isActive) || null;
+});
 
 usersSchema.pre('save', async function (next) {
   // Only run this function if password was actually modified
