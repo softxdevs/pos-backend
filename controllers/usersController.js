@@ -144,8 +144,8 @@ module.exports = class UsersController {
             organizationId,
             levels: {
               users: {
-                view: [accessConstants.ACCESS_LEVELS.self],
-                update: [accessConstants.ACCESS_LEVELS.self],
+                view: [invitedUser._id],
+                update: [invitedUser._id],
               },
             },
           },

@@ -4,13 +4,13 @@ const {UsersController, GeneralController} = require('../controllers');
 const {
   validatorMiddleware,
   authMiddleware,
-  roleBasedAccessMiddleware,
+  aclAccessMiddleware,
 } = require('../middleware');
 const {catchAsync} = require('../utils');
 const {usersSchema} = require('../schemas');
 
 const {
-  accessConstants: {ACL_ACTIONS},
+  accessConstants: {SYSTEM_ENTITIES},
 } = require('../constants');
 const {UsersModel} = require('../models');
 
@@ -536,8 +536,9 @@ router.post(
     validateFunction: usersSchema.validateInviteUserRequest,
     reqProperty: 'body',
   }),
-  roleBasedAccessMiddleware({
-    action: ACL_ACTIONS.users.inviteUser,
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'inviteUser',
   }),
   catchAsync(UsersController.inviteUser)
 );
@@ -1074,8 +1075,9 @@ router.post(
 router.get(
   '/',
   authMiddleware,
-  roleBasedAccessMiddleware({
-    action: ACL_ACTIONS.users.view,
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'view',
   }),
   catchAsync(GeneralController.findAll({model: UsersModel, key: 'Users'}))
 );

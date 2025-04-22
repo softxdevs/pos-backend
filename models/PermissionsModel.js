@@ -5,21 +5,24 @@ const {
   softDeleteWithIndexesPlugin,
 } = require('./plugins');
 
+const {
+  accessConstants: {ACCESS_LEVELS},
+} = require('../constants');
+
 const {Schema} = mongoose;
 
 const userAccessLevelSchema = {
   view: {
     type: [String],
-    default: [],
+    default: [ACCESS_LEVELS.none],
 
-    // [ALL]    => can view all users
+    // [ALL]         => can view all users
     // [ids1,ids2]   => can view only the users with these ids
-    // [SELF]    => can only view his own user, but not others
-    // [NONE]   => cannot view any user
+    // [NONE]        => cannot view any user
   },
   update: {
     type: [String],
-    default: [],
+    default: [ACCESS_LEVELS.none],
   },
 };
 
