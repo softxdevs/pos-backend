@@ -23,7 +23,7 @@ const ACL_ACTIONS = {
     },
 
     update: {
-      allowedRoles: [admin],
+      allowedRoles: [admin, employee],
       isCustom: true,
     },
     remove: {

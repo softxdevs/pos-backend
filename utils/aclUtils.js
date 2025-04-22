@@ -17,12 +17,13 @@ const isCustomAccessAllowed = ({
   return !!(resourceId && userAccessLevel.includes(resourceId));
 };
 
-const getEntityAclAndCustomFlag = ({entityToCheck, permissionKey}) => {
+const getEntityAclAndCustomFlag = ({entityToCheck, permissionKey, role}) => {
   const entityAcl = ACL_ACTIONS[entityToCheck][permissionKey]; // Get the ACL rule for the given entity and permission key e.g { allowedRoles: [ 'admin' ], isCustom: true }
+  const isAccessAllowed = entityAcl.allowedRoles.includes(role); // Check if the user's role is allowed for this permission
 
-  const isCustomPermission = !!entityAcl?.isCustom; // Determine if the permission requires custom access logic
+  const isCustomPermissions = !!entityAcl?.isCustom; // Determine if the permission requires custom access logic
 
-  return {entityAcl, isCustomPermission};
+  return {isCustomPermissions, isAccessAllowed};
 };
 
 module.exports = {
