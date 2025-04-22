@@ -1,4 +1,3 @@
-const {ACL_ACTIONS} = require('../constants/aclConstants');
 const {AuthErrors, GeneralErrorsFactory} = require('../factories');
 const {PermissionsModel} = require('../models');
 const {GeneralServices} = require('../services');
@@ -14,10 +13,9 @@ module.exports =
       const {role, organizationId} =
         req.jwtToken.user.currentActiveOrganization;
 
-      const entityAcl = ACL_ACTIONS[entityToCheck][permissionKey];
+      const {entityAcl, isCustomPermission} =
+        aclUtils.getEntityAclAndCustomFlag({entityToCheck, permissionKey});
       if (!entityAcl) return next(AuthErrors.unauthorized());
-
-      const isCustomPermission = entityAcl.isCustom;
 
       if (isCustomPermission) {
         const {doc: permissions, error} = await GeneralServices.findOne({
