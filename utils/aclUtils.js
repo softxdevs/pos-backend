@@ -19,11 +19,12 @@ const isCustomAccessAllowed = ({
 
 const getEntityAclAndCustomFlag = ({entityToCheck, permissionKey, role}) => {
   const entityAcl = ACL_ACTIONS[entityToCheck][permissionKey]; // Get the ACL rule for the given entity and permission key e.g { allowedRoles: [ 'admin' ], isCustom: true }
-  const isAccessAllowed = entityAcl.allowedRoles.includes(role); // Check if the user's role is allowed for this permission
+  const isAccessAllowed = entityAcl?.allowedRoles.includes(role); // Check if the user's role is allowed for this permission
 
   const isCustomPermissions = !!entityAcl?.isCustom; // Determine if the permission requires custom access logic
+  const entityPermissionDoesNotExists = !entityAcl; // Check if the entity permission does not exist
 
-  return {isCustomPermissions, isAccessAllowed};
+  return {isCustomPermissions, isAccessAllowed, entityPermissionDoesNotExists};
 };
 
 module.exports = {

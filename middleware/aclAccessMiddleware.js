@@ -13,12 +13,22 @@ module.exports =
       const {role, organizationId} =
         req.jwtToken.user.currentActiveOrganization;
 
-      const {isCustomPermissions, isAccessAllowed} =
-        aclUtils.getEntityAclAndCustomFlag({
-          entityToCheck,
-          permissionKey,
-          role,
-        });
+      const {
+        isCustomPermissions,
+        isAccessAllowed,
+        entityPermissionDoesNotExists,
+      } = aclUtils.getEntityAclAndCustomFlag({
+        entityToCheck,
+        permissionKey,
+        role,
+      });
+
+      if (entityPermissionDoesNotExists)
+        return next(
+          GeneralErrorsFactory.badRequestErr({
+            customMessage: 'Permission does not exist',
+          })
+        );
 
       if (!isAccessAllowed) return next(AuthErrors.unauthorized());
 
