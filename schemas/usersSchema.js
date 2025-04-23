@@ -79,3 +79,12 @@ module.exports.validateVerifyInvitedUserRequest = ({data}) => {
 
   return validatorUtils.validate(schema, data);
 };
+
+module.exports.validateUpdateUserRequest = ({data}) => {
+  const schema = Yup.object().shape({
+    firstName: commonAuthSchema.firstName,
+    lastName: commonAuthSchema.lastName,
+  });
+
+  return validatorUtils.validate(schema, data);
+};
