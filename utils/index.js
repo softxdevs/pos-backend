@@ -7,6 +7,7 @@ const generalUtils = require('./general');
 const fileUtils = require('./fileUtils');
 const socketUtils = require('./socketUtils');
 const dateUtils = require('./dateUtils');
+const aclUtils = require('./aclUtils');
 
 module.exports = {
   cronJobsUtils,
@@ -17,5 +18,6 @@ module.exports = {
   fileUtils,
   socketUtils,
   dateUtils,
+  aclUtils,
   ...generalUtils,
 };
