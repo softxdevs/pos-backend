@@ -131,7 +131,11 @@ module.exports.create = async ({model, data, session = null, options = {}}) => {
     }));
   }
 
-  return {success, doc: Array.isArray(data) ? docs : docs[0], error};
+  return {
+    success,
+    doc: success ? (Array.isArray(data) ? docs : docs[0]) : null,
+    error,
+  };
 };
 
 // FIND FUNCTIONS

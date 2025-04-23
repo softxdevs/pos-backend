@@ -13,7 +13,7 @@ const {
 
 const {getCookieDomain} = require('../utils/urlUtils');
 const {PermissionsModel, UsersModel} = require('../models');
-const {usersConstants} = require('../constants');
+const {usersConstants, accessConstants} = require('../constants');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
@@ -44,8 +44,6 @@ module.exports = class UsersController {
 
       createdUser.generateVerificationToken();
 
-      await createdUser.save({session});
-
       const {error: organizationError, organization} =
         await UsersServices.createUserOrganization({
           organizationData: {
@@ -63,28 +61,28 @@ module.exports = class UsersController {
         await GeneralServices.create({
           model: PermissionsModel,
           data: {
-            organizations: [
-              {
-                organizationId,
-                role: usersConstants.SYSTEM_ROLES.admin.value,
-                isActive: true,
+            userId: createdUser._id,
+            organizationId,
+            levels: {
+              users: {
+                view: [accessConstants.ACCESS_LEVELS.all],
+                update: [accessConstants.ACCESS_LEVELS.all],
               },
-            ],
+            },
           },
           session,
         });
 
       if (createPermissionError) throw createPermissionError;
 
-      const {error: updateUserError} = await GeneralServices.findByIdAndUpdate({
-        _id: createdUser._id,
-        data: {
-          permissions: permissions._id,
-        },
-        model: UsersModel,
-        session,
+      createdUser.organizations.push({
+        organizationId,
+        permissions: permissions._id,
+        role: usersConstants.SYSTEM_ROLES.admin.value,
+        isActive: true,
       });
-      if (updateUserError) throw updateUserError;
+
+      await createdUser.save({session});
 
       await actions.users.verifyUser({user: createdUser});
       await session.commitTransaction();
@@ -96,6 +94,111 @@ module.exports = class UsersController {
     } finally {
       if (session) session.endSession();
     }
+  }
+
+  static async inviteUser(req, res, next) {
+    const {email, role} = req.body;
+    const token = req.jwtToken;
+    const organizationId = token.user.currentActiveOrganization.organizationId;
+
+    let session = null;
+    let invitedUser = null;
+
+    try {
+      // Check if the user with the given email already exists
+      const {user: existingUser} = await UsersServices.getUserByEmail({email});
+
+      const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
+        (org) => org.organizationId.toString() === organizationId
+      );
+
+      // If the user exists and is already part of the organization, return an error
+      if (isUserPartOfCurrentOrganization)
+        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+
+      session = await mongoose.startSession();
+      session.startTransaction();
+
+      if (existingUser) {
+        // Reuse the existing user if found
+        invitedUser = existingUser;
+      } else {
+        // Create a new user if not found
+        const {doc, error} = await GeneralServices.create({
+          data: {email, role},
+          model: UsersModel,
+          session,
+        });
+
+        if (error) throw error;
+
+        doc.generateInvitationToken();
+        invitedUser = doc;
+      }
+
+      const {doc: permissions, error: createPermissionError} =
+        await GeneralServices.create({
+          model: PermissionsModel,
+          data: {
+            userId: invitedUser._id,
+            organizationId,
+            levels: {
+              users: {
+                view: [invitedUser._id],
+                update: [invitedUser._id],
+              },
+            },
+          },
+          session, // Pass session to ensure atomicity
+        });
+
+      if (createPermissionError) throw createPermissionError;
+
+      invitedUser.organizations.push({
+        organizationId,
+        permissions: permissions._id,
+        role,
+        isActive: !existingUser,
+      });
+
+      await invitedUser.save({session}); // Save user within the session
+
+      await actions.users.inviteUser({user: invitedUser});
+
+      await session.commitTransaction(); // Commit the transaction
+
+      return next(UsersResponsesFactory.userInvitedSuccessfully());
+    } catch (error) {
+      if (session) await session.abortTransaction(); // Rollback the transaction on error
+
+      throw error;
+    } finally {
+      if (session) session.endSession(); // Ensure the session is always ended
+    }
+  }
+  static async verifyInvitedUser(req, res, next) {
+    const {password, firstName, lastName} = req.body;
+    const token = req.params.token;
+
+    const decodedToken = jwtUtils.verifyToken({token});
+    if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
+
+    const {doc: user} = await GeneralServices.findOne({
+      query: {invitationToken: token},
+      model: UsersModel,
+    });
+
+    if (!user) return next(UsersErrorsFactory.loginResetTokenErr());
+
+    user.password = password;
+    user.firstName = firstName;
+    user.lastName = lastName;
+    user.isVerified = true;
+    user.invitationToken = undefined;
+
+    await user.save();
+
+    return next(UsersResponsesFactory.userVerifiedSuccessfully());
   }
 
   static async getLoggedInUserInformation(req, res, next) {
@@ -128,7 +231,8 @@ module.exports = class UsersController {
 
     if (!isSuccessful) throw error;
 
-    if (!userToLogin) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+    if (!userToLogin || !userToLogin.password)
+      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
 
     const {
       success,

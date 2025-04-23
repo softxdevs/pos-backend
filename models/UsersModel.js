@@ -1,11 +1,10 @@
 const mongoose = require('mongoose');
 
 const {jwtUtils, passwordsUtils} = require('../utils');
-const {generalConstant} = require('../constants');
+const {generalConstant, usersConstants} = require('../constants');
 
 const {
   softDeleteWithIndexesPlugin,
-  populateFieldsPlugin,
   hideTimestampsPlugin,
 } = require('./plugins');
 
@@ -13,8 +12,12 @@ const Schema = mongoose.Schema;
 
 const usersSchema = new Schema(
   {
-    firstName: {type: String, required: [true, 'User must have a first name']},
-    lastName: {type: String, required: [true, 'User must have a last name']},
+    firstName: {
+      type: String,
+    },
+    lastName: {
+      type: String,
+    },
     email: {
       type: String,
       required: [true, 'User must have a email'],
@@ -23,16 +26,27 @@ const usersSchema = new Schema(
     },
     password: {
       type: String,
-      required: [true, 'User must have a password'],
       minlength: 6,
       maxlength: 2048,
       select: false,
     },
-
-    permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
-
+    organizations: [
+      {
+        permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
+        organizationId: {
+          type: Schema.Types.ObjectId,
+          ref: 'Organizations',
+        },
+        role: {
+          type: String,
+          enum: usersConstants.SYSTEM_ROLES_VALUES,
+        },
+        isActive: {type: Boolean},
+      },
+    ],
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
+    invitationToken: {type: String},
     loginResetToken: {type: String},
     deletedAt: {
       type: Date,
@@ -43,6 +57,8 @@ const usersSchema = new Schema(
     timestamps: true,
     id: false,
     versionKey: false,
+    toJSON: {virtuals: true},
+    toObject: {virtuals: true},
   }
 );
 
@@ -52,8 +68,9 @@ usersSchema.plugin(hideTimestampsPlugin);
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
 
-// Use the populate fields plugin
-usersSchema.plugin(populateFieldsPlugin, {fields: ['permissions']});
+usersSchema.virtual('currentActiveOrganization').get(function () {
+  return this?.organizations?.find((org) => org.isActive) || null;
+});
 
 usersSchema.pre('save', async function (next) {
   // Only run this function if password was actually modified
@@ -84,6 +101,19 @@ usersSchema.methods = {
     this.verificationToken = verificationToken;
 
     return verificationToken;
+  },
+  generateInvitationToken: function () {
+    const payload = {_id: this._id, email: this.email};
+    const expiry = generalConstant.userInvitationTokenExpiry;
+
+    const invitationToken = jwtUtils.generateToken({
+      payload,
+      expiry,
+    });
+
+    this.invitationToken = invitationToken;
+
+    return invitationToken;
   },
 };
 

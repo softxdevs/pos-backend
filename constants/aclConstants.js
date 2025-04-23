@@ -13,28 +13,63 @@ const {admin, employee} = extractValues(SYSTEM_ROLES);
 
 const ACL_ACTIONS = {
   [users]: {
-    create: [admin],
-    read: [admin, employee],
-    update: [admin, employee],
-    remove: [admin],
+    create: {
+      allowedRoles: [admin],
+      isCustom: false,
+    },
+    view: {
+      allowedRoles: [admin],
+      isCustom: true,
+    },
+
+    update: {
+      allowedRoles: [admin, employee],
+      isCustom: true,
+    },
+    remove: {
+      allowedRoles: [admin],
+      isCustom: false,
+    },
+    inviteUser: {
+      allowedRoles: [admin],
+      isCustom: false,
+    },
   },
   [organization]: {
-    create: [admin],
-    read: [admin, employee],
-    update: [admin],
-    remove: [admin],
+    create: {
+      allowedRoles: [admin],
+      isCustom: false,
+    },
+    view: {
+      allowedRoles: [admin, employee],
+      isCustom: false,
+    },
+    update: {
+      allowedRoles: [admin],
+      isCustom: false,
+    },
+    remove: {
+      allowedRoles: [admin],
+      isCustom: false,
+    },
   },
 };
 
-const ACCESS_LEVELS = {
+const CRUD_ACTIONS = {
   create: 'CREATE',
-  read: 'READ',
+  view: 'VIEW',
   update: 'UPDATE',
-  delete: 'DELETE',
+  remove: 'REMOVE',
+};
+
+const ACCESS_LEVELS = {
+  all: 'ALL',
+  none: 'NONE',
 };
 
 module.exports = {
   ACL_ACTIONS,
   SYSTEM_ENTITIES,
   ACCESS_LEVELS,
+  CRUD_ACTIONS,
 };

@@ -5,7 +5,7 @@ module.exports = class UsersErrorsFactory {
   static userAlreadyRegisteredErr() {
     return new AppError({
       message: 'user already registered',
-      statusCode: 400,
+      statusCode: 409,
       error: {type: USER_ERRORS_TYPES.userAlreadyRegistered.value},
     });
   }
@@ -30,7 +30,7 @@ module.exports = class UsersErrorsFactory {
     return new AppError({
       message:
         'Token is either expired or is invalid. Please create a new token and try again',
-      statusCode: 400,
+      statusCode: 401,
       error: {type: USER_ERRORS_TYPES.invalidResetToken.value},
     });
   }
@@ -47,7 +47,7 @@ module.exports = class UsersErrorsFactory {
   static userNotVerifiedErr() {
     return new AppError({
       message: 'User Not Verified',
-      statusCode: 403,
+      statusCode: 400,
       error: {
         type: USER_ERRORS_TYPES.userNotVerified.value,
       },

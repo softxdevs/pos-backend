@@ -12,6 +12,13 @@ module.exports = class UsersResponsesFactory {
     });
   }
 
+  static userInvitedSuccessfully() {
+    return new AppResponse({
+      message: 'User invited successfully',
+      statusCode: 201,
+      body: {type: USER_SUCCESS_TYPES.userInvitedSuccessfully.value},
+    });
+  }
   static userLoggedInSuccessfully({user, isLoginRequest}) {
     return new AppResponse({
       message: 'User logged in successfully',
