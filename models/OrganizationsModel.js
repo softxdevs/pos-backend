@@ -1,8 +1,10 @@
 const mongoose = require('mongoose');
+
 const {
   hideTimestampsPlugin,
   softDeleteWithIndexesPlugin,
 } = require('./plugins');
+
 const {Schema} = mongoose;
 
 const organizationsSchema = new Schema(
