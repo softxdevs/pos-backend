@@ -1077,7 +1077,7 @@ router.get(
   authMiddleware,
   aclAccessMiddleware({
     entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'viewAll',
+    permissionKey: 'view',
   }),
   catchAsync(GeneralController.findAll({model: UsersModel, key: 'Users'}))
 );
