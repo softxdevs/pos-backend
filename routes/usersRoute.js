@@ -1183,6 +1183,10 @@ router.delete(
     validateFunction: usersSchema.validateUserIdParams,
     reqProperty: 'params',
   }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'remove',
+  }),
   catchAsync(UsersController.deleteUser)
 );
 

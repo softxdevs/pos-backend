@@ -5,13 +5,17 @@ const {GeneralServices} = require('../services');
 const {aclUtils} = require('../utils');
 
 module.exports =
-  ({permissionKey, entityToCheck}) =>
+  ({permissionKey, entityToCheck, extraQueryField}) =>
   async (req, _, next) => {
     try {
       const userId = req.jwtToken.user._id;
 
       const {role, organizationId} =
         req.jwtToken.user.currentActiveOrganization;
+
+      req.extraQuery = {
+        organizationId,
+      };
 
       const {
         isCustomPermissions,
@@ -41,14 +45,22 @@ module.exports =
       if (error) throw error;
       if (!permissions) return next(AuthErrors.unauthorized());
 
-      const hasAccess = aclUtils.isCustomAccessAllowed({
-        permissions,
-        entityToCheck,
-        permissionKey,
-        resourceId: req.params._id,
-      });
+      const {isCustomAccess, entityIdsToCheck} = aclUtils.isCustomAccessAllowed(
+        {
+          permissions,
+          entityToCheck,
+          permissionKey,
+          resourceId: req.params._id,
+        }
+      );
 
-      if (!hasAccess) return next(AuthErrors.unauthorized());
+      if (!isCustomAccess) return next(AuthErrors.unauthorized());
+
+      // Add IDs to request for controller filtering
+      if (entityIdsToCheck)
+        req.extraQuery[extraQueryField] = {
+          $in: entityIdsToCheck,
+        };
 
       next();
     } catch (error) {

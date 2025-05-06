@@ -1,14 +1,14 @@
 const express = require('express');
-const {GeneralController} = require('../controllers');
+const {GeneralController, EntitiesController} = require('../controllers');
 const {catchAsync} = require('../utils');
-const {validatorMiddleware} = require('../middleware');
+const {validatorMiddleware, aclAccessMiddleware} = require('../middleware');
 const {entitiesSchema} = require('../schemas');
 const EntitiesModel = require('../models/EntitiesModel');
+const {SYSTEM_ENTITIES} = require('../constants/aclConstants');
 
 const router = express.Router();
 
 const SINGULAR_KEY = 'entity';
-const PLURAL_KEY = 'entity';
 
 /*
 const options = {
@@ -132,17 +132,15 @@ const options = {
 
 router.post(
   '/',
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'create',
+  }),
   validatorMiddleware({
     validateFunction: entitiesSchema.validateCreateEntityBody,
     reqProperty: 'body',
   }),
-  catchAsync((req, res, next) => {
-    return GeneralController.create({
-      model: EntitiesModel,
-      key: SINGULAR_KEY,
-      data: req.body,
-    })(req, res, next);
-  })
+  catchAsync(EntitiesController.create)
 );
 
 /**
@@ -211,7 +209,12 @@ router.post(
 
 router.get(
   '/',
-  catchAsync(GeneralController.findAll({model: EntitiesModel, key: PLURAL_KEY}))
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'view',
+    extraQueryField: '_id',
+  }),
+  catchAsync(EntitiesController.find)
 );
 
 /**
@@ -303,6 +306,10 @@ router.delete(
   validatorMiddleware({
     validateFunction: entitiesSchema.validateEntityIdParams,
     reqProperty: 'params',
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'remove',
   }),
   catchAsync((req, res, next) => {
     GeneralController.deleteById({
@@ -440,6 +447,11 @@ router.patch(
   validatorMiddleware({
     validateFunction: entitiesSchema.validateUpdateEntityBody,
     reqProperty: 'body',
+  }),
+
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'update',
   }),
   catchAsync((req, res, next) => {
     GeneralController.updateById({

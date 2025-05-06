@@ -68,6 +68,11 @@ module.exports = class UsersController {
                 view: [accessConstants.ACCESS_LEVELS.all],
                 update: [accessConstants.ACCESS_LEVELS.all],
               },
+              entities: {
+                view: [accessConstants.ACCESS_LEVELS.all],
+                update: [accessConstants.ACCESS_LEVELS.all],
+                delete: [accessConstants.ACCESS_LEVELS.all],
+              },
             },
           },
           session,

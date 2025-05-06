@@ -13,6 +13,16 @@ const entitiesSchema = new Schema(
       type: String,
       required: [true, 'It must have a title'],
     },
+    userId: {
+      type: Schema.Types.ObjectId,
+      required: true,
+      ref: 'Users',
+    },
+
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
+    },
     deletedAt: {
       type: Date,
       default: null,

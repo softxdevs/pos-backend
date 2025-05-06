@@ -151,11 +151,18 @@ module.exports.find = async ({
     queryProperties = {},
     includeDeleted,
     fieldsInclusion,
+    extraQuery = {},
   } = options;
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
   });
+
+  // Merge the extraQuery with the query
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
 
   const {
     success,
@@ -164,7 +171,7 @@ module.exports.find = async ({
   } = await asyncTryCatch(
     async () =>
       await model
-        .find(query, null, queryProperties)
+        .find(finalQuery, null, queryProperties)
         .populate(populateFields)
         .select(select)
         .session(session)
@@ -180,7 +187,18 @@ module.exports.findOne = async ({
   options = {},
   session = null,
 }) => {
-  const {populateFields = '', includeDeleted, fieldsInclusion} = options;
+  const {
+    populateFields = '',
+    includeDeleted,
+    fieldsInclusion,
+    extraQuery = {},
+  } = options;
+
+  // Merge the extraQuery with the query
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
@@ -193,7 +211,7 @@ module.exports.findOne = async ({
   } = await asyncTryCatch(
     async () =>
       await model
-        .findOne(query)
+        .findOne(finalQuery)
         .populate(populateFields)
         .select(select)
         .session(session)
@@ -221,7 +239,18 @@ module.exports.findOneAndUpdate = async ({
   session = null,
   options = {},
 }) => {
-  const {includeDeleted, populateFields = '', fieldsInclusion} = options;
+  const {
+    includeDeleted,
+    populateFields = '',
+    fieldsInclusion,
+    extraQuery = {},
+  } = options;
+
+  // Merge the extraQuery with the query
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
@@ -234,7 +263,7 @@ module.exports.findOneAndUpdate = async ({
   } = await asyncTryCatch(
     async () =>
       await model
-        .findOneAndUpdate(query, data, {new: true})
+        .findOneAndUpdate(finalQuery, data, {new: true})
         .populate(populateFields)
         .select(select)
         .session(session)
@@ -269,11 +298,16 @@ module.exports.findAllAndUpdate = async ({
   options = {},
 }) => {
   let updatedDocs = [];
-  const {includeDeleted} = options;
+  const {includeDeleted, extraQuery = {}} = options;
+
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
 
   const {docs: documentIds} = await this.find({
     model,
-    query,
+    query: finalQuery,
     options: {
       includeDeleted,
       fieldsInclusion: {
@@ -285,7 +319,7 @@ module.exports.findAllAndUpdate = async ({
   const {success, error, areDocumentsUpdated} = await updateMany({
     data,
     model,
-    query,
+    query: finalQuery,
     session,
     options,
   });
@@ -310,14 +344,22 @@ module.exports.updateOne = async ({
   data,
   session = null,
   options = {},
-}) =>
-  await updateOne({
+}) => {
+  const {extraQuery = {}} = options;
+
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
+
+  return await updateOne({
     model,
-    query,
+    query: finalQuery,
     data,
     session,
     options,
   });
+};
 
 // updateMany function is used to update multiple documents but doest not return the updated documents
 module.exports.updateMany = async ({
@@ -326,14 +368,22 @@ module.exports.updateMany = async ({
   data,
   session = null,
   options = {},
-}) =>
-  await updateMany({
+}) => {
+  const {extraQuery = {}} = options;
+
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
+
+  return await updateMany({
     data,
     model,
-    query,
+    query: finalQuery,
     session,
     options,
   });
+};
 
 // DELETE FUNCTIONS
 
@@ -344,7 +394,17 @@ module.exports.findOneAndDelete = async ({
   session = null,
   options = {},
 }) => {
-  const {hardDelete, populateFields = '', fieldsInclusion} = options;
+  const {
+    hardDelete,
+    populateFields = '',
+    fieldsInclusion,
+    extraQuery = {},
+  } = options;
+
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
@@ -360,7 +420,7 @@ module.exports.findOneAndDelete = async ({
     } = await asyncTryCatch(
       async () =>
         await model
-          .findOneAndDelete(query)
+          .findOneAndDelete(finalQuery)
           .populate(populateFields)
           .select(select)
           .session(session)
@@ -374,7 +434,7 @@ module.exports.findOneAndDelete = async ({
     } = await asyncTryCatch(
       async () =>
         await model
-          .findOneAndUpdate(query, {deletedAt: new Date()}, {new: true})
+          .findOneAndUpdate(finalQuery, {deletedAt: new Date()}, {new: true})
           .populate(populateFields)
           .select(select)
           .session(session)
@@ -400,19 +460,24 @@ module.exports.findAllAndDelete = async ({
   options = {},
   session = null,
 }) => {
-  const {hardDelete} = options;
+  const {hardDelete, extraQuery = {}} = options;
   let {success, error, areDocumentsDeleted} = {};
+
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
 
   const {docs: documentsToBeDeleted} = await this.find({
     model,
-    query,
+    query: finalQuery,
     options,
     session,
   });
   if (hardDelete) {
     ({error, success, areDocumentsDeleted} = await hardDeleteMany({
       model,
-      query,
+      query: finalQuery,
       session,
     }));
   } else {
@@ -423,7 +488,7 @@ module.exports.findAllAndDelete = async ({
       areDocumentsUpdated: areDocumentsDeleted,
     } = await this.updateMany({
       model,
-      query,
+      query: finalQuery,
       data: {deletedAt},
       options,
       session,
@@ -451,14 +516,20 @@ module.exports.deleteOne = async ({
   session = null,
   options = {},
 }) => {
-  const {hardDelete} = options;
+  const {hardDelete, extraQuery = {}} = options;
+
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
+
   let {success, error, responseObj, isDocumentDeleted} = {};
 
   if (hardDelete) {
     ({error, responseObj, success, isDocumentDeleted} = await hardDeleteOne({
       model,
       options,
-      query,
+      query: finalQuery,
       session,
     }));
   } else {
@@ -469,7 +540,7 @@ module.exports.deleteOne = async ({
       isDocumentUpdated: isDocumentDeleted,
     } = await this.updateOne({
       model,
-      query,
+      query: finalQuery,
       data: {deletedAt: new Date()},
       options,
       session,
@@ -494,12 +565,17 @@ module.exports.deleteMany = async ({
   session = null,
   options = {},
 }) => {
-  const {hardDelete} = options;
+  const {hardDelete, extraQuery = {}} = options;
+
+  const finalQuery = {
+    ...extraQuery,
+    ...query,
+  };
   let {success, error, responseObj, areDocumentsDeleted} = {};
   if (hardDelete) {
     ({error, responseObj, success, areDocumentsDeleted} = await hardDeleteMany({
       model,
-      query,
+      query: finalQuery,
       session,
     }));
   } else {
@@ -510,7 +586,7 @@ module.exports.deleteMany = async ({
       areDocumentsUpdated: areDocumentsDeleted,
     } = await this.updateMany({
       model,
-      query,
+      query: finalQuery,
       data: {deletedAt: new Date()},
       session,
       options,
