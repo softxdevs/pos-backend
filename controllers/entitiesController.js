@@ -1,18 +1,12 @@
 const mongoose = require('mongoose');
 const {GeneralServices} = require('../services');
-const {GeneralResponsesFactory} = require('../factories');
+const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const EntitiesModel = require('../models/EntitiesModel');
 const {PermissionsModel} = require('../models');
 const {SYSTEM_ROLES} = require('../constants/usersConstants');
+const {createOptions} = require('../utils');
 
 const checkIsRoleAdmin = ({role}) => role === SYSTEM_ROLES.admin.value;
-
-const createOptions = ({extraQuery = null, otherOptions = {}}) => {
-  return {
-    ...otherOptions,
-    extraQuery,
-  };
-};
 
 module.exports = class EntitiesController {
   static async create(req, res, next) {
@@ -86,6 +80,24 @@ module.exports = class EntitiesController {
       GeneralResponsesFactory.dataRetrievedSuccessfully({
         data: docs,
         key: 'entities',
+      })
+    );
+  }
+  static async delete(req, res, next) {
+    const {doc} = await GeneralServices.findByIdAndDelete({
+      _id: req.params._id,
+      model: EntitiesModel,
+      options: createOptions({extraQuery: req.extraQuery}),
+    });
+    if (!doc)
+      return next(
+        GeneralErrorsFactory.notFoundErr({customMessage: 'Entity not found'})
+      );
+
+    next(
+      GeneralResponsesFactory.dataDeletedSuccessfully({
+        data: doc,
+        key: 'entity',
       })
     );
   }

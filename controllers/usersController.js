@@ -2,7 +2,7 @@ const config = require('config');
 const mongoose = require('mongoose');
 const {UsersServices, GeneralServices} = require('../services');
 const actions = require('../utils/actions');
-const {jwtUtils} = require('../utils');
+const {jwtUtils, createOptions} = require('../utils');
 
 const {
   UsersErrorsFactory,
@@ -378,6 +378,7 @@ module.exports = class UsersController {
     const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,
       _id: userId,
+      options: createOptions({extraQuery: req.extraQuery}),
     });
     if (error) throw error;
     if (doc)

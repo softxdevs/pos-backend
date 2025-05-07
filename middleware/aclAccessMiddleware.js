@@ -5,7 +5,7 @@ const {GeneralServices} = require('../services');
 const {aclUtils} = require('../utils');
 
 module.exports =
-  ({permissionKey, entityToCheck, extraQueryField}) =>
+  ({permissionKey, entityToCheck}) =>
   async (req, _, next) => {
     try {
       const userId = req.jwtToken.user._id;
@@ -58,7 +58,7 @@ module.exports =
 
       // Add IDs to request for controller filtering
       if (entityIdsToCheck)
-        req.extraQuery[extraQueryField] = {
+        req.extraQuery._id = {
           $in: entityIdsToCheck,
         };
 

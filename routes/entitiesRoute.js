@@ -212,7 +212,6 @@ router.get(
   aclAccessMiddleware({
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'view',
-    extraQueryField: '_id',
   }),
   catchAsync(EntitiesController.find)
 );
@@ -311,13 +310,7 @@ router.delete(
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'remove',
   }),
-  catchAsync((req, res, next) => {
-    GeneralController.deleteById({
-      model: EntitiesModel,
-      _id: req.params._id,
-      key: SINGULAR_KEY,
-    })(req, res, next);
-  })
+  catchAsync(EntitiesController.delete)
 );
 
 /**
