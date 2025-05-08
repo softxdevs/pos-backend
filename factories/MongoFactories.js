@@ -160,8 +160,8 @@ module.exports.find = async ({
 
   // Merge the extraQuery with the query
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   const {
@@ -196,8 +196,8 @@ module.exports.findOne = async ({
 
   // Merge the extraQuery with the query
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
@@ -248,8 +248,8 @@ module.exports.findOneAndUpdate = async ({
 
   // Merge the extraQuery with the query
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
@@ -301,8 +301,8 @@ module.exports.findAllAndUpdate = async ({
   const {includeDeleted, extraQuery = {}} = options;
 
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   const {docs: documentIds} = await this.find({
@@ -348,8 +348,8 @@ module.exports.updateOne = async ({
   const {extraQuery = {}} = options;
 
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   return await updateOne({
@@ -372,8 +372,8 @@ module.exports.updateMany = async ({
   const {extraQuery = {}} = options;
 
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   return await updateMany({
@@ -402,8 +402,8 @@ module.exports.findOneAndDelete = async ({
   } = options;
 
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
@@ -464,8 +464,8 @@ module.exports.findAllAndDelete = async ({
   let {success, error, areDocumentsDeleted} = {};
 
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   const {docs: documentsToBeDeleted} = await this.find({
@@ -519,8 +519,8 @@ module.exports.deleteOne = async ({
   const {hardDelete, extraQuery = {}} = options;
 
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
 
   let {success, error, responseObj, isDocumentDeleted} = {};
@@ -568,8 +568,8 @@ module.exports.deleteMany = async ({
   const {hardDelete, extraQuery = {}} = options;
 
   const finalQuery = {
-    ...extraQuery,
     ...query,
+    ...extraQuery,
   };
   let {success, error, responseObj, areDocumentsDeleted} = {};
   if (hardDelete) {

@@ -1,3 +1,4 @@
+const {SYSTEM_ENTITIES} = require('../constants/aclConstants');
 const {AuthErrors, GeneralErrorsFactory} = require('../factories');
 const {PermissionsModel} = require('../models');
 const {GeneralServices} = require('../services');
@@ -13,9 +14,16 @@ module.exports =
       const {role, organizationId} =
         req.jwtToken.user.currentActiveOrganization;
 
-      req.extraQuery = {
-        organizationId,
-      };
+      const isUserEntity = entityToCheck === SYSTEM_ENTITIES.users.value;
+
+      if (isUserEntity)
+        req.extraQuery = {
+          'organizations.organizationId': organizationId,
+        };
+      else
+        req.extraQuery = {
+          organizationId,
+        };
 
       const {
         isCustomPermissions,

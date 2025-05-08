@@ -6,7 +6,7 @@ const {
   authMiddleware,
   aclAccessMiddleware,
 } = require('../middleware');
-const {catchAsync} = require('../utils');
+const {catchAsync, createOptions} = require('../utils');
 const {usersSchema} = require('../schemas');
 
 const {
@@ -1079,7 +1079,13 @@ router.get(
     entityToCheck: SYSTEM_ENTITIES.users.value,
     permissionKey: 'view',
   }),
-  catchAsync(GeneralController.findAll({model: UsersModel, key: 'Users'}))
+  catchAsync((req, res, next) => {
+    GeneralController.findAll({
+      model: UsersModel,
+      key: 'Users',
+      options: createOptions({extraQuery: req.extraQuery}),
+    })(req, res, next);
+  })
 );
 
 /**
@@ -1177,7 +1183,7 @@ router.get(
  */
 
 router.delete(
-  '/:id',
+  '/:_id',
   authMiddleware,
   validatorMiddleware({
     validateFunction: usersSchema.validateUserIdParams,
@@ -1311,12 +1317,16 @@ router.patch(
   '/:_id',
   authMiddleware,
   validatorMiddleware({
-    validateFunction: usersSchema.validateUpdateUserRequest,
-    reqProperty: 'body',
+    validateFunction: usersSchema.validateUserIdParams,
+    reqProperty: 'params',
   }),
   aclAccessMiddleware({
     entityToCheck: SYSTEM_ENTITIES.users.value,
     permissionKey: 'update',
+  }),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUpdateUserRequest,
+    reqProperty: 'body',
   }),
   catchAsync((req, res, next) => {
     GeneralController.updateById({
@@ -1324,6 +1334,7 @@ router.patch(
       _id: req.params._id,
       key: 'User',
       data: req.body,
+      options: createOptions({extraQuery: req.extraQuery}),
     })(req, res, next);
   })
 );

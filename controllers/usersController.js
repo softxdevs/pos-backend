@@ -71,7 +71,7 @@ module.exports = class UsersController {
               entities: {
                 view: [accessConstants.ACCESS_LEVELS.all],
                 update: [accessConstants.ACCESS_LEVELS.all],
-                delete: [accessConstants.ACCESS_LEVELS.all],
+                remove: [accessConstants.ACCESS_LEVELS.all],
               },
             },
           },
@@ -373,7 +373,7 @@ module.exports = class UsersController {
   }
 
   static async deleteUser(req, res, next) {
-    const userId = req.params.id;
+    const userId = req.params._id;
 
     const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,

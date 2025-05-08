@@ -1,6 +1,6 @@
 const express = require('express');
 const {GeneralController, EntitiesController} = require('../controllers');
-const {catchAsync} = require('../utils');
+const {catchAsync, createOptions} = require('../utils');
 const {validatorMiddleware, aclAccessMiddleware} = require('../middleware');
 const {entitiesSchema} = require('../schemas');
 const EntitiesModel = require('../models/EntitiesModel');
@@ -213,7 +213,13 @@ router.get(
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'view',
   }),
-  catchAsync(EntitiesController.find)
+  catchAsync((req, res, next) => {
+    GeneralController.find({
+      model: EntitiesModel,
+      key: SINGULAR_KEY,
+      options: createOptions({extraQuery: req.extraQuery}),
+    })(req, res, next);
+  })
 );
 
 /**
@@ -310,7 +316,14 @@ router.delete(
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'remove',
   }),
-  catchAsync(EntitiesController.delete)
+  catchAsync((req, res, next) => {
+    GeneralController.deleteById({
+      model: EntitiesModel,
+      _id: req.params._id,
+      key: SINGULAR_KEY,
+      options: createOptions({extraQuery: req.extraQuery}),
+    })(req, res, next);
+  })
 );
 
 /**
@@ -452,6 +465,7 @@ router.patch(
       _id: req.params._id,
       key: SINGULAR_KEY,
       data: req.body,
+      options: createOptions({extraQuery: req.extraQuery}),
     })(req, res, next);
   })
 );
