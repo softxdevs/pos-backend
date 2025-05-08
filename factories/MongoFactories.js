@@ -26,19 +26,24 @@ function generateSelectFields({fieldsInclusion = {}}) {
   };
 }
 
+function attachExtraQueryFromOptions({query, options}) {
+  const {extraQuery = {}} = options;
+
+  return {
+    ...query,
+    ...extraQuery,
+  };
+}
 async function hardDeleteMany({
   model,
   query = {},
   session = null,
   options = {},
 }) {
-  const {extraQuery = {}} = options;
-
-  // Merge the extraQuery with the query
-  const finalQuery = {
-    ...query,
-    ...extraQuery,
-  };
+  const finalQuery = attachExtraQueryFromOptions({
+    query,
+    options,
+  });
 
   const {success, error, response} = await asyncTryCatch(
     async () => await model.deleteMany(finalQuery).session(session)
@@ -58,13 +63,11 @@ async function hardDeleteOne({
   session = null,
   options = {},
 }) {
-  const {extraQuery = {}} = options;
-
   // Merge the extraQuery with the query
-  const finalQuery = {
-    ...query,
-    ...extraQuery,
-  };
+  const finalQuery = attachExtraQueryFromOptions({
+    query,
+    options,
+  });
 
   const {success, error, response} = await asyncTryCatch(
     async () => await model.deleteOne(finalQuery).session(session)
@@ -85,13 +88,13 @@ async function updateOne({
   session = null,
   options = {},
 }) {
-  const {includeDeleted, extraQuery = {}} = options;
+  const {includeDeleted} = options;
 
   // Merge the extraQuery with the query
-  const finalQuery = {
-    ...query,
-    ...extraQuery,
-  };
+  const finalQuery = attachExtraQueryFromOptions({
+    query,
+    options,
+  });
 
   const {success, error, response} = await asyncTryCatch(
     async () =>
@@ -116,13 +119,13 @@ async function updateMany({
   options = {},
   session = null,
 }) {
-  const {includeDeleted, extraQuery = {}} = options;
+  const {includeDeleted} = options;
 
   // Merge the extraQuery with the query
-  const finalQuery = {
-    ...query,
-    ...extraQuery,
-  };
+  const finalQuery = attachExtraQueryFromOptions({
+    query,
+    options,
+  });
 
   const {success, error, response} = await asyncTryCatch(
     async () =>
@@ -189,7 +192,6 @@ module.exports.find = async ({
     queryProperties = {},
     includeDeleted,
     fieldsInclusion,
-    extraQuery = {},
   } = options;
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
@@ -197,10 +199,10 @@ module.exports.find = async ({
   });
 
   // Merge the extraQuery with the query
-  const finalQuery = {
-    ...query,
-    ...extraQuery,
-  };
+  const finalQuery = attachExtraQueryFromOptions({
+    query,
+    options,
+  });
 
   const {
     success,
@@ -225,18 +227,13 @@ module.exports.findOne = async ({
   options = {},
   session = null,
 }) => {
-  const {
-    populateFields = '',
-    includeDeleted,
-    fieldsInclusion,
-    extraQuery = {},
-  } = options;
+  const {populateFields = '', includeDeleted, fieldsInclusion} = options;
 
   // Merge the extraQuery with the query
-  const finalQuery = {
-    ...query,
-    ...extraQuery,
-  };
+  const finalQuery = attachExtraQueryFromOptions({
+    query,
+    options,
+  });
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
@@ -277,18 +274,13 @@ module.exports.findOneAndUpdate = async ({
   session = null,
   options = {},
 }) => {
-  const {
-    includeDeleted,
-    populateFields = '',
-    fieldsInclusion,
-    extraQuery = {},
-  } = options;
+  const {includeDeleted, populateFields = '', fieldsInclusion} = options;
 
   // Merge the extraQuery with the query
-  const finalQuery = {
-    ...query,
-    ...extraQuery,
-  };
+  const finalQuery = attachExtraQueryFromOptions({
+    query,
+    options,
+  });
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,
@@ -411,17 +403,12 @@ module.exports.findOneAndDelete = async ({
   session = null,
   options = {},
 }) => {
-  const {
-    hardDelete,
-    populateFields = '',
-    fieldsInclusion,
-    extraQuery = {},
-  } = options;
+  const {hardDelete, populateFields = '', fieldsInclusion} = options;
 
-  const finalQuery = {
-    ...query,
-    ...extraQuery,
-  };
+  const finalQuery = attachExtraQueryFromOptions({
+    query,
+    options,
+  });
 
   const {select, skipMiddlewareGlobalPopulation} = generateSelectFields({
     fieldsInclusion,

@@ -16,13 +16,13 @@ module.exports =
 
       const isUserEntity = entityToCheck === SYSTEM_ENTITIES.users.value;
 
-      if (isUserEntity)
+      if (!isUserEntity)
         req.extraQuery = {
-          'organizations.organizationId': organizationId,
+          organizationId,
         };
       else
         req.extraQuery = {
-          organizationId,
+          'organizations.organizationId': organizationId,
         };
 
       const {
@@ -53,16 +53,15 @@ module.exports =
       if (error) throw error;
       if (!permissions) return next(AuthErrors.unauthorized());
 
-      const {isCustomAccess, entityIdsToCheck} = aclUtils.isCustomAccessAllowed(
-        {
+      const {isAllowedAccess, entityIdsToCheck} =
+        aclUtils.isCustomAccessAllowed({
           permissions,
           entityToCheck,
           permissionKey,
           resourceId: req.params._id,
-        }
-      );
+        });
 
-      if (!isCustomAccess) return next(AuthErrors.unauthorized());
+      if (!isAllowedAccess) return next(AuthErrors.unauthorized());
 
       // Add IDs to request for controller filtering
       if (entityIdsToCheck)
