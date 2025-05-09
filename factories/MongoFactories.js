@@ -1,3 +1,4 @@
+const {convertMongoIdsInQuery} = require('../utils/general');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
 function generateSelectFields({fieldsInclusion = {}}) {
@@ -597,15 +598,37 @@ module.exports.deleteMany = async ({
 };
 
 // AGGREGATE FUNCTION
-module.exports.aggregate = async ({model, pipeline, options}) => {
-  const {includeDeleted} = options;
+module.exports.aggregate = async ({model, pipeline, options = {}}) => {
+  const {includeDeleted, extraQuery = {}} = options;
+
+  const hasMatchStage = pipeline.some((stage) => !!stage?.$match);
+  const convertedExtraQuery = convertMongoIdsInQuery(extraQuery);
+
+  const finalPipeline = pipeline.map((stage) => {
+    if (stage?.$match) {
+      return {
+        ...stage,
+        $match: {
+          ...stage.$match,
+          ...convertedExtraQuery,
+        },
+      };
+    }
+
+    return stage;
+  });
+
+  // If no $match stage, add one at the beginning
+  if (!hasMatchStage) {
+    finalPipeline.unshift({$match: convertedExtraQuery});
+  }
 
   const {
     success,
     error,
     response: docs,
   } = await asyncTryCatch(
-    async () => await model.aggregate(pipeline, {includeDeleted})
+    async () => await model.aggregate(finalPipeline, {includeDeleted})
   );
 
   return {success, docs, error};
