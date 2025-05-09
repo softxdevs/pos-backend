@@ -1,8 +1,12 @@
 const mongoose = require('mongoose');
-const {GeneralServices, EntitiesServices} = require('../services');
+
+const {
+  GeneralServices,
+  EntitiesServices,
+  PermissionsServices,
+} = require('../services');
 const {GeneralResponsesFactory} = require('../factories');
 const EntitiesModel = require('../models/EntitiesModel');
-const {PermissionsModel} = require('../models');
 const {SYSTEM_ROLES} = require('../constants/usersConstants');
 const {createOptions} = require('../utils');
 
@@ -34,17 +38,11 @@ module.exports = class EntitiesController {
       if (!isAdmin) {
         // if not admin, we need to update permissions because we are using custom permissions for non admins and admins has all permissions
         const {error: permissionUpdateError} =
-          await GeneralServices.findByIdAndUpdate({
+          await PermissionsServices.updatePermissions({
             _id: permissions,
-            data: {
-              $addToSet: {
-                'levels.entities.view': entity._id,
-                'levels.entities.update': entity._id,
-                'levels.entities.remove': entity._id,
-              },
-            },
-            model: PermissionsModel,
             session,
+            entityToUpdate: 'entities',
+            obj: {view: entity._id, update: entity._id, remove: entity._id},
           });
 
         if (permissionUpdateError) throw permissionUpdateError;
