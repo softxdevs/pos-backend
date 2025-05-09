@@ -213,13 +213,7 @@ router.get(
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'view',
   }),
-  catchAsync((req, res, next) => {
-    GeneralController.find({
-      model: EntitiesModel,
-      key: SINGULAR_KEY,
-      options: createOptions({extraQuery: req.extraQuery}),
-    })(req, res, next);
-  })
+  catchAsync(EntitiesController.getAllEntities)
 );
 
 /**

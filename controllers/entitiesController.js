@@ -1,9 +1,10 @@
 const mongoose = require('mongoose');
-const {GeneralServices} = require('../services');
+const {GeneralServices, EntitiesServices} = require('../services');
 const {GeneralResponsesFactory} = require('../factories');
 const EntitiesModel = require('../models/EntitiesModel');
 const {PermissionsModel} = require('../models');
 const {SYSTEM_ROLES} = require('../constants/usersConstants');
+const {createOptions} = require('../utils');
 
 const checkIsRoleAdmin = ({role}) => role === SYSTEM_ROLES.admin.value;
 
@@ -61,6 +62,25 @@ module.exports = class EntitiesController {
       throw error;
     } finally {
       if (session) session.endSession();
+    }
+  }
+
+  static async getAllEntities(req, res, next) {
+    const {success, docs, error} = await EntitiesServices.getAllEntities({
+      model: EntitiesModel,
+      options: createOptions({extraQuery: req.extraQuery}),
+    });
+
+    if (!success) throw error;
+    if (docs) {
+      next(
+        GeneralResponsesFactory.dataRetrievedSuccessfully({
+          data: docs,
+          key: 'entities',
+        })
+      );
+    } else {
+      next(GeneralResponsesFactory.notFoundErr());
     }
   }
 };
