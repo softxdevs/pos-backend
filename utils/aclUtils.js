@@ -10,7 +10,7 @@ const isCustomAccessAllowed = ({
 
   // Case 1: empty access level
   if (userAccessLevel?.length === 0)
-    return {isAllowedAccess: true, restrictedEntitiesIds: null};
+    return {isAllowedAccess: true, restrictedEntitiesIds: []};
 
   // Case 2: No access
   if (userAccessLevel.includes(ACCESS_LEVELS.none))
