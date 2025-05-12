@@ -6,7 +6,7 @@ const {
   authMiddleware,
   aclAccessMiddleware,
 } = require('../middleware');
-const {catchAsync, createOptions} = require('../utils');
+const {catchAsync} = require('../utils');
 const {usersSchema} = require('../schemas');
 
 const {
@@ -1083,7 +1083,6 @@ router.get(
     GeneralController.findAll({
       model: UsersModel,
       key: 'Users',
-      options: createOptions({extraQuery: req.extraQuery}),
     })(req, res, next);
   })
 );
@@ -1334,7 +1333,6 @@ router.patch(
       _id: req.params._id,
       key: 'User',
       data: req.body,
-      options: createOptions({extraQuery: req.extraQuery}),
     })(req, res, next);
   })
 );

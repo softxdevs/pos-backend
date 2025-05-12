@@ -13,23 +13,23 @@ const isCustomAccessAllowed = ({
     userAccessLevel?.length === 0 ||
     userAccessLevel.includes(ACCESS_LEVELS.none)
   )
-    return {isAllowedAccess: false, entityIdsToCheck: null};
+    return {isAllowedAccess: false, restrictedEntitiesIds: null};
 
   // Case 2: Full access
   if (userAccessLevel.includes(ACCESS_LEVELS.all))
-    return {isAllowedAccess: true, entityIdsToCheck: null};
+    return {isAllowedAccess: true, restrictedEntitiesIds: null};
 
   // Case 3: Specific resource check
   if (resourceId)
     return {
       isAllowedAccess: userAccessLevel.includes(resourceId),
-      entityIdsToCheck: null,
+      restrictedEntitiesIds: null,
     };
 
   // Case 4: Collection request - return IDs for filtering
   return {
     isAllowedAccess: true, // Changed from false to true
-    entityIdsToCheck: userAccessLevel,
+    restrictedEntitiesIds: userAccessLevel,
   };
 };
 

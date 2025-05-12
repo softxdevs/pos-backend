@@ -1,6 +1,6 @@
 const express = require('express');
 const {GeneralController, EntitiesController} = require('../controllers');
-const {catchAsync, createOptions} = require('../utils');
+const {catchAsync} = require('../utils');
 const {validatorMiddleware, aclAccessMiddleware} = require('../middleware');
 const {entitiesSchema} = require('../schemas');
 const EntitiesModel = require('../models/EntitiesModel');
@@ -315,7 +315,7 @@ router.delete(
       model: EntitiesModel,
       _id: req.params._id,
       key: SINGULAR_KEY,
-      options: createOptions({extraQuery: req.extraQuery}),
+      options: {hardDelete: true},
     })(req, res, next);
   })
 );
@@ -459,7 +459,6 @@ router.patch(
       _id: req.params._id,
       key: SINGULAR_KEY,
       data: req.body,
-      options: createOptions({extraQuery: req.extraQuery}),
     })(req, res, next);
   })
 );

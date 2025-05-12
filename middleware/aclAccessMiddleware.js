@@ -53,7 +53,7 @@ module.exports =
       if (error) throw error;
       if (!permissions) return next(AuthErrors.unauthorized());
 
-      const {isAllowedAccess, entityIdsToCheck} =
+      const {isAllowedAccess, restrictedEntitiesIds} =
         aclUtils.isCustomAccessAllowed({
           permissions,
           entityToCheck,
@@ -64,9 +64,9 @@ module.exports =
       if (!isAllowedAccess) return next(AuthErrors.unauthorized());
 
       // Add IDs to request for controller filtering
-      if (entityIdsToCheck)
+      if (restrictedEntitiesIds)
         req.extraQuery._id = {
-          $in: entityIdsToCheck,
+          $in: restrictedEntitiesIds,
         };
 
       next();
