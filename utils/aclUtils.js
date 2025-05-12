@@ -18,13 +18,16 @@ const isCustomAccessAllowed = ({
 
   // Case 2: Full access
   if (userAccessLevel.includes(ACCESS_LEVELS.all))
-    return {isAllowedAccess: true, restrictedEntitiesIds: null};
+    return {
+      isAllowedAccess: true,
+      restrictedEntitiesIds: resourceId ? [resourceId] : null,
+    };
 
   // Case 4: Specific resource check
   if (resourceId)
     return {
       isAllowedAccess: userAccessLevel.includes(resourceId),
-      restrictedEntitiesIds: null,
+      restrictedEntitiesIds: [resourceId],
     };
 
   // Case 5: Collection request - return IDs for filtering
