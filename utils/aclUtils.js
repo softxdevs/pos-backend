@@ -8,25 +8,26 @@ const isCustomAccessAllowed = ({
 }) => {
   const userAccessLevel = permissions.levels[entityToCheck][permissionKey];
 
-  // Case 1: No access
-  if (
-    userAccessLevel?.length === 0 ||
-    userAccessLevel.includes(ACCESS_LEVELS.none)
-  )
+  // Case 1: empty access level
+  if (userAccessLevel?.length === 0)
+    return {isAllowedAccess: true, restrictedEntitiesIds: null};
+
+  // Case 2: No access
+  if (userAccessLevel.includes(ACCESS_LEVELS.none))
     return {isAllowedAccess: false, restrictedEntitiesIds: null};
 
   // Case 2: Full access
   if (userAccessLevel.includes(ACCESS_LEVELS.all))
     return {isAllowedAccess: true, restrictedEntitiesIds: null};
 
-  // Case 3: Specific resource check
+  // Case 4: Specific resource check
   if (resourceId)
     return {
       isAllowedAccess: userAccessLevel.includes(resourceId),
       restrictedEntitiesIds: null,
     };
 
-  // Case 4: Collection request - return IDs for filtering
+  // Case 5: Collection request - return IDs for filtering
   return {
     isAllowedAccess: true, // Changed from false to true
     restrictedEntitiesIds: userAccessLevel,
