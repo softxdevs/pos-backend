@@ -69,8 +69,8 @@ const ACL_ACTIONS = {
       isCustom: true,
     },
     remove: {
-      allowedRoles: [admin, employee],
-      isCustom: true,
+      allowedRoles: [admin],
+      isCustom: false,
     },
   },
 };

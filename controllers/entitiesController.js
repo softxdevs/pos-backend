@@ -42,7 +42,7 @@ module.exports = class EntitiesController {
             _id: permissions,
             session,
             entityToUpdate: 'entities',
-            obj: {view: entity._id, update: entity._id, remove: entity._id},
+            obj: {view: entity._id, update: entity._id},
           });
 
         if (permissionUpdateError) throw permissionUpdateError;

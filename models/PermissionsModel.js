@@ -32,11 +32,6 @@ const entitiesAccessLevelSchema = {
     type: [String],
     default: [],
   },
-
-  remove: {
-    type: [String],
-    default: [],
-  },
 };
 
 const permissionsSchema = new Schema(
