@@ -1,3 +1,4 @@
+const {SYSTEM_ENTITIES} = require('../constants/aclConstants');
 const {AuthErrors, GeneralErrorsFactory} = require('../factories');
 const {PermissionsModel} = require('../models');
 const {GeneralServices} = require('../services');
@@ -12,6 +13,17 @@ module.exports =
 
       const {role, organizationId} =
         req.jwtToken.user.currentActiveOrganization;
+
+      const isUserEntity = entityToCheck === SYSTEM_ENTITIES.users.value;
+
+      if (!isUserEntity)
+        req.extraQueries = {
+          organizationId,
+        };
+      else
+        req.extraQueries = {
+          'organizations.organizationId': organizationId,
+        };
 
       const {
         isCustomPermissions,
@@ -41,14 +53,21 @@ module.exports =
       if (error) throw error;
       if (!permissions) return next(AuthErrors.unauthorized());
 
-      const hasAccess = aclUtils.isCustomAccessAllowed({
-        permissions,
-        entityToCheck,
-        permissionKey,
-        resourceId: req.params._id,
-      });
+      const {isAllowedAccess, restrictedEntitiesIds} =
+        aclUtils.isCustomAccessAllowed({
+          permissions,
+          entityToCheck,
+          permissionKey,
+          resourceId: req.params._id,
+        });
 
-      if (!hasAccess) return next(AuthErrors.unauthorized());
+      if (!isAllowedAccess) return next(AuthErrors.unauthorized());
+
+      // Add IDs to request for controller filtering
+      if (restrictedEntitiesIds)
+        req.extraQueries._id = {
+          $in: restrictedEntitiesIds,
+        };
 
       next();
     } catch (error) {

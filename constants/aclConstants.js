@@ -3,12 +3,13 @@ const {SYSTEM_ROLES} = require('./usersConstants');
 const SYSTEM_ENTITIES = {
   organization: {value: 'organization'},
   users: {value: 'users'},
+  entities: {value: 'entities'},
 };
 
 const extractValues = (obj) =>
   Object.fromEntries(Object.entries(obj).map(([key, obj]) => [key, obj.value]));
 
-const {users, organization} = extractValues(SYSTEM_ENTITIES);
+const {users, organization, entities} = extractValues(SYSTEM_ENTITIES);
 const {admin, employee} = extractValues(SYSTEM_ROLES);
 
 const ACL_ACTIONS = {
@@ -47,6 +48,25 @@ const ACL_ACTIONS = {
     update: {
       allowedRoles: [admin],
       isCustom: false,
+    },
+    remove: {
+      allowedRoles: [admin],
+      isCustom: false,
+    },
+  },
+
+  [entities]: {
+    create: {
+      allowedRoles: [admin, employee],
+      isCustom: false,
+    },
+    view: {
+      allowedRoles: [admin, employee],
+      isCustom: true,
+    },
+    update: {
+      allowedRoles: [admin, employee],
+      isCustom: true,
     },
     remove: {
       allowedRoles: [admin],

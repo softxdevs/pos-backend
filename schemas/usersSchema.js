@@ -57,7 +57,7 @@ module.exports.validateResetPasswordRequest = ({data}) => {
 
 module.exports.validateUserIdParams = ({data}) => {
   const schema = Yup.object().shape({
-    id: validatorUtils.mongooseIdValidate('User'),
+    _id: validatorUtils.mongooseIdValidate('User'),
   });
 
   return validatorUtils.validate(schema, data);

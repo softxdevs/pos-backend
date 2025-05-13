@@ -1079,7 +1079,12 @@ router.get(
     entityToCheck: SYSTEM_ENTITIES.users.value,
     permissionKey: 'view',
   }),
-  catchAsync(GeneralController.findAll({model: UsersModel, key: 'Users'}))
+  catchAsync((req, res, next) => {
+    GeneralController.findAll({
+      model: UsersModel,
+      key: 'Users',
+    })(req, res, next);
+  })
 );
 
 /**
@@ -1177,11 +1182,15 @@ router.get(
  */
 
 router.delete(
-  '/:id',
+  '/:_id',
   authMiddleware,
   validatorMiddleware({
     validateFunction: usersSchema.validateUserIdParams,
     reqProperty: 'params',
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'remove',
   }),
   catchAsync(UsersController.deleteUser)
 );
@@ -1307,12 +1316,16 @@ router.patch(
   '/:_id',
   authMiddleware,
   validatorMiddleware({
-    validateFunction: usersSchema.validateUpdateUserRequest,
-    reqProperty: 'body',
+    validateFunction: usersSchema.validateUserIdParams,
+    reqProperty: 'params',
   }),
   aclAccessMiddleware({
     entityToCheck: SYSTEM_ENTITIES.users.value,
     permissionKey: 'update',
+  }),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUpdateUserRequest,
+    reqProperty: 'body',
   }),
   catchAsync((req, res, next) => {
     GeneralController.updateById({

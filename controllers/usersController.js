@@ -2,7 +2,7 @@ const config = require('config');
 const mongoose = require('mongoose');
 const {UsersServices, GeneralServices} = require('../services');
 const actions = require('../utils/actions');
-const {jwtUtils} = require('../utils');
+const {jwtUtils, createOptions} = require('../utils');
 
 const {
   UsersErrorsFactory,
@@ -67,6 +67,11 @@ module.exports = class UsersController {
               users: {
                 view: [accessConstants.ACCESS_LEVELS.all],
                 update: [accessConstants.ACCESS_LEVELS.all],
+              },
+              entities: {
+                view: [accessConstants.ACCESS_LEVELS.all],
+                update: [accessConstants.ACCESS_LEVELS.all],
+                remove: [accessConstants.ACCESS_LEVELS.all],
               },
             },
           },
@@ -368,11 +373,12 @@ module.exports = class UsersController {
   }
 
   static async deleteUser(req, res, next) {
-    const userId = req.params.id;
+    const userId = req.params._id;
 
     const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,
       _id: userId,
+      options: createOptions({extraQueries: req.extraQueries}),
     });
     if (error) throw error;
     if (doc)

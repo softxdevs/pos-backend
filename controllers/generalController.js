@@ -1,5 +1,6 @@
 const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
+const {createOptions} = require('../utils');
 
 module.exports = class GeneralController {
   static create({model, key, data, options}) {
@@ -22,7 +23,10 @@ module.exports = class GeneralController {
       const {success, docs, error} = await GeneralServices.find({
         model,
         query,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
       if (docs) {
@@ -39,7 +43,10 @@ module.exports = class GeneralController {
     return async (req, res, next) => {
       const {success, docs, error} = await GeneralServices.find({
         model,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
       if (docs) {
@@ -57,7 +64,10 @@ module.exports = class GeneralController {
       const {success, docs, error} = await GeneralServices.findAllByUserId({
         model,
         _id,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
       if (docs) {
@@ -76,7 +86,10 @@ module.exports = class GeneralController {
         model,
         _id,
         data,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
       if (!doc) {
@@ -92,7 +105,10 @@ module.exports = class GeneralController {
       const {success, doc, error} = await GeneralServices.findOneAndDelete({
         model,
         query,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
 
@@ -109,7 +125,10 @@ module.exports = class GeneralController {
       const {success, doc, error} = await GeneralServices.findByIdAndDelete({
         model,
         _id,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
 

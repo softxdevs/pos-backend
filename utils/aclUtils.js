@@ -8,13 +8,33 @@ const isCustomAccessAllowed = ({
 }) => {
   const userAccessLevel = permissions.levels[entityToCheck][permissionKey];
 
-  if (userAccessLevel.includes(ACCESS_LEVELS.all)) return true;
+  // Case 1: empty access level
+  if (userAccessLevel?.length === 0)
+    return {isAllowedAccess: true, restrictedEntitiesIds: []};
 
-  if (userAccessLevel.includes(ACCESS_LEVELS.none)) return false;
+  // Case 2: No access
+  if (userAccessLevel.includes(ACCESS_LEVELS.none))
+    return {isAllowedAccess: false, restrictedEntitiesIds: null};
 
-  // If a specific resource ID is provided, check if the user has access to it. Return true if they do, false otherwise
-  // If no resource ID is provided , may be user is trying to access all resources e.g getAllUsers etc .In this case it returns false because user is employee and he should not be able to access all resources . He can only access his own resources and resources assign to him
-  return !!(resourceId && userAccessLevel.includes(resourceId));
+  // Case 2: Full access
+  if (userAccessLevel.includes(ACCESS_LEVELS.all))
+    return {
+      isAllowedAccess: true,
+      restrictedEntitiesIds: resourceId ? [resourceId] : null,
+    };
+
+  // Case 4: Specific resource check
+  if (resourceId)
+    return {
+      isAllowedAccess: userAccessLevel.includes(resourceId),
+      restrictedEntitiesIds: [resourceId],
+    };
+
+  // Case 5: Collection request - return IDs for filtering
+  return {
+    isAllowedAccess: true, // Changed from false to true
+    restrictedEntitiesIds: userAccessLevel,
+  };
 };
 
 const getEntityAclAndCustomFlag = ({entityToCheck, permissionKey, role}) => {
