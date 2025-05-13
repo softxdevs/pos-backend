@@ -2,12 +2,21 @@ const {MongosFactory} = require('../factories');
 const {PermissionsModel} = require('../models');
 
 module.exports = class PermissionsServices {
-  static async updatePermissions({entityToUpdate, session, options, _id, obj}) {
-    const updateData = Object.entries(obj).reduce((acc, [level, id]) => {
-      acc[`levels.${entityToUpdate}.${level}`] = id;
+  static async updatePermissions({
+    _id,
+    entityToUpdate,
+    updatedValues,
+    options,
+    session,
+  }) {
+    const updateData = Object.entries(updatedValues).reduce(
+      (acc, [level, value]) => {
+        acc[`levels.${entityToUpdate}.${level}`] = value;
 
-      return acc;
-    }, {});
+        return acc;
+      },
+      {}
+    );
 
     const {success, docs, error} = await MongosFactory.findByIdAndUpdate({
       model: PermissionsModel,

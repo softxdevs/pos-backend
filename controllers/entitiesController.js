@@ -40,9 +40,9 @@ module.exports = class EntitiesController {
         const {error: permissionUpdateError} =
           await PermissionsServices.updatePermissions({
             _id: permissions,
-            session,
             entityToUpdate: 'entities',
-            obj: {view: entity._id, update: entity._id},
+            updatedValues: {view: entity._id, update: entity._id},
+            session,
           });
 
         if (permissionUpdateError) throw permissionUpdateError;
