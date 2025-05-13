@@ -329,7 +329,7 @@ module.exports.findAllAndUpdate = async ({
   options = {},
 }) => {
   let updatedDocs = [];
-  const {includeDeleted} = options;
+  const {includeDeleted, extraQueries} = options;
 
   const {docs: documentIds} = await this.find({
     model,
@@ -339,6 +339,7 @@ module.exports.findAllAndUpdate = async ({
       fieldsInclusion: {
         includeSpecificFields: ['_id'],
       },
+      extraQueries,
     }, // these are the only options we need in the first find, while in the next one we'll pass all the options eventually. This is just to get ids of the documents to be updated
   });
 
