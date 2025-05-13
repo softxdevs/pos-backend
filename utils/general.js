@@ -10,10 +10,13 @@ module.exports.corsOrigins = this.isEnvProd
   ? config.get('allowedOrigins').split(',')
   : true;
 
-module.exports.createOptions = ({extraQuery = null, originalOptions = {}}) => {
+module.exports.createOptions = ({
+  extraQueries = null,
+  originalOptions = {},
+}) => {
   return {
     ...originalOptions,
-    extraQuery,
+    extraQueries,
   };
 };
 

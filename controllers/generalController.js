@@ -24,7 +24,7 @@ module.exports = class GeneralController {
         model,
         query,
         options: createOptions({
-          extraQuery: req.extraQuery,
+          extraQueries: req.extraQueries,
           originalOptions: options,
         }),
       });
@@ -44,7 +44,7 @@ module.exports = class GeneralController {
       const {success, docs, error} = await GeneralServices.find({
         model,
         options: createOptions({
-          extraQuery: req.extraQuery,
+          extraQueries: req.extraQueries,
           originalOptions: options,
         }),
       });
@@ -65,7 +65,7 @@ module.exports = class GeneralController {
         model,
         _id,
         options: createOptions({
-          extraQuery: req.extraQuery,
+          extraQueries: req.extraQueries,
           originalOptions: options,
         }),
       });
@@ -87,7 +87,7 @@ module.exports = class GeneralController {
         _id,
         data,
         options: createOptions({
-          extraQuery: req.extraQuery,
+          extraQueries: req.extraQueries,
           originalOptions: options,
         }),
       });
@@ -106,7 +106,7 @@ module.exports = class GeneralController {
         model,
         query,
         options: createOptions({
-          extraQuery: req.extraQuery,
+          extraQueries: req.extraQueries,
           originalOptions: options,
         }),
       });
@@ -126,7 +126,7 @@ module.exports = class GeneralController {
         model,
         _id,
         options: createOptions({
-          extraQuery: req.extraQuery,
+          extraQueries: req.extraQueries,
           originalOptions: options,
         }),
       });

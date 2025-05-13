@@ -378,7 +378,7 @@ module.exports = class UsersController {
     const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,
       _id: userId,
-      options: createOptions({extraQuery: req.extraQuery}),
+      options: createOptions({extraQueries: req.extraQueries}),
     });
     if (error) throw error;
     if (doc)

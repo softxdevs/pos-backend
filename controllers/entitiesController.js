@@ -67,7 +67,7 @@ module.exports = class EntitiesController {
     const {success, docs, error} = await EntitiesServices.getAllEntities({
       model: EntitiesModel,
       options: createOptions({
-        extraQuery: req.extraQuery,
+        extraQueries: req.extraQueries,
         originalOptions: {includeDeleted: true},
       }),
     });

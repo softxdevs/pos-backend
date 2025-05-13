@@ -17,11 +17,11 @@ module.exports =
       const isUserEntity = entityToCheck === SYSTEM_ENTITIES.users.value;
 
       if (!isUserEntity)
-        req.extraQuery = {
+        req.extraQueries = {
           organizationId,
         };
       else
-        req.extraQuery = {
+        req.extraQueries = {
           'organizations.organizationId': organizationId,
         };
 
@@ -65,7 +65,7 @@ module.exports =
 
       // Add IDs to request for controller filtering
       if (restrictedEntitiesIds)
-        req.extraQuery._id = {
+        req.extraQueries._id = {
           $in: restrictedEntitiesIds,
         };
 

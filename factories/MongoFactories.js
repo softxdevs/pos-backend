@@ -27,12 +27,12 @@ function generateSelectFields({fieldsInclusion = {}}) {
   };
 }
 
-function attachExtraQueryFromOptions({query, options}) {
-  const {extraQuery = {}} = options;
+function attachExtraQueriesFromOptions({query, options}) {
+  const {extraQueries = {}} = options;
 
   return {
     ...query,
-    ...extraQuery,
+    ...extraQueries,
   };
 }
 async function hardDeleteMany({
@@ -41,7 +41,7 @@ async function hardDeleteMany({
   session = null,
   options = {},
 }) {
-  const finalQuery = attachExtraQueryFromOptions({
+  const finalQuery = attachExtraQueriesFromOptions({
     query,
     options,
   });
@@ -64,8 +64,8 @@ async function hardDeleteOne({
   session = null,
   options = {},
 }) {
-  // Merge the extraQuery with the query
-  const finalQuery = attachExtraQueryFromOptions({
+  // Merge the extraQueries with the query
+  const finalQuery = attachExtraQueriesFromOptions({
     query,
     options,
   });
@@ -91,8 +91,8 @@ async function updateOne({
 }) {
   const {includeDeleted} = options;
 
-  // Merge the extraQuery with the query
-  const finalQuery = attachExtraQueryFromOptions({
+  // Merge the extraQueries with the query
+  const finalQuery = attachExtraQueriesFromOptions({
     query,
     options,
   });
@@ -122,8 +122,8 @@ async function updateMany({
 }) {
   const {includeDeleted} = options;
 
-  // Merge the extraQuery with the query
-  const finalQuery = attachExtraQueryFromOptions({
+  // Merge the extraQueries with the query
+  const finalQuery = attachExtraQueriesFromOptions({
     query,
     options,
   });
@@ -199,8 +199,8 @@ module.exports.find = async ({
     fieldsInclusion,
   });
 
-  // Merge the extraQuery with the query
-  const finalQuery = attachExtraQueryFromOptions({
+  // Merge the extraQueries with the query
+  const finalQuery = attachExtraQueriesFromOptions({
     query,
     options,
   });
@@ -230,8 +230,8 @@ module.exports.findOne = async ({
 }) => {
   const {populateFields = '', includeDeleted, fieldsInclusion} = options;
 
-  // Merge the extraQuery with the query
-  const finalQuery = attachExtraQueryFromOptions({
+  // Merge the extraQueries with the query
+  const finalQuery = attachExtraQueriesFromOptions({
     query,
     options,
   });
@@ -277,8 +277,8 @@ module.exports.findOneAndUpdate = async ({
 }) => {
   const {includeDeleted, populateFields = '', fieldsInclusion} = options;
 
-  // Merge the extraQuery with the query
-  const finalQuery = attachExtraQueryFromOptions({
+  // Merge the extraQueries with the query
+  const finalQuery = attachExtraQueriesFromOptions({
     query,
     options,
   });
@@ -406,7 +406,7 @@ module.exports.findOneAndDelete = async ({
 }) => {
   const {hardDelete, populateFields = '', fieldsInclusion} = options;
 
-  const finalQuery = attachExtraQueryFromOptions({
+  const finalQuery = attachExtraQueriesFromOptions({
     query,
     options,
   });
@@ -599,10 +599,10 @@ module.exports.deleteMany = async ({
 
 // AGGREGATE FUNCTION
 module.exports.aggregate = async ({model, pipeline, options = {}}) => {
-  const {includeDeleted, extraQuery = {}} = options;
+  const {includeDeleted, extraQueries = {}} = options;
 
   const hasMatchStage = pipeline.some((stage) => !!stage?.$match);
-  const convertedExtraQuery = convertMongoIdsInQuery(extraQuery);
+  const convertedextraQueries = convertMongoIdsInQuery(extraQueries);
 
   const finalPipeline = pipeline.map((stage) => {
     if (stage?.$match) {
@@ -610,7 +610,7 @@ module.exports.aggregate = async ({model, pipeline, options = {}}) => {
         ...stage,
         $match: {
           ...stage.$match,
-          ...convertedExtraQuery,
+          ...convertedextraQueries,
         },
       };
     }
@@ -620,7 +620,7 @@ module.exports.aggregate = async ({model, pipeline, options = {}}) => {
 
   // If no $match stage, add one at the beginning
   if (!hasMatchStage) {
-    finalPipeline.unshift({$match: convertedExtraQuery});
+    finalPipeline.unshift({$match: convertedextraQueries});
   }
 
   const {
