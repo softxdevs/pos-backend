@@ -1,4 +1,8 @@
-const {ACCESS_LEVELS, ACL_ACTIONS} = require('../constants/aclConstants');
+const {
+  ACCESS_LEVELS,
+  ACL_ACTIONS,
+  SYSTEM_ENTITIES,
+} = require('../constants/aclConstants');
 
 const isCustomAccessAllowed = ({
   permissions,
@@ -50,7 +54,40 @@ const getEntityAclAndCustomFlag = ({entityToCheck, permissionKey, role}) => {
   return {isCustomPermissions, isAccessAllowed, entityPermissionDoesNotExists};
 };
 
+function buildIdInQuery({restrictedEntitiesIds}) {
+  return {$in: restrictedEntitiesIds};
+}
+
+function buildOrganizationQuery({entityToCheck, organizationId}) {
+  return {
+    organizationId,
+    entityToCheck,
+  };
+}
+
+function attachExtraQueriesFromOptions({query, options}) {
+  const {extraQueries = {}} = options;
+  const {organizationId, entityToCheck, ...otherConditions} = extraQueries;
+
+  const isUserEntity = entityToCheck === SYSTEM_ENTITIES.users.value;
+
+  const organizationQuery = organizationId
+    ? isUserEntity
+      ? {'organizations.organizationId': organizationId}
+      : {organizationId}
+    : null;
+
+  return {
+    ...query,
+    ...organizationQuery,
+    ...otherConditions,
+  };
+}
+
 module.exports = {
   isCustomAccessAllowed,
   getEntityAclAndCustomFlag,
+  buildIdInQuery,
+  buildOrganizationQuery,
+  attachExtraQueriesFromOptions,
 };

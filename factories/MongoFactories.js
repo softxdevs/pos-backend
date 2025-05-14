@@ -1,3 +1,4 @@
+const {attachExtraQueriesFromOptions} = require('../utils/aclUtils');
 const {convertMongoIdsInQuery} = require('../utils/general');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
@@ -27,14 +28,6 @@ function generateSelectFields({fieldsInclusion = {}}) {
   };
 }
 
-function attachExtraQueriesFromOptions({query, options}) {
-  const {extraQueries = {}} = options;
-
-  return {
-    ...query,
-    ...extraQueries,
-  };
-}
 async function hardDeleteMany({
   model,
   query = {},
