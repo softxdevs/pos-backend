@@ -5,7 +5,12 @@ const {
   EntitiesServices,
   PermissionsServices,
 } = require('../services');
-const {GeneralResponsesFactory} = require('../factories');
+
+const {
+  GeneralResponsesFactory,
+  MongosFactory,
+  GeneralErrorsFactory,
+} = require('../factories');
 const EntitiesModel = require('../models/EntitiesModel');
 const {SYSTEM_ROLES} = require('../constants/usersConstants');
 const {createOptions} = require('../utils');
@@ -83,5 +88,53 @@ module.exports = class EntitiesController {
     } else {
       next(GeneralResponsesFactory.notFoundErr());
     }
+  }
+
+  static async updateManyEntities(req, res, next) {
+    const {docs, error, areDocumentsUpdated} =
+      await MongosFactory.findAllAndUpdate({
+        data: req.body.data,
+        model: EntitiesModel,
+        options: createOptions({extraQueries: req.extraQueries}),
+        query: {
+          _id: {
+            $in: req.body.ids,
+          },
+        },
+      });
+
+    if (error) throw error;
+    if (docs && areDocumentsUpdated)
+      next(
+        GeneralResponsesFactory.dataUpdatedSuccessfully({
+          data: docs,
+          key: 'entities',
+        })
+      );
+    else next(GeneralErrorsFactory.notFoundErr());
+  }
+
+  static async deleteManyEntities(req, res, next) {
+    const {docs, error, areDocumentsDeleted} =
+      await MongosFactory.findAllAndDelete({
+        model: EntitiesModel,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: {hardDelete: true},
+        }),
+        query: {
+          _id: {$in: req.body.ids},
+        },
+      });
+
+    if (error) throw error;
+    if (docs && areDocumentsDeleted)
+      next(
+        GeneralResponsesFactory.dataDeletedSuccessfully({
+          data: docs,
+          key: 'entities',
+        })
+      );
+    else next(GeneralErrorsFactory.notFoundErr());
   }
 };

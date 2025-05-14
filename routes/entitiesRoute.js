@@ -463,4 +463,30 @@ router.patch(
   })
 );
 
+router.patch(
+  '/',
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateUpdateManyEntitiesBody,
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'update',
+    extractResourceIds: ({req}) => req.body.ids,
+  }),
+  catchAsync(EntitiesController.updateManyEntities)
+);
+
+router.delete(
+  '/',
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateDeleteManyEntitiesBody,
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'remove',
+    extractResourceIds: ({req}) => req.body.ids,
+  }),
+  catchAsync(EntitiesController.deleteManyEntities)
+);
+
 module.exports = router;
