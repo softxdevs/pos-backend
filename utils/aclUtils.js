@@ -1,38 +1,50 @@
-const {ACCESS_LEVELS, ACL_ACTIONS} = require('../constants/aclConstants');
+const {
+  ACCESS_LEVELS,
+  ACL_ACTIONS,
+  SYSTEM_ENTITIES,
+} = require('../constants/aclConstants');
 
 const isCustomAccessAllowed = ({
   permissions,
   entityToCheck,
   permissionKey,
-  resourceId,
+  resourcesIds,
 }) => {
   const userAccessLevel = permissions.levels[entityToCheck][permissionKey];
 
   // Case 1: empty access level
+  // GET /entities -> accessLevels.entities.view = [] -> User allowed to view some entities, but has no ids
   if (userAccessLevel?.length === 0)
     return {isAllowedAccess: true, restrictedEntitiesIds: []};
 
   // Case 2: No access
+  // GET /entities -> accessLevels.entities.view = None -> User not allowed to view any entity
   if (userAccessLevel.includes(ACCESS_LEVELS.none))
     return {isAllowedAccess: false, restrictedEntitiesIds: null};
 
-  // Case 2: Full access
+  // Case 3: Full access
+  // GET /entities & resourcesIds = [a, b] -> accessLevels.entities.view = all -> User allowed to view all entities but this request is only for some
   if (userAccessLevel.includes(ACCESS_LEVELS.all))
     return {
       isAllowedAccess: true,
-      restrictedEntitiesIds: resourceId ? [resourceId] : null,
+      restrictedEntitiesIds: resourcesIds?.length ? resourcesIds : null, // Although the user is allowed access to all, however, their request is for specific resources so we restrict them in this request to only these to make sure no action happens on other resources by mistake
     };
 
   // Case 4: Specific resource check
-  if (resourceId)
+  // GET /entities & resourcesIds = [a, b] -> accessLevels.entities.view = [a, b, c, d] -> User allowed to view some entities and only these can be accessed else if he try accessing [a, b, f] then should be rejected
+  if (resourcesIds?.length > 0) {
+    const allowed = resourcesIds.every((id) => userAccessLevel.includes(id));
+
     return {
-      isAllowedAccess: userAccessLevel.includes(resourceId),
-      restrictedEntitiesIds: [resourceId],
+      isAllowedAccess: allowed,
+      restrictedEntitiesIds: allowed ? resourcesIds : null,
     };
+  }
 
   // Case 5: Collection request - return IDs for filtering
+  // GET /entities -> accessLevels.entities.view = [a, b, c, d] -> User allowed to view some entities and trying to get all, then they should get access to their 4 allowed ones and nothing else
   return {
-    isAllowedAccess: true, // Changed from false to true
+    isAllowedAccess: true,
     restrictedEntitiesIds: userAccessLevel,
   };
 };
@@ -47,7 +59,69 @@ const getEntityAclAndCustomFlag = ({entityToCheck, permissionKey, role}) => {
   return {isCustomPermissions, isAccessAllowed, entityPermissionDoesNotExists};
 };
 
+function buildIdExtraQuery({originalExtraQuery, restrictedEntitiesIds}) {
+  return {
+    ...originalExtraQuery,
+    singleActionForAllIds: restrictedEntitiesIds,
+  };
+}
+
+function buildOrganizationQuery({entityToCheck, organizationId}) {
+  return {
+    organizationId,
+    entityToCheck,
+  };
+}
+
+function attachExtraQueriesFromOptions({originalQuery, options}) {
+  const {extraQueries = {}} = options;
+  const {organizationId, entityToCheck, singleActionForAllIds} = extraQueries;
+
+  const inIdsArrayQuery = Array.isArray(singleActionForAllIds)
+    ? {_id: {$in: singleActionForAllIds}}
+    : {};
+
+  const isUserEntity = entityToCheck === SYSTEM_ENTITIES.users.value;
+
+  const organizationQuery = organizationId
+    ? isUserEntity
+      ? {'organizations.organizationId': organizationId}
+      : {organizationId}
+    : null;
+
+  return {
+    ...originalQuery,
+    ...organizationQuery,
+    ...inIdsArrayQuery,
+  };
+}
+
+function extractResourcesIds({resourcesIdsValueORFunction, req}) {
+  if (!resourcesIdsValueORFunction) return null;
+  if (typeof resourcesIdsValueORFunction === 'function') {
+    return resourcesIdsValueORFunction({req});
+  }
+
+  if (typeof resourcesIdsValueORFunction === 'string') {
+    return [resourcesIdsValueORFunction];
+  }
+
+  if (Array.isArray(resourcesIdsValueORFunction)) {
+    return resourcesIdsValueORFunction;
+  }
+
+  if (req.params?._id) {
+    return [req.params._id];
+  }
+
+  return [];
+}
+
 module.exports = {
   isCustomAccessAllowed,
   getEntityAclAndCustomFlag,
+  buildIdExtraQuery,
+  buildOrganizationQuery,
+  attachExtraQueriesFromOptions,
+  extractResourcesIds,
 };

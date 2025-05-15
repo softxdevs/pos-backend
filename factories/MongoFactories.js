@@ -1,3 +1,4 @@
+const {attachExtraQueriesFromOptions} = require('../utils/aclUtils');
 const {convertMongoIdsInQuery} = require('../utils/general');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
@@ -27,14 +28,6 @@ function generateSelectFields({fieldsInclusion = {}}) {
   };
 }
 
-function attachExtraQueriesFromOptions({query, options}) {
-  const {extraQueries = {}} = options;
-
-  return {
-    ...query,
-    ...extraQueries,
-  };
-}
 async function hardDeleteMany({
   model,
   query = {},
@@ -42,7 +35,7 @@ async function hardDeleteMany({
   options = {},
 }) {
   const finalQuery = attachExtraQueriesFromOptions({
-    query,
+    originalQuery: query,
     options,
   });
 
@@ -66,7 +59,7 @@ async function hardDeleteOne({
 }) {
   // Merge the extraQueries with the query
   const finalQuery = attachExtraQueriesFromOptions({
-    query,
+    originalQuery: query,
     options,
   });
 
@@ -93,7 +86,7 @@ async function updateOne({
 
   // Merge the extraQueries with the query
   const finalQuery = attachExtraQueriesFromOptions({
-    query,
+    originalQuery: query,
     options,
   });
 
@@ -124,7 +117,7 @@ async function updateMany({
 
   // Merge the extraQueries with the query
   const finalQuery = attachExtraQueriesFromOptions({
-    query,
+    originalQuery: query,
     options,
   });
 
@@ -201,7 +194,7 @@ module.exports.find = async ({
 
   // Merge the extraQueries with the query
   const finalQuery = attachExtraQueriesFromOptions({
-    query,
+    originalQuery: query,
     options,
   });
 
@@ -232,7 +225,7 @@ module.exports.findOne = async ({
 
   // Merge the extraQueries with the query
   const finalQuery = attachExtraQueriesFromOptions({
-    query,
+    originalQuery: query,
     options,
   });
 
@@ -279,7 +272,7 @@ module.exports.findOneAndUpdate = async ({
 
   // Merge the extraQueries with the query
   const finalQuery = attachExtraQueriesFromOptions({
-    query,
+    originalQuery: query,
     options,
   });
 
@@ -408,7 +401,7 @@ module.exports.findOneAndDelete = async ({
   const {hardDelete, populateFields = '', fieldsInclusion} = options;
 
   const finalQuery = attachExtraQueriesFromOptions({
-    query,
+    originalQuery: query,
     options,
   });
 
