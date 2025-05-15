@@ -7,14 +7,14 @@ const {aclUtils} = require('../utils');
 module.exports =
   ({permissionKey, entityToCheck, extractResourceIds}) =>
   async (req, _, next) => {
-    let resourceIds;
+    let resourcesIds;
 
     try {
       if (typeof extractResourceIds === 'function') {
-        resourceIds = extractResourceIds({req});
+        resourcesIds = extractResourceIds({req});
       }
-      if (!resourceIds && req.params._id) {
-        resourceIds = [req.params._id];
+      if (!resourcesIds && req.params._id) {
+        resourcesIds = [req.params._id];
       }
 
       const userId = req.jwtToken.user._id;
@@ -60,7 +60,7 @@ module.exports =
           permissions,
           entityToCheck,
           permissionKey,
-          resourceIds,
+          resourcesIds,
         });
 
       if (!isAllowedAccess) return next(AuthErrors.unauthorized());
