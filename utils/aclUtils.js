@@ -97,6 +97,7 @@ function attachExtraQueriesFromOptions({originalQuery, options}) {
 }
 
 function extractResourcesIds({resourcesIdsValueORFunction, req}) {
+  if (!resourcesIdsValueORFunction) return null;
   if (typeof resourcesIdsValueORFunction === 'function') {
     return resourcesIdsValueORFunction({req});
   }
@@ -108,6 +109,12 @@ function extractResourcesIds({resourcesIdsValueORFunction, req}) {
   if (Array.isArray(resourcesIdsValueORFunction)) {
     return resourcesIdsValueORFunction;
   }
+
+  if (req.params?._id) {
+    return [req.params._id];
+  }
+
+  return [];
 }
 
 module.exports = {
