@@ -25,9 +25,9 @@ module.exports =
 
       const {
         isCustomPermissions,
-        isAccessAllowed,
+        isAccessAllowed: isAllowedByRole,
         entityPermissionDoesNotExists,
-      } = aclUtils.getEntityAclAndCustomFlag({
+      } = aclUtils.checkAccessFromConstant({
         entityToCheck,
         permissionKey,
         role,
@@ -42,7 +42,20 @@ module.exports =
 
       if (!isAccessAllowed) return next(AuthErrors.unauthorized());
 
-      if (!isCustomPermissions) return next();
+      
+
+      if (!isCustomPermissions) {
+
+        // If is not custom permission, then the user have access by default, but if they provide resourcesIds, then we need to restrict their action to only those provided ids.
+        if (resourcesIds)
+          req.extraQueries = aclUtils.buildIdExtraQuery({
+            resourcesIds,
+            originalExtraQuery: req.extraQueries,
+          });
+        
+        return next();
+      }
+        
 
       const {doc: permissions, error} = await GeneralServices.findOne({
         model: PermissionsModel,
@@ -51,8 +64,8 @@ module.exports =
       if (error) throw error;
       if (!permissions) return next(AuthErrors.unauthorized());
 
-      const {isAllowedAccess, restrictedEntitiesIds} =
-        aclUtils.isCustomAccessAllowed({
+      const {isAccessAllowed: isAllowedByPermissions, restrictedEntitiesIds} =
+        aclUtils.getAccessFromDB({
           permissions,
           entityToCheck,
           permissionKey,
