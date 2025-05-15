@@ -471,7 +471,7 @@ router.patch(
   aclAccessMiddleware({
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'update',
-    extractResourceIds: ({req}) => req.body.ids,
+    resourcesIdsValueORFunction: ({req}) => req.body.ids,
   }),
   catchAsync(EntitiesController.updateManyEntities)
 );
@@ -484,7 +484,7 @@ router.delete(
   aclAccessMiddleware({
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'remove',
-    extractResourceIds: ({req}) => req.body.ids,
+    resourcesIdsValueORFunction: ({req}) => req.body.ids,
   }),
   catchAsync(EntitiesController.deleteManyEntities)
 );

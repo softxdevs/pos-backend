@@ -59,8 +59,11 @@ const getEntityAclAndCustomFlag = ({entityToCheck, permissionKey, role}) => {
   return {isCustomPermissions, isAccessAllowed, entityPermissionDoesNotExists};
 };
 
-function buildIdInQuery({restrictedEntitiesIds}) {
-  return {$in: restrictedEntitiesIds};
+function buildIdExtraQuery({originalExtraQuery, restrictedEntitiesIds}) {
+  return {
+    ...originalExtraQuery,
+    singleActionForAllIds: restrictedEntitiesIds,
+  };
 }
 
 function buildOrganizationQuery({entityToCheck, organizationId}) {
@@ -70,9 +73,13 @@ function buildOrganizationQuery({entityToCheck, organizationId}) {
   };
 }
 
-function attachExtraQueriesFromOptions({query, options}) {
+function attachExtraQueriesFromOptions({originalQuery, options}) {
   const {extraQueries = {}} = options;
-  const {organizationId, entityToCheck, ...otherConditions} = extraQueries;
+  const {organizationId, entityToCheck, singleActionForAllIds} = extraQueries;
+
+  const inIdsArrayQuery = Array.isArray(singleActionForAllIds)
+    ? {_id: {$in: singleActionForAllIds}}
+    : {};
 
   const isUserEntity = entityToCheck === SYSTEM_ENTITIES.users.value;
 
@@ -83,16 +90,31 @@ function attachExtraQueriesFromOptions({query, options}) {
     : null;
 
   return {
-    ...query,
+    ...originalQuery,
     ...organizationQuery,
-    ...otherConditions,
+    ...inIdsArrayQuery,
   };
+}
+
+function extractResourcesIds({resourcesIdsValueORFunction, req}) {
+  if (typeof resourcesIdsValueORFunction === 'function') {
+    return resourcesIdsValueORFunction({req});
+  }
+
+  if (typeof resourcesIdsValueORFunction === 'string') {
+    return [resourcesIdsValueORFunction];
+  }
+
+  if (Array.isArray(resourcesIdsValueORFunction)) {
+    return resourcesIdsValueORFunction;
+  }
 }
 
 module.exports = {
   isCustomAccessAllowed,
   getEntityAclAndCustomFlag,
-  buildIdInQuery,
+  buildIdExtraQuery,
   buildOrganizationQuery,
   attachExtraQueriesFromOptions,
+  extractResourcesIds,
 };

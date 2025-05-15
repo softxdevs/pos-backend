@@ -5,14 +5,18 @@ const {GeneralServices} = require('../services');
 const {aclUtils} = require('../utils');
 
 module.exports =
-  ({permissionKey, entityToCheck, extractResourceIds}) =>
+  ({permissionKey, entityToCheck, resourcesIdsValueORFunction}) =>
   async (req, _, next) => {
     let resourcesIds;
 
     try {
-      if (typeof extractResourceIds === 'function') {
-        resourcesIds = extractResourceIds({req});
+      if (resourcesIdsValueORFunction) {
+        resourcesIds = aclUtils.extractResourcesIds({
+          resourcesIdsValueORFunction,
+          req,
+        });
       }
+
       if (!resourcesIds && req.params._id) {
         resourcesIds = [req.params._id];
       }
@@ -67,8 +71,9 @@ module.exports =
 
       // Add IDs to request for controller filtering
       if (restrictedEntitiesIds)
-        req.extraQueries._id = aclUtils.buildIdInQuery({
+        req.extraQueries = aclUtils.buildIdExtraQuery({
           restrictedEntitiesIds,
+          originalExtraQuery: req.extraQueries,
         });
 
       next();
