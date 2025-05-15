@@ -5,12 +5,7 @@ const {
   EntitiesServices,
   PermissionsServices,
 } = require('../services');
-
-const {
-  GeneralResponsesFactory,
-  MongosFactory,
-  GeneralErrorsFactory,
-} = require('../factories');
+const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const EntitiesModel = require('../models/EntitiesModel');
 const {SYSTEM_ROLES} = require('../constants/usersConstants');
 const {createOptions} = require('../utils');
@@ -92,7 +87,7 @@ module.exports = class EntitiesController {
 
   static async updateManyEntities(req, res, next) {
     const {docs, error, areDocumentsUpdated} =
-      await MongosFactory.findAllAndUpdate({
+      await GeneralServices.findAllAndUpdate({
         data: req.body.data,
         model: EntitiesModel,
         options: createOptions({extraQueries: req.extraQueries}),
@@ -116,7 +111,7 @@ module.exports = class EntitiesController {
 
   static async deleteManyEntities(req, res, next) {
     const {docs, error, areDocumentsDeleted} =
-      await MongosFactory.findAllAndDelete({
+      await GeneralServices.findAllAndDelete({
         model: EntitiesModel,
         options: createOptions({
           extraQueries: req.extraQueries,
