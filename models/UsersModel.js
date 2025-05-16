@@ -6,7 +6,6 @@ const {generalConstant, usersConstants} = require('../constants');
 const {
   softDeleteWithIndexesPlugin,
   hideTimestampsPlugin,
-  lowercaseFieldsPlugin,
   hashPasswordPlugin,
 } = require('./plugins');
 
@@ -25,6 +24,7 @@ const usersSchema = new Schema(
       required: [true, 'User must have a email'],
       minlength: 4,
       maxlength: 255,
+      lowercase: true,
     },
     password: {
       type: String,
@@ -69,9 +69,6 @@ usersSchema.plugin(hideTimestampsPlugin);
 
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
-
-// Use the lowercase fields plugin for email
-usersSchema.plugin(lowercaseFieldsPlugin, {fields: ['email']});
 
 // This plugin will hash the password before saving the user
 usersSchema.plugin(hashPasswordPlugin);
