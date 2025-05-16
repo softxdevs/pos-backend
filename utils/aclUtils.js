@@ -4,7 +4,7 @@ const {
   SYSTEM_ENTITIES,
 } = require('../constants/aclConstants');
 
-const isCustomAccessAllowed = ({
+const checkDynamicPermissions = ({
   permissions,
   entityToCheck,
   permissionKey,
@@ -15,18 +15,18 @@ const isCustomAccessAllowed = ({
   // Case 1: empty access level
   // GET /entities -> accessLevels.entities.view = [] -> User allowed to view some entities, but has no ids
   if (userAccessLevel?.length === 0)
-    return {isAllowedAccess: true, restrictedEntitiesIds: []};
+    return {hasDynamicAccess: true, restrictedEntitiesIds: []};
 
   // Case 2: No access
   // GET /entities -> accessLevels.entities.view = None -> User not allowed to view any entity
   if (userAccessLevel.includes(ACCESS_LEVELS.none))
-    return {isAllowedAccess: false, restrictedEntitiesIds: null};
+    return {hasDynamicAccess: false, restrictedEntitiesIds: null};
 
   // Case 3: Full access
   // GET /entities & resourcesIds = [a, b] -> accessLevels.entities.view = all -> User allowed to view all entities but this request is only for some
   if (userAccessLevel.includes(ACCESS_LEVELS.all))
     return {
-      isAllowedAccess: true,
+      hasDynamicAccess: true,
       restrictedEntitiesIds: resourcesIds?.length ? resourcesIds : null, // Although the user is allowed access to all, however, their request is for specific resources so we restrict them in this request to only these to make sure no action happens on other resources by mistake
     };
 
@@ -36,7 +36,7 @@ const isCustomAccessAllowed = ({
     const allowed = resourcesIds.every((id) => userAccessLevel.includes(id));
 
     return {
-      isAllowedAccess: allowed,
+      hasDynamicAccess: allowed,
       restrictedEntitiesIds: allowed ? resourcesIds : null,
     };
   }
@@ -44,19 +44,19 @@ const isCustomAccessAllowed = ({
   // Case 5: Collection request - return IDs for filtering
   // GET /entities -> accessLevels.entities.view = [a, b, c, d] -> User allowed to view some entities and trying to get all, then they should get access to their 4 allowed ones and nothing else
   return {
-    isAllowedAccess: true,
+    hasDynamicAccess: true,
     restrictedEntitiesIds: userAccessLevel,
   };
 };
 
-const getEntityAclAndCustomFlag = ({entityToCheck, permissionKey, role}) => {
+const checkStaticPermissions = ({entityToCheck, permissionKey, role}) => {
   const entityAcl = ACL_ACTIONS[entityToCheck][permissionKey]; // Get the ACL rule for the given entity and permission key e.g { allowedRoles: [ 'admin' ], isCustom: true }
-  const isAccessAllowed = entityAcl?.allowedRoles.includes(role); // Check if the user's role is allowed for this permission
+  const hasStaticAccess = entityAcl?.allowedRoles.includes(role); // Check if the user's role is allowed for this permission
 
   const isCustomPermissions = !!entityAcl?.isCustom; // Determine if the permission requires custom access logic
   const entityPermissionDoesNotExists = !entityAcl; // Check if the entity permission does not exist
 
-  return {isCustomPermissions, isAccessAllowed, entityPermissionDoesNotExists};
+  return {isCustomPermissions, hasStaticAccess, entityPermissionDoesNotExists};
 };
 
 function buildIdExtraQuery({originalExtraQuery, restrictedEntitiesIds}) {
@@ -102,13 +102,14 @@ function extractResourcesIds({resourcesIdsValueORFunction, req}) {
     return resourcesIdsValueORFunction({req});
   }
 
-  if (typeof resourcesIdsValueORFunction === 'string') {
-    return [resourcesIdsValueORFunction];
-  }
+  // Uncomment this if you want to support string or array as resourcesIdsValueORFunction
+  // if (typeof resourcesIdsValueORFunction === 'string') {
+  //   return [resourcesIdsValueORFunction];
+  // }
 
-  if (Array.isArray(resourcesIdsValueORFunction)) {
-    return resourcesIdsValueORFunction;
-  }
+  // if (Array.isArray(resourcesIdsValueORFunction)) {
+  //   return resourcesIdsValueORFunction;
+  // }
 
   if (req.params?._id) {
     return [req.params._id];
@@ -118,8 +119,8 @@ function extractResourcesIds({resourcesIdsValueORFunction, req}) {
 }
 
 module.exports = {
-  isCustomAccessAllowed,
-  getEntityAclAndCustomFlag,
+  checkDynamicPermissions,
+  checkStaticPermissions,
   buildIdExtraQuery,
   buildOrganizationQuery,
   attachExtraQueriesFromOptions,
