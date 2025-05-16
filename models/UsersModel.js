@@ -73,11 +73,12 @@ usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
 // Use the lowercase fields plugin for email
 usersSchema.plugin(lowercaseFieldsPlugin, {fields: ['email']});
 
+// This plugin will hash the password before saving the user
+usersSchema.plugin(hashPasswordPlugin);
+
 usersSchema.virtual('currentActiveOrganization').get(function () {
   return this?.organizations?.find((org) => org.isActive) || null;
 });
-
-usersSchema.plugin(hashPasswordPlugin);
 
 usersSchema.methods = {
   generateResetToken: function () {
