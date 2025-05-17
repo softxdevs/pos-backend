@@ -1,11 +1,12 @@
 const mongoose = require('mongoose');
 
-const {jwtUtils, passwordsUtils} = require('../utils');
+const {jwtUtils} = require('../utils');
 const {generalConstant, usersConstants} = require('../constants');
 
 const {
   softDeleteWithIndexesPlugin,
   hideTimestampsPlugin,
+  hashPasswordPlugin,
 } = require('./plugins');
 
 const Schema = mongoose.Schema;
@@ -23,6 +24,7 @@ const usersSchema = new Schema(
       required: [true, 'User must have a email'],
       minlength: 4,
       maxlength: 255,
+      lowercase: true,
     },
     password: {
       type: String,
@@ -68,19 +70,11 @@ usersSchema.plugin(hideTimestampsPlugin);
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
 
+// This plugin will hash the password before saving the user
+usersSchema.plugin(hashPasswordPlugin);
+
 usersSchema.virtual('currentActiveOrganization').get(function () {
   return this?.organizations?.find((org) => org.isActive) || null;
-});
-
-usersSchema.pre('save', async function (next) {
-  // Only run this function if password was actually modified
-  if (!this.isModified('password')) return next();
-
-  // Hash the password
-  this.password = await passwordsUtils.saltHashPassword({
-    password: this.password,
-  });
-  next();
 });
 
 usersSchema.methods = {

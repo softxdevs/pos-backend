@@ -130,7 +130,7 @@ module.exports = class UsersController {
       } else {
         // Create a new user if not found
         const {doc, error} = await GeneralServices.create({
-          data: {email, role},
+          data: {email},
           model: UsersModel,
           session,
         });
