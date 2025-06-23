@@ -1,9 +1,9 @@
+require('./instrument');
 const express = require('express');
 const Sentry = require('@sentry/node');
 const bodyParser = require('body-parser');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
-const config = require('config');
 
 const v1 = require('./apiVersions/v1');
 
@@ -20,19 +20,7 @@ const swagger = require('./swagger');
 
 const app = express();
 
-Sentry.init({
-  dsn: config.get('sentryDsn'),
-  integrations: [
-    new Sentry.Integrations.Http({tracing: true}),
-    new Sentry.Integrations.Express({app}),
-  ],
-  tracesSampleRate: 1.0,
-  profilesSampleRate: 1.0,
-  environment: config.get('env'),
-});
-
-app.use(Sentry.Handlers.requestHandler());
-app.use(Sentry.Handlers.tracingHandler());
+Sentry.setupExpressErrorHandler(app);
 
 app.use(express.json());
 
@@ -55,8 +43,6 @@ app.use((req, res, next) => {
 });
 
 app.use(refreshTokenMiddleware);
-
-app.use(Sentry.Handlers.errorHandler());
 
 app.use(errorMiddleware);
 app.use(finalResponseMiddleware);
