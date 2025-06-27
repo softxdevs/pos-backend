@@ -59,6 +59,16 @@ module.exports = class GeneralServices {
     });
   }
 
+  static async findAllAndUpdate({model, query, data, options, session}) {
+    return await MongosFactory.findAllAndUpdate({
+      model,
+      query,
+      data,
+      options,
+      session,
+    });
+  }
+
   static async findOneAndDelete({model, query, options, session}) {
     // query can be for example {_id} , {status: "active
     return await MongosFactory.findOneAndDelete({
@@ -73,6 +83,15 @@ module.exports = class GeneralServices {
     return await MongosFactory.findByIdAndDelete({
       model,
       _id,
+      options,
+      session,
+    });
+  }
+
+  static async findAllAndDelete({model, query, options, session}) {
+    return await MongosFactory.findAllAndDelete({
+      model,
+      query,
       options,
       session,
     });

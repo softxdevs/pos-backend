@@ -5,23 +5,33 @@ const {GeneralServices} = require('../services');
 const {aclUtils} = require('../utils');
 
 module.exports =
-  ({permissionKey, entityToCheck}) =>
+  ({permissionKey, entityToCheck, resourcesIdsValueORFunction}) =>
   async (req, _, next) => {
     try {
+      const resourcesIds = aclUtils.extractResourcesIds({
+        resourcesIdsValueORFunction,
+        req,
+      });
+
       const userId = req.jwtToken.user._id;
 
       const {role, organizationId} =
         req.jwtToken.user.currentActiveOrganization;
 
+      req.extraQueries = aclUtils.buildOrganizationQuery({
+        entityToCheck,
+        organizationId,
+      });
+
       const {
         isCustomPermissions,
-        isAccessAllowed,
+        hasStaticAccess,
         entityPermissionDoesNotExists,
-      } = aclUtils.getEntityAclAndCustomFlag({
+      } = aclUtils.checkStaticPermissions({
         entityToCheck,
         permissionKey,
         role,
-      });
+      }); // Check if the user has static access to the entity (check permissions from the ACL constants)
 
       if (entityPermissionDoesNotExists)
         return next(
@@ -30,9 +40,18 @@ module.exports =
           })
         );
 
-      if (!isAccessAllowed) return next(AuthErrors.unauthorized());
+      if (!hasStaticAccess) return next(AuthErrors.unauthorized());
 
-      if (!isCustomPermissions) return next();
+      if (!isCustomPermissions) {
+        // If is not custom permission, then the user have access by default, but if they provide resourcesIds, then we need to restrict their action to only those provided ids.
+        if (resourcesIds)
+          req.extraQueries = aclUtils.buildIdExtraQuery({
+            restrictedEntitiesIds: resourcesIds,
+            originalExtraQuery: req.extraQueries,
+          });
+
+        return next();
+      }
 
       const {doc: permissions, error} = await GeneralServices.findOne({
         model: PermissionsModel,
@@ -41,14 +60,22 @@ module.exports =
       if (error) throw error;
       if (!permissions) return next(AuthErrors.unauthorized());
 
-      const hasAccess = aclUtils.isCustomAccessAllowed({
-        permissions,
-        entityToCheck,
-        permissionKey,
-        resourceId: req.params._id,
-      });
+      const {hasDynamicAccess, restrictedEntitiesIds} =
+        aclUtils.checkDynamicPermissions({
+          permissions,
+          entityToCheck,
+          permissionKey,
+          resourcesIds,
+        }); // Check if the user has dynamic access to the entity (check permissions from the permissions model)
 
-      if (!hasAccess) return next(AuthErrors.unauthorized());
+      if (!hasDynamicAccess) return next(AuthErrors.unauthorized());
+
+      // Add IDs to request for controller filtering
+      if (restrictedEntitiesIds)
+        req.extraQueries = aclUtils.buildIdExtraQuery({
+          restrictedEntitiesIds,
+          originalExtraQuery: req.extraQueries,
+        });
 
       next();
     } catch (error) {
