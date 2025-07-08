@@ -6,6 +6,8 @@ module.exports = (fn) => async (req, res, next) => {
     await fn(req, res, next);
   } catch (error) {
     logger.error(error);
-    next(GeneralErrorsFactory.internalErr({error}));
+
+    if (error.isKnown) next(error);
+    else next(GeneralErrorsFactory.internalErr({error}));
   }
 };

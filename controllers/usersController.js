@@ -237,7 +237,7 @@ module.exports = class UsersController {
     if (!isSuccessful) throw error;
 
     if (!userToLogin || !userToLogin.password)
-      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+      throw UsersErrorsFactory.wrongEmailOrPasswordErr();
 
     const {
       success,
