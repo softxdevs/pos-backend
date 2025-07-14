@@ -81,7 +81,7 @@ module.exports = class EntitiesController {
         })
       );
     } else {
-      next(GeneralResponsesFactory.notFoundErr());
+      throw GeneralErrorsFactory.notFoundErr();
     }
   }
 
@@ -106,7 +106,7 @@ module.exports = class EntitiesController {
           key: 'entities',
         })
       );
-    else next(GeneralErrorsFactory.notFoundErr());
+    else throw GeneralErrorsFactory.notFoundErr();
   }
 
   static async deleteManyEntities(req, res, next) {
@@ -130,6 +130,6 @@ module.exports = class EntitiesController {
           key: 'entities',
         })
       );
-    else next(GeneralErrorsFactory.notFoundErr());
+    else throw GeneralErrorsFactory.notFoundErr();
   }
 };
