@@ -1,5 +1,6 @@
 const config = require('config');
 const mongoose = require('mongoose');
+const {AppError} = require('../factories');
 
 module.exports.isEnvProd =
   config.get('env') === config.get('envVariables.prod');
@@ -46,4 +47,11 @@ module.exports.convertMongoIdsInQuery = (query = {}) => {
   }
 
   return newQuery;
+};
+
+module.exports.checkErrorType = ({error}) => {
+  const isAppError = error instanceof AppError;
+  const isError = error instanceof Error;
+
+  return {isAppError, isError};
 };

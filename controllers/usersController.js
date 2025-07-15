@@ -28,8 +28,7 @@ module.exports = class UsersController {
 
       if (error) throw error;
 
-      if (existingUser)
-        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+      if (existingUser) throw UsersErrorsFactory.userAlreadyRegisteredErr();
 
       session = await mongoose.startSession();
       session.startTransaction();
@@ -119,7 +118,7 @@ module.exports = class UsersController {
 
       // If the user exists and is already part of the organization, return an error
       if (isUserPartOfCurrentOrganization)
-        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+        throw UsersErrorsFactory.userAlreadyRegisteredErr();
 
       session = await mongoose.startSession();
       session.startTransaction();
@@ -186,14 +185,14 @@ module.exports = class UsersController {
     const token = req.params.token;
 
     const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
+    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
 
     const {doc: user} = await GeneralServices.findOne({
       query: {invitationToken: token},
       model: UsersModel,
     });
 
-    if (!user) return next(UsersErrorsFactory.loginResetTokenErr());
+    if (!user) throw UsersErrorsFactory.loginResetTokenErr();
 
     user.password = password;
     user.firstName = firstName;
@@ -213,7 +212,7 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+    if (!user) throw UsersErrorsFactory.userNotFoundErr();
 
     return next(
       UsersResponsesFactory.singleUserInfoRetrievedRes({
@@ -237,7 +236,7 @@ module.exports = class UsersController {
     if (!isSuccessful) throw error;
 
     if (!userToLogin || !userToLogin.password)
-      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+      throw UsersErrorsFactory.wrongEmailOrPasswordErr();
 
     const {
       success,
@@ -250,11 +249,9 @@ module.exports = class UsersController {
 
     if (!success) throw verificationError;
 
-    if (!isPasswordVerified)
-      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+    if (!isPasswordVerified) throw UsersErrorsFactory.wrongEmailOrPasswordErr();
 
-    if (!userToLogin.isVerified)
-      return next(UsersErrorsFactory.userNotVerifiedErr());
+    if (!userToLogin.isVerified) throw UsersErrorsFactory.userNotVerifiedErr();
 
     userToLogin.password = undefined;
 
@@ -273,7 +270,7 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+    if (!user) throw UsersErrorsFactory.userNotFoundErr();
 
     const resetToken = user.generateResetToken();
     await user.save();
@@ -296,7 +293,7 @@ module.exports = class UsersController {
     const token = req.params.token;
 
     const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
+    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
 
     const resetArgs = {email: decodedToken.email, newPassword, token};
 
@@ -306,8 +303,7 @@ module.exports = class UsersController {
 
     if (error) throw error;
 
-    if (!isDocumentUpdated)
-      return next(UsersErrorsFactory.loginResetTokenUserErr());
+    if (!isDocumentUpdated) throw UsersErrorsFactory.loginResetTokenUserErr();
 
     next(UsersResponsesFactory.passwordResetSuccessfully());
   }
@@ -329,7 +325,7 @@ module.exports = class UsersController {
     const {token} = req.params;
 
     const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
+    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
 
     const {
       success: isUserFound,
@@ -341,8 +337,7 @@ module.exports = class UsersController {
 
     if (!isUserFound) throw error;
 
-    if (user.isVerified)
-      return next(UsersErrorsFactory.userAlreadyVerifiedErr());
+    if (user.isVerified) throw UsersErrorsFactory.userAlreadyVerifiedErr();
 
     const {error: verificationError, isDocumentUpdated} =
       await UsersServices.verifyUser({
@@ -350,7 +345,7 @@ module.exports = class UsersController {
       });
     if (verificationError) throw verificationError;
 
-    if (!isDocumentUpdated)
+    if (isDocumentUpdated)
       return next(UsersResponsesFactory.userVerifiedSuccessfully());
   }
 
@@ -361,8 +356,7 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user?.verificationToken)
-      return next(GeneralErrorsFactory.badRequestErr());
+    if (!user?.verificationToken) throw GeneralErrorsFactory.badRequestErr();
 
     user.generateVerificationToken();
     await user.save();
@@ -388,6 +382,6 @@ module.exports = class UsersController {
           key: 'user',
         })
       );
-    else next(UsersErrorsFactory.userNotFoundErr());
+    else throw UsersErrorsFactory.userNotFoundErr();
   }
 };

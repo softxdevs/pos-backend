@@ -1,12 +1,13 @@
 const config = require('config');
 
-const {AppError} = require('../factories');
-const {jwtUtils} = require('../utils');
+const {jwtUtils, checkErrorType} = require('../utils');
 const {generalConstant} = require('../constants');
 const {getCookieDomain} = require('../utils/urlUtils');
 
 module.exports = (data, req, res, next) => {
-  if (data instanceof AppError) return next(data);
+  const {isAppError, isError} = checkErrorType({error: data});
+
+  if (isError || isAppError) return next(data);
 
   const jwtData = req.jwtToken;
 
