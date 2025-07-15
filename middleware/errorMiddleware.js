@@ -1,9 +1,9 @@
-const {AppError, GeneralErrorsFactory} = require('../factories');
+const {GeneralErrorsFactory} = require('../factories');
+const {checkErrorType} = require('../utils/general');
 const logger = require('./loggerMiddleware');
 
 module.exports = (data, req, res, next) => {
-  const isAppError = data instanceof AppError;
-  const isError = data instanceof Error;
+  const {isAppError, isError} = checkErrorType({error: data});
 
   if (!isAppError && !isError) return next(data);
 
