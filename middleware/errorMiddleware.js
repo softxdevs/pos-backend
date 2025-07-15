@@ -1,8 +1,15 @@
-const {AppError} = require('../factories');
+const {AppError, GeneralErrorsFactory} = require('../factories');
 const logger = require('./loggerMiddleware');
 
 module.exports = (data, req, res, next) => {
-  if (!(data instanceof AppError)) return next(data);
+  const isAppError = data instanceof AppError;
+  const isError = data instanceof Error;
+
+  if (!isAppError && !isError) return next(data);
+
+  logger.error(data);
+
+  if (isError && !isAppError) data = GeneralErrorsFactory.internalErr();
 
   data.statusCode = data.statusCode || 500;
   data.status = data.status ?? 'error';

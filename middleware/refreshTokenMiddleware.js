@@ -6,7 +6,8 @@ const {generalConstant} = require('../constants');
 const {getCookieDomain} = require('../utils/urlUtils');
 
 module.exports = (data, req, res, next) => {
-  if (data instanceof AppError) return next(data);
+  const isError = data instanceof Error || data instanceof AppError;
+  if (isError) return next(data);
 
   const jwtData = req.jwtToken;
 
