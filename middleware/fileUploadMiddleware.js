@@ -63,10 +63,10 @@ module.exports = ({
       if (multiple) {
         if ((!req.files || req.files.length === 0) && require)
           return next(GeneralErrorsFactory.fileNotFoundErr());
-      } else {
-        if (!req.file && require)
-          return next(GeneralErrorsFactory.fileNotFoundErr());
       }
+
+      if (!multiple && !req.file && require)
+        return next(GeneralErrorsFactory.fileNotFoundErr());
 
       // Proceed to the next middleware or controller if the file upload is successful
       next();
