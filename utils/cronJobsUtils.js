@@ -5,6 +5,9 @@ async function createCronJob(timer, action, successMessage, failureMessage) {
   let someJob = new CronJob(timer, async function () {
     try {
       await action();
+
+      // TODO: For development/debugging — replace with logger or remove in production
+      // eslint-disable-next-line no-console
       console.log(`${successMessage} at ${Date()}`);
     } catch (error) {
       logger.error(failureMessage);
@@ -18,6 +21,8 @@ module.exports.setupAwakeJob = async (frequencyInMinutes) => {
   let awakeJob = await createCronJob(
     `*/${frequencyInMinutes} * * * *`,
     async () => {
+      // TODO: Replace with actual GET request to wake the server; remove this log before production
+      // eslint-disable-next-line no-console
       console.log('setup the GET request to wake up the server here');
     },
     `Successfully awaken the service`,

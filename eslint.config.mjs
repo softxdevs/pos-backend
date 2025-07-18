@@ -22,6 +22,8 @@ export default defineConfig([
     plugins: {js, import: importPlugin},
     extends: ['js/recommended'],
     rules: {
+      'no-console': ['error', {allow: ['warn', 'error']}],
+
       // Add new line above comment
       'lines-around-comment': [
         'error',
