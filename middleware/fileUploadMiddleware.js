@@ -1,5 +1,7 @@
-const multer = require('multer');
 const path = require('path');
+
+const multer = require('multer');
+
 const {GeneralErrorsFactory} = require('../factories');
 
 // Define the middleware function that accepts options
@@ -59,9 +61,11 @@ module.exports = ({
         return next(err);
       }
       if (multiple) {
-        if ((!req.files || req.files.length === 0) && require) return next(GeneralErrorsFactory.fileNotFoundErr());
+        if ((!req.files || req.files.length === 0) && require)
+          return next(GeneralErrorsFactory.fileNotFoundErr());
       } else {
-        if (!req.file && require) return next(GeneralErrorsFactory.fileNotFoundErr());
+        if (!req.file && require)
+          return next(GeneralErrorsFactory.fileNotFoundErr());
       }
 
       // Proceed to the next middleware or controller if the file upload is successful

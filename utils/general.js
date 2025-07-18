@@ -1,5 +1,6 @@
 const config = require('config');
 const mongoose = require('mongoose');
+
 const {AppError} = require('../factories');
 
 module.exports.isEnvProd =

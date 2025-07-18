@@ -1,7 +1,7 @@
-import {defineConfig} from 'eslint/config';
-import globals from 'globals';
 import js from '@eslint/js';
+import {defineConfig} from 'eslint/config';
 import importPlugin from 'eslint-plugin-import';
+import globals from 'globals';
 
 export default defineConfig([
   {files: ['**/*.{js,mjs,cjs}']},
@@ -20,9 +20,33 @@ export default defineConfig([
     files: ['**/*.{js,mjs,cjs}'],
     ignores: ['**/*.test.js'],
     plugins: {js, import: importPlugin},
+
     extends: ['js/recommended'],
     rules: {
       'no-console': ['error', {allow: ['warn', 'error']}],
+
+      'import/order': [
+        'error',
+        {
+          groups: [
+            'builtin',
+            'external',
+            'internal',
+            ['parent', 'sibling', 'index'],
+          ],
+          pathGroups: [
+            {pattern: 'react', group: 'external', position: 'before'},
+            {pattern: './**', group: 'internal'},
+            {pattern: '../**', group: 'internal'},
+          ],
+          pathGroupsExcludedImportTypes: ['react'],
+          'newlines-between': 'always-and-inside-groups',
+          alphabetize: {
+            order: 'asc',
+            caseInsensitive: true,
+          },
+        },
+      ],
 
       // Add new line above comment
       'lines-around-comment': [

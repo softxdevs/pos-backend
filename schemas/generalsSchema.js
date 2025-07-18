@@ -1,5 +1,5 @@
-const Yup = require('yup');
 const mongoose = require('mongoose');
+const Yup = require('yup');
 
 module.exports.mongooseIdValidate = (name, required = true) => {
   const schema = Yup.string();

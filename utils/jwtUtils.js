@@ -1,5 +1,6 @@
-const jwt = require('jsonwebtoken');
 const config = require('config');
+const jwt = require('jsonwebtoken');
+
 const {generalConstant} = require('../constants');
 
 module.exports.generateToken = ({payload, expiry}) => {

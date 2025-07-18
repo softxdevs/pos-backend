@@ -1,9 +1,10 @@
 const http = require('http');
-const {Server} = require('socket.io');
-const config = require('config');
 
-const {corsOrigins} = require('./utils');
+const config = require('config');
+const {Server} = require('socket.io');
+
 const {socketJWTMiddleware} = require('./middleware');
+const {corsOrigins} = require('./utils');
 const {sendPrivateSocketMessage} = require('./utils/socketUtils');
 
 module.exports.prepare = (app) => {

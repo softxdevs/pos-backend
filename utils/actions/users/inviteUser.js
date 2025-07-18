@@ -1,4 +1,5 @@
 const config = require('config');
+
 const emailNotificationProcesses = require('../../email/processes');
 
 module.exports = async ({user}) => {

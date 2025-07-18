@@ -1,5 +1,6 @@
-const {USER_ERRORS_TYPES} = require('../../constants/responses/errors/users');
 const AppError = require('./AppError');
+
+const {USER_ERRORS_TYPES} = require('../../constants/responses/errors/users');
 
 module.exports = class UsersErrorsFactory {
   static userAlreadyRegisteredErr() {

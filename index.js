@@ -1,10 +1,9 @@
 require('dotenv').config();
 
 const config = require('config');
-const socket = require('./socket');
 
 const app = require('./app');
-
+const socket = require('./socket');
 const {cronJobsUtils} = require('./utils');
 
 const io = socket.prepare(app); // In case the app doesn't require sockets, you can just comment the following part

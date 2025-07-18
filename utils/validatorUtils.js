@@ -1,5 +1,5 @@
-const Yup = require('yup');
 const mongoose = require('mongoose');
+const Yup = require('yup');
 
 module.exports.validate = async (schema, data) => {
   return await schema

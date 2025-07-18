@@ -1,4 +1,5 @@
 const Yup = require('yup');
+
 const {validatorUtils} = require('../utils');
 
 const commonEntitySchema = {

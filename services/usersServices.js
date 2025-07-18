@@ -1,6 +1,6 @@
 const {MongosFactory} = require('../factories');
-const UsersModel = require('../models/UsersModel');
 const OrganizationsModel = require('../models/OrganizationsModel');
+const UsersModel = require('../models/UsersModel');
 const {passwordsUtils} = require('../utils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 

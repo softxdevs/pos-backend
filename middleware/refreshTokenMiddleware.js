@@ -1,7 +1,7 @@
 const config = require('config');
 
-const {jwtUtils, checkErrorType} = require('../utils');
 const {generalConstant} = require('../constants');
+const {jwtUtils, checkErrorType} = require('../utils');
 const {getCookieDomain} = require('../utils/urlUtils');
 
 module.exports = (data, req, res, next) => {

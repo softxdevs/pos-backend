@@ -1,7 +1,8 @@
+const AppError = require('./AppError');
+
 const {
   GENERAL_ERROR_TYPES,
 } = require('../../constants/responses/errors/general');
-const AppError = require('./AppError');
 
 module.exports = class GeneralErrorsFactory {
   static invalidTokenErr({customMessage} = {}) {

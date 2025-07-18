@@ -1,7 +1,6 @@
 const {AuthErrors, GeneralErrorsFactory} = require('../factories');
 const {PermissionsModel} = require('../models');
 const {GeneralServices} = require('../services');
-
 const {aclUtils} = require('../utils');
 
 module.exports =

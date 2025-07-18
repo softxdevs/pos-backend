@@ -1,13 +1,13 @@
 const mongoose = require('mongoose');
 
-const {jwtUtils} = require('../utils');
-const {generalConstant, usersConstants} = require('../constants');
-
 const {
   softDeleteWithIndexesPlugin,
   hideTimestampsPlugin,
   hashPasswordPlugin,
 } = require('./plugins');
+
+const {generalConstant, usersConstants} = require('../constants');
+const {jwtUtils} = require('../utils');
 
 const Schema = mongoose.Schema;
 
