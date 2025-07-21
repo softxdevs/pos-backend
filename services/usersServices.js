@@ -61,17 +61,17 @@ module.exports = class UsersServices {
   }
 
   static async verifyUserPassword({inputPassword, dbPassword}) {
-    const {success, response, error} = await asyncTryCatch(
-      async () => await passwordsUtils.verify({inputPassword, dbPassword})
-    );
+    const {success, response, error} = await asyncTryCatch({
+      fn: async () => await passwordsUtils.verify({inputPassword, dbPassword}),
+    });
 
     return {success, isPasswordVerified: response, error};
   }
 
   static async resetPassword({resetArgs: {email, newPassword, token}}) {
-    const {response: password} = await asyncTryCatch(async () =>
-      passwordsUtils.saltHashPassword({password: newPassword})
-    );
+    const {response: password} = await asyncTryCatch({
+      fn: async () => passwordsUtils.saltHashPassword({password: newPassword}),
+    });
 
     const query = {email, loginResetToken: token};
     const update = {password, $unset: {loginResetToken: 1}};
@@ -86,7 +86,10 @@ module.exports = class UsersServices {
     return {success, error, isDocumentUpdated, responseObj};
   }
 
-  static async setPermissions({userId, permissions}, session) {
+  static async setPermissions({
+    permissionArgs: {userId, permissions},
+    session,
+  }) {
     const query = {_id: userId};
     const update = {};
 

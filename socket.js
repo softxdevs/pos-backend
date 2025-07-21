@@ -7,7 +7,7 @@ const {socketJWTMiddleware} = require('./middleware');
 const {corsOrigins} = require('./utils');
 const {sendPrivateSocketMessage} = require('./utils/socketUtils');
 
-module.exports.prepare = (app) => {
+module.exports.prepare = ({app}) => {
   const server = http.createServer(app);
 
   const cors = {origin: corsOrigins, credentials: true};

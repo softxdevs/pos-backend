@@ -20,7 +20,7 @@ module.exports = (data, req, res, next) => {
   };
   const token = jwtUtils.generateToken({payload});
   const BASE_URL = config.get('frontendURL');
-  const cookieDomain = getCookieDomain(BASE_URL);
+  const cookieDomain = getCookieDomain({url: BASE_URL});
 
   // Setting cookies
   const cookiesOpts = {

@@ -32,7 +32,7 @@ const options = {
 
 const specs = swaggerJsdoc(options);
 
-module.exports = (app) => {
+module.exports = ({app}) => {
   app.use(
     `${swaggerConstants.apiPrefix}docs`,
     swaggerUi.serve,

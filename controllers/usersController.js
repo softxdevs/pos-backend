@@ -310,7 +310,7 @@ module.exports = class UsersController {
 
   static async logout(req, res, next) {
     const BASE_URL = config.get('frontendURL');
-    const cookieDomain = getCookieDomain(BASE_URL);
+    const cookieDomain = getCookieDomain({url: BASE_URL});
     const cookieName = config.get('tokenVariable');
 
     res.clearCookie(cookieName, {

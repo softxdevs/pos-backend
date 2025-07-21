@@ -12,7 +12,9 @@ module.exports =
       success,
       response: validationResult,
       error,
-    } = await asyncTryCatch(() => validateFunction({data: source, context}));
+    } = await asyncTryCatch({
+      fn: () => validateFunction({data: source, context}),
+    });
 
     if (!success) return res.status(500).send(error);
 

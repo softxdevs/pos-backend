@@ -2,7 +2,7 @@ const CronJob = require('cron').CronJob;
 
 const logger = require('../middleware/loggerMiddleware');
 
-async function createCronJob(timer, action, successMessage, failureMessage) {
+async function createCronJob({timer, action, successMessage, failureMessage}) {
   let someJob = new CronJob(timer, async function () {
     try {
       await action();
@@ -18,17 +18,17 @@ async function createCronJob(timer, action, successMessage, failureMessage) {
   return someJob;
 }
 
-module.exports.setupAwakeJob = async (frequencyInMinutes) => {
-  let awakeJob = await createCronJob(
-    `*/${frequencyInMinutes} * * * *`,
-    async () => {
+module.exports.setupAwakeJob = async ({frequencyInMinutes}) => {
+  let awakeJob = await createCronJob({
+    timer: `*/${frequencyInMinutes} * * * *`,
+    action: async () => {
       // TODO: Replace with actual GET request to wake the server; remove this log before production
       // eslint-disable-next-line no-console
       console.log('setup the GET request to wake up the server here');
     },
-    `Successfully awaken the service`,
-    `Couldn't awake the service`
-  );
+    successMessage: `Successfully awaken the service`,
+    failureMessage: `Couldn't awake the service`,
+  });
 
   awakeJob.start();
 };

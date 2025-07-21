@@ -3,6 +3,8 @@ import {defineConfig} from 'eslint/config';
 import importPlugin from 'eslint-plugin-import';
 import globals from 'globals';
 
+import enforceSingleObjectParam from './eslint-rules/enforceSingleObjectParam.js';
+
 export default defineConfig([
   {files: ['**/*.{js,mjs,cjs}']},
   {files: ['**/*.js'], languageOptions: {sourceType: 'commonjs'}},
@@ -19,7 +21,15 @@ export default defineConfig([
   {
     files: ['**/*.{js,mjs,cjs}'],
     ignores: ['**/*.test.js'],
-    plugins: {js, import: importPlugin},
+    plugins: {
+      js,
+      import: importPlugin,
+      'local-rules': {
+        rules: {
+          'enforce-single-object-param': enforceSingleObjectParam,
+        },
+      },
+    },
 
     extends: ['js/recommended'],
     rules: {
@@ -92,6 +102,22 @@ export default defineConfig([
           reportUsedIgnorePattern: false,
         },
       ],
+
+      'local-rules/enforce-single-object-param': ['error'],
+    },
+  },
+
+  // Disable for middleware only
+  {
+    files: [
+      '**/middleware.js',
+      '**/middleware/**/*.js',
+      '**/controllers.js',
+      '**/controllers/**/*.js',
+      '**/models/plugins/*.js',
+    ],
+    rules: {
+      'local-rules/enforce-single-object-param': 'off',
     },
   },
 ]);
