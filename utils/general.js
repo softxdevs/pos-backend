@@ -1,7 +1,7 @@
 const config = require('config');
 const mongoose = require('mongoose');
 
-const {AppError} = require('../factories');
+const AppError = require('../factories/errors/AppError');
 
 module.exports.isEnvProd =
   config.get('env') === config.get('envVariables.prod');
