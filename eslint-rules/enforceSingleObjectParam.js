@@ -121,7 +121,7 @@ module.exports = {
     }
 
     function check({node}) {
-      if (!node || !node.params) return;
+      if (node?.params) return;
       if (isLikelyCallback({node}) || isConstructor({node})) return;
 
       // Remove `...rest` params from consideration
