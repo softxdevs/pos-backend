@@ -7,7 +7,6 @@ async function createCronJob({timer, action, successMessage, failureMessage}) {
     try {
       await action();
 
-      // TODO: For development/debugging — replace with logger or remove in production
       // eslint-disable-next-line no-console
       console.log(`${successMessage} at ${Date()}`);
     } catch (error) {
@@ -18,16 +17,17 @@ async function createCronJob({timer, action, successMessage, failureMessage}) {
   return someJob;
 }
 
-module.exports.setupAwakeJob = async ({frequencyInMinutes}) => {
-  let awakeJob = await createCronJob({
+// SAMPLE USAGE: Previously used to keep Heroku dynos awake.
+// Not needed in current setup but kept as a reference for setting up cron jobs.
+module.exports.setupCronJobSample = async ({frequencyInMinutes}) => {
+  const awakeJob = await createCronJob({
     timer: `*/${frequencyInMinutes} * * * *`,
     action: async () => {
-      // TODO: Replace with actual GET request to wake the server; remove this log before production
       // eslint-disable-next-line no-console
-      console.log('setup the GET request to wake up the server here');
+      console.log('[Sample Cron] Simulating periodic action');
     },
-    successMessage: `Successfully awaken the service`,
-    failureMessage: `Couldn't awake the service`,
+    successMessage: '[Sample Cron] Action executed successfully',
+    failureMessage: '[Sample Cron] Failed to execute action',
   });
 
   awakeJob.start();
