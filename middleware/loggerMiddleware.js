@@ -1,6 +1,7 @@
-const winston = require('winston');
 const config = require('config');
+const winston = require('winston');
 const Sentry = require('winston-transport-sentry-node').default;
+
 const {isEnvDev} = require('./../utils/general');
 
 const {combine, timestamp, json, errors} = winston.format;

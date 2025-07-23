@@ -1,7 +1,7 @@
 const config = require('config');
 
-const {jwtUtils, checkErrorType} = require('../utils');
 const {generalConstant} = require('../constants');
+const {jwtUtils, checkErrorType} = require('../utils');
 const {getCookieDomain} = require('../utils/urlUtils');
 
 module.exports = (data, req, res, next) => {
@@ -20,7 +20,7 @@ module.exports = (data, req, res, next) => {
   };
   const token = jwtUtils.generateToken({payload});
   const BASE_URL = config.get('frontendURL');
-  const cookieDomain = getCookieDomain(BASE_URL);
+  const cookieDomain = getCookieDomain({url: BASE_URL});
 
   // Setting cookies
   const cookiesOpts = {

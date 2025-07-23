@@ -1,10 +1,11 @@
 const express = require('express');
-const {GeneralController, EntitiesController} = require('../controllers');
-const {catchAsync} = require('../utils');
-const {validatorMiddleware, aclAccessMiddleware} = require('../middleware');
-const {entitiesSchema} = require('../schemas');
-const EntitiesModel = require('../models/EntitiesModel');
+
 const {SYSTEM_ENTITIES} = require('../constants/aclConstants');
+const {GeneralController, EntitiesController} = require('../controllers');
+const {validatorMiddleware, aclAccessMiddleware} = require('../middleware');
+const EntitiesModel = require('../models/EntitiesModel');
+const {entitiesSchema} = require('../schemas');
+const {catchAsync} = require('../utils');
 
 const router = express.Router();
 

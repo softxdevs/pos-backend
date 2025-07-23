@@ -1,8 +1,7 @@
 const config = require('config');
 const mongoose = require('mongoose');
-const {UsersServices, GeneralServices} = require('../services');
-const actions = require('../utils/actions');
-const {jwtUtils, createOptions} = require('../utils');
+
+const {usersConstants, accessConstants} = require('../constants');
 
 const {
   UsersErrorsFactory,
@@ -10,10 +9,11 @@ const {
   UsersResponsesFactory,
   GeneralResponsesFactory,
 } = require('../factories');
-
-const {getCookieDomain} = require('../utils/urlUtils');
 const {PermissionsModel, UsersModel} = require('../models');
-const {usersConstants, accessConstants} = require('../constants');
+const {UsersServices, GeneralServices} = require('../services');
+const {jwtUtils, createOptions} = require('../utils');
+const actions = require('../utils/actions');
+const {getCookieDomain} = require('../utils/urlUtils');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
@@ -310,7 +310,7 @@ module.exports = class UsersController {
 
   static async logout(req, res, next) {
     const BASE_URL = config.get('frontendURL');
-    const cookieDomain = getCookieDomain(BASE_URL);
+    const cookieDomain = getCookieDomain({url: BASE_URL});
     const cookieName = config.get('tokenVariable');
 
     res.clearCookie(cookieName, {

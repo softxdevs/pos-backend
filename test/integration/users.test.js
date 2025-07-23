@@ -22,7 +22,7 @@ describe('Users API testing', () => {
   });
 
   afterAll(async () => {
-    await disconnectMockMongoose(mongoServer);
+    await disconnectMockMongoose({mongoServer});
   });
 
   test('Signup - Success', async () => {

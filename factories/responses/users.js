@@ -1,4 +1,5 @@
 const AppResponse = require('./AppResponse');
+
 const {USER_SUCCESS_TYPES} = require('../../constants/responses/success/users');
 
 module.exports = class UsersResponsesFactory {

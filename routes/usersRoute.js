@@ -1,4 +1,8 @@
 const express = require('express');
+
+const {
+  accessConstants: {SYSTEM_ENTITIES},
+} = require('../constants');
 const {UsersController, GeneralController} = require('../controllers');
 
 const {
@@ -6,13 +10,9 @@ const {
   authMiddleware,
   aclAccessMiddleware,
 } = require('../middleware');
-const {catchAsync} = require('../utils');
-const {usersSchema} = require('../schemas');
-
-const {
-  accessConstants: {SYSTEM_ENTITIES},
-} = require('../constants');
 const {UsersModel} = require('../models');
+const {usersSchema} = require('../schemas');
+const {catchAsync} = require('../utils');
 
 const router = express.Router();
 

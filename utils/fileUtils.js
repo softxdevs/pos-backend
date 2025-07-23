@@ -1,13 +1,13 @@
-const config = require('config');
-
 const {
   S3Client,
   DeleteObjectCommand,
   HeadObjectCommand,
 } = require('@aws-sdk/client-s3');
 const {Upload} = require('@aws-sdk/lib-storage');
-const logger = require('../middleware/loggerMiddleware');
+const config = require('config');
+
 const {FILE_NOT_FOUND} = require('../constants/file');
+const logger = require('../middleware/loggerMiddleware');
 
 const accessKeyId = config.get('awsAccessKey');
 const secretAccessKey = config.get('awsSecretAccessKey');

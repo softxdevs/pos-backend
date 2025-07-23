@@ -1,7 +1,7 @@
-const softDeleteWithIndexesPlugin = require('./softDeleteWithIndexesPlugin');
-const populateFieldsPlugin = require('./populateFieldsPlugin');
-const hideTimestampsPlugin = require('./hideTimestampsPlugin');
 const hashPasswordPlugin = require('./hashPasswordPlugin');
+const hideTimestampsPlugin = require('./hideTimestampsPlugin');
+const populateFieldsPlugin = require('./populateFieldsPlugin');
+const softDeleteWithIndexesPlugin = require('./softDeleteWithIndexesPlugin');
 
 module.exports = {
   softDeleteWithIndexesPlugin,

@@ -31,7 +31,7 @@ module.exports.validateCreateRequest = ({data: user}) => {
     role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES),
   });
 
-  return validatorUtils.validate(schema, user);
+  return validatorUtils.validate({schema, data: user});
 };
 
 module.exports.validateLoginRequest = ({data: user}) => {
@@ -40,27 +40,27 @@ module.exports.validateLoginRequest = ({data: user}) => {
     password: Yup.string().required('Password is required'),
   });
 
-  return validatorUtils.validate(schema, user);
+  return validatorUtils.validate({schema, data: user});
 };
 
 module.exports.validateEmail = ({data}) => {
   const schema = Yup.object().shape({email: commonAuthSchema.email});
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
 
 module.exports.validateResetPasswordRequest = ({data}) => {
   const schema = Yup.object().shape({password: commonAuthSchema.password});
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
 
 module.exports.validateUserIdParams = ({data}) => {
   const schema = Yup.object().shape({
-    _id: validatorUtils.mongooseIdValidate('User'),
+    _id: validatorUtils.mongooseIdValidate({name: 'User'}),
   });
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
 module.exports.validateInviteUserRequest = ({data}) => {
   const schema = Yup.object().shape({
@@ -68,7 +68,7 @@ module.exports.validateInviteUserRequest = ({data}) => {
     role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES).required(),
   });
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
 module.exports.validateVerifyInvitedUserRequest = ({data}) => {
   const schema = Yup.object().shape({
@@ -77,7 +77,7 @@ module.exports.validateVerifyInvitedUserRequest = ({data}) => {
     lastName: commonAuthSchema.lastName,
   });
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
 
 module.exports.validateUpdateUserRequest = ({data}) => {
@@ -86,5 +86,5 @@ module.exports.validateUpdateUserRequest = ({data}) => {
     lastName: commonAuthSchema.lastName,
   });
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
