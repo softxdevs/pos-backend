@@ -27,6 +27,25 @@ module.exports = class GeneralServices {
     });
   }
 
+  static async updateOne({model, query, data, options, session}) {
+    return await MongosFactory.updateOne({
+      model,
+      query,
+      data,
+      options,
+      session,
+    });
+  }
+  static async updateMany({model, query, data, options, session}) {
+    return await MongosFactory.updateMany({
+      model,
+      query,
+      data,
+      options,
+      session,
+    });
+  }
+
   static async findAllByUserId({model, _id, options}) {
     // Method for finding all documents associated with a login user
     let query = {user: _id};
