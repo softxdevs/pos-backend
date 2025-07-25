@@ -631,7 +631,7 @@ module.exports.aggregate = async ({model, pipeline, options = {}}) => {
 };
 
 module.exports.countDocuments = async ({model, query = {}, options = {}}) => {
-  const {includeDeleted} = options;
+  const {includeDeleted} = options || {};
 
   // Merge the extraQueries with the query
   const finalQuery = attachExtraQueriesFromOptions({
