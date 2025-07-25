@@ -56,3 +56,10 @@ module.exports.checkErrorType = ({error}) => {
 
   return {isAppError, isError};
 };
+
+module.exports.generateUrl = ({path, locale, params}) => {
+  const domain = config.get('frontendURL');
+  const url = `${domain}/${locale}/${path}/${params}`;
+
+  return url;
+};

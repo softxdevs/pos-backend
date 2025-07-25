@@ -1,9 +1,12 @@
-const config = require('config');
-
+const {defaultLocale} = require('../../../constants/generalConstant');
 const emailNotificationProcesses = require('../../email/processes');
+const {generateUrl} = require('../../general');
 
 module.exports = async ({user}) => {
-  const domain = config.get('frontendURL');
-  const url = `${domain}/auth/verify-user/${user.invitationToken}`; // this is the link to the frontend where the user will be redirected to verify their account
+  const url = generateUrl({
+    path: 'auth/verify-user',
+    locale: defaultLocale,
+    params: user.invitationToken,
+  });
   await emailNotificationProcesses.inviteUser({user, url});
 };

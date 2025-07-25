@@ -275,15 +275,12 @@ module.exports = class UsersController {
     const resetToken = user.generateResetToken();
     await user.save();
 
-    const domain = config.get('frontendURL');
-    const url = `${domain}/auth/reset/${resetToken}`;
-
-    await actions.users.resetPassword({user, resetUrl: url});
+    const resetUrl = await actions.users.resetPassword({user, resetToken});
 
     next(
       UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully({
         resetToken,
-        resetUrl: url,
+        resetUrl,
       })
     );
   }
