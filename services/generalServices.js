@@ -123,4 +123,10 @@ module.exports = class GeneralServices {
       options,
     });
   }
+  static async countDocuments({model, query}) {
+    return await MongosFactory.countDocuments({
+      model,
+      query,
+    });
+  }
 };

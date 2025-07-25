@@ -629,3 +629,15 @@ module.exports.aggregate = async ({model, pipeline, options = {}}) => {
 
   return {success, docs, error};
 };
+
+module.exports.countDocuments = async ({model, query = {}}) => {
+  const {success, error, response} = await asyncTryCatch({
+    fn: async () => await model.countDocuments(query),
+  });
+
+  return {
+    success,
+    error,
+    count: response,
+  };
+};
