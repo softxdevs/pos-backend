@@ -226,11 +226,16 @@ module.exports = class UsersController {
 
     const {
       success: isSuccessful,
-      user: userToLogin,
+      doc: userToLogin,
       error,
-    } = await UsersServices.getUserByEmail({
-      email: inputData.email,
-      isPasswordRequired: true,
+    } = await GeneralServices.findOne({
+      model: UsersModel,
+      query: {email: inputData.email},
+      options: {
+        fieldsInclusion: {
+          include: ['password', 'organizations'],
+        },
+      },
     });
 
     if (!isSuccessful) throw error;
@@ -280,12 +285,7 @@ module.exports = class UsersController {
 
     await actions.users.resetPassword({user, resetUrl: url});
 
-    next(
-      UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully({
-        resetToken,
-        resetUrl: url,
-      })
-    );
+    next(UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully());
   }
 
   static async resetPassword(req, res, next) {
@@ -352,7 +352,19 @@ module.exports = class UsersController {
   static async regenerateVerifyToken(req, res, next) {
     const {email} = req.body;
 
-    const {success, user, error} = await UsersServices.getUserByEmail({email});
+    const {
+      success,
+      doc: user,
+      error,
+    } = await GeneralServices.findOne({
+      model: UsersModel,
+      query: {email},
+      options: {
+        fieldsInclusion: {
+          include: ['verificationToken'],
+        },
+      },
+    });
 
     if (!success) throw error;
 

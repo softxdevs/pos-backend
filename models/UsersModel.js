@@ -2,8 +2,8 @@ const mongoose = require('mongoose');
 
 const {
   softDeleteWithIndexesPlugin,
-  hideTimestampsPlugin,
   hashPasswordPlugin,
+  showFieldsPlugin,
 } = require('./plugins');
 
 const {generalConstant, usersConstants} = require('../constants');
@@ -30,7 +30,6 @@ const usersSchema = new Schema(
       type: String,
       minlength: 6,
       maxlength: 2048,
-      select: false,
     },
     organizations: [
       {
@@ -64,8 +63,9 @@ const usersSchema = new Schema(
   }
 );
 
-// Use the hide timestamps plugin
-usersSchema.plugin(hideTimestampsPlugin);
+usersSchema.plugin(showFieldsPlugin, {
+  fieldsToShow: ['firstName', 'lastName', 'email', 'isVerified'], // only these will be shown by default
+});
 
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});

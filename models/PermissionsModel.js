@@ -1,13 +1,10 @@
 const mongoose = require('mongoose');
 
-const {
-  hideTimestampsPlugin,
-  softDeleteWithIndexesPlugin,
-} = require('./plugins');
+const {softDeleteWithIndexesPlugin, showFieldsPlugin} = require('./plugins');
 
 const {Schema} = mongoose;
 
-const userAccessLevelSchema = {
+const userAccessLevelSchema = new mongoose.Schema({
   view: {
     type: [String],
     default: [],
@@ -21,9 +18,9 @@ const userAccessLevelSchema = {
     type: [String],
     default: [],
   },
-};
+});
 
-const entitiesAccessLevelSchema = {
+const entitiesAccessLevelSchema = new mongoose.Schema({
   view: {
     type: [String],
     default: [],
@@ -32,7 +29,15 @@ const entitiesAccessLevelSchema = {
     type: [String],
     default: [],
   },
-};
+});
+
+const levelsSchema = new mongoose.Schema({
+  users: userAccessLevelSchema,
+  entities: entitiesAccessLevelSchema,
+
+  // You can add more modules/resources here
+  // e.g. companies: companyAccessLevelSchema,
+});
 
 const permissionsSchema = new Schema(
   {
@@ -45,13 +50,7 @@ const permissionsSchema = new Schema(
       required: true,
       ref: 'Users',
     },
-    levels: {
-      users: userAccessLevelSchema,
-      entities: entitiesAccessLevelSchema,
-
-      // You can add more modules/resources here
-      // e.g. companies: companyAccessLevelSchema,
-    },
+    levels: levelsSchema,
     deletedAt: {
       type: Date,
       default: null,
@@ -65,6 +64,9 @@ const permissionsSchema = new Schema(
 );
 
 permissionsSchema.plugin(softDeleteWithIndexesPlugin);
-permissionsSchema.plugin(hideTimestampsPlugin);
+
+permissionsSchema.plugin(showFieldsPlugin, {
+  fieldsToShow: ['organizationId', 'userId', 'levels'], // only these will be shown by default
+});
 
 module.exports = mongoose.model('Permissions', permissionsSchema);

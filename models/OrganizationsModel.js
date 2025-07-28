@@ -1,9 +1,6 @@
 const mongoose = require('mongoose');
 
-const {
-  hideTimestampsPlugin,
-  softDeleteWithIndexesPlugin,
-} = require('./plugins');
+const {softDeleteWithIndexesPlugin, showFieldsPlugin} = require('./plugins');
 
 const {Schema} = mongoose;
 
@@ -31,6 +28,9 @@ const organizationsSchema = new Schema(
 );
 
 organizationsSchema.plugin(softDeleteWithIndexesPlugin);
-organizationsSchema.plugin(hideTimestampsPlugin);
+
+organizationsSchema.plugin(showFieldsPlugin, {
+  fieldsToShow: ['organizationName', 'creatorId'], // only these will be shown by default
+});
 
 module.exports = mongoose.model('Organizations', organizationsSchema);
