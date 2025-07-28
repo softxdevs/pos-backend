@@ -226,11 +226,10 @@ module.exports = class UsersController {
 
     const {
       success: isSuccessful,
-      doc: userToLogin,
+      user: userToLogin,
       error,
-    } = await GeneralServices.findOne({
-      model: UsersModel,
-      query: {email: inputData.email},
+    } = await UsersServices.getUserByEmail({
+      email: inputData.email,
       options: {
         fieldsInclusion: {
           include: ['password', 'organizations'],
@@ -352,13 +351,8 @@ module.exports = class UsersController {
   static async regenerateVerifyToken(req, res, next) {
     const {email} = req.body;
 
-    const {
-      success,
-      doc: user,
-      error,
-    } = await GeneralServices.findOne({
-      model: UsersModel,
-      query: {email},
+    const {success, user, error} = await UsersServices.getUserByEmail({
+      email,
       options: {
         fieldsInclusion: {
           include: ['verificationToken'],
