@@ -6,6 +6,17 @@ const {isEnvDev} = require('./../utils/general');
 
 const {combine, timestamp, json, errors} = winston.format;
 
+// Custom formatter to handle object-type errors
+const formatErrorObjects = winston.format((logEntry) => {
+  if (logEntry.level !== 'error') return logEntry;
+
+  if (logEntry.response && logEntry.response.body) {
+    logEntry.response = JSON.stringify(logEntry.response.body, null, 2);
+  }
+
+  return logEntry;
+});
+
 const sentryTransport = new Sentry({
   sentry: {
     dsn: config.get('sentryDsn'),
@@ -26,7 +37,12 @@ if (isEnvDev) {
 const logger = winston.createLogger({
   level: 'info',
   exitOnError: false,
-  format: combine(timestamp(), errors({stack: true}), json()),
+  format: combine(
+    timestamp(),
+    errors({stack: true}),
+    formatErrorObjects(),
+    json()
+  ),
   transports: Object.values(transportsObj),
 });
 
