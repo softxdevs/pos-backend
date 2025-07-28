@@ -30,7 +30,7 @@ const organizationsSchema = new Schema(
 organizationsSchema.plugin(softDeleteWithIndexesPlugin);
 
 organizationsSchema.plugin(showFieldsPlugin, {
-  fieldsToShow: ['organizationName', 'creatorId'], // only these will be shown by default
+  fieldsToShow: ['organizationName'], // only these will be shown by default
 });
 
 module.exports = mongoose.model('Organizations', organizationsSchema);
