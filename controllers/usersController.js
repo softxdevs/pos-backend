@@ -88,7 +88,9 @@ module.exports = class UsersController {
 
       await createdUser.save({session});
 
-      await actions.users.verifyUser({user: createdUser});
+      const locale = req.cookies['locale'];
+
+      await actions.users.verifyUser({user: createdUser, locale});
       await session.commitTransaction();
 
       next(UsersResponsesFactory.userRegisteredSuccessfully());
@@ -103,6 +105,7 @@ module.exports = class UsersController {
   static async inviteUser(req, res, next) {
     const {email, role} = req.body;
     const token = req.jwtToken;
+
     const organizationId = token.user.currentActiveOrganization.organizationId;
 
     let session = null;
@@ -167,7 +170,9 @@ module.exports = class UsersController {
 
       await invitedUser.save({session}); // Save user within the session
 
-      await actions.users.inviteUser({user: invitedUser});
+      const locale = req.cookies['locale'];
+
+      await actions.users.inviteUser({user: invitedUser, locale});
 
       await session.commitTransaction(); // Commit the transaction
 
@@ -275,7 +280,13 @@ module.exports = class UsersController {
     const resetToken = user.generateResetToken();
     await user.save();
 
-    const resetUrl = await actions.users.resetPassword({user, resetToken});
+    const locale = req.cookies['locale'];
+
+    const resetUrl = await actions.users.resetPassword({
+      user,
+      resetToken,
+      locale,
+    });
 
     next(
       UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully({

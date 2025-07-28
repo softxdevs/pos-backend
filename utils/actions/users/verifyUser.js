@@ -1,11 +1,10 @@
-const {defaultLocale} = require('../../../constants/generalConstant');
 const emailNotificationProcesses = require('../../email/processes');
 const {generateUrl} = require('../../general');
 
-module.exports = async ({user}) => {
+module.exports = async ({user, locale}) => {
   const verifyUrl = generateUrl({
     path: 'auth/verify',
-    locale: defaultLocale,
+    locale,
     params: user.verificationToken,
   });
   await emailNotificationProcesses.verifyUser({user, verifyUrl});
