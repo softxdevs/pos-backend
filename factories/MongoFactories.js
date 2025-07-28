@@ -629,3 +629,24 @@ module.exports.aggregate = async ({model, pipeline, options = {}}) => {
 
   return {success, docs, error};
 };
+
+module.exports.countDocuments = async ({model, query = {}, options = {}}) => {
+  const {includeDeleted} = options;
+
+  // Merge the extraQueries with the query
+  const finalQuery = attachExtraQueriesFromOptions({
+    originalQuery: query,
+    options,
+  });
+
+  const {success, error, response} = await asyncTryCatch({
+    fn: async () =>
+      await model.countDocuments(finalQuery).setOptions({includeDeleted}),
+  });
+
+  return {
+    success,
+    error,
+    count: response,
+  };
+};
