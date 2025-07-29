@@ -1,7 +1,6 @@
 const config = require('config');
 const mongoose = require('mongoose');
 
-const {defaultLocale} = require('../constants/generalConstant');
 const AppError = require('../factories/errors/AppError');
 
 module.exports.isEnvProd =
@@ -58,9 +57,10 @@ module.exports.checkErrorType = ({error}) => {
   return {isAppError, isError};
 };
 
-module.exports.generateUrl = ({path, locale = defaultLocale, params = ''}) => {
+module.exports.generateUrl = ({path, locale, params}) => {
   const domain = config.get('frontendURL');
-  const url = `${domain}/${locale}/${path}/${params}`;
+  const segments = [domain, locale, path, params].filter(Boolean);
+  const url = segments.join('/');
 
   return url;
 };

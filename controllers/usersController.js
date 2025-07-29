@@ -88,7 +88,7 @@ module.exports = class UsersController {
 
       await createdUser.save({session});
 
-      const locale = req.cookies['locale'];
+      const locale = req.cookies[config.get('locale')];
 
       await actions.users.verifyUser({user: createdUser, locale});
       await session.commitTransaction();
@@ -170,7 +170,7 @@ module.exports = class UsersController {
 
       await invitedUser.save({session}); // Save user within the session
 
-      const locale = req.cookies['locale'];
+      const locale = req.cookies[config.get('locale')];
 
       await actions.users.inviteUser({user: invitedUser, locale});
 
@@ -280,7 +280,7 @@ module.exports = class UsersController {
     const resetToken = user.generateResetToken();
     await user.save();
 
-    const locale = req.cookies['locale'];
+    const locale = req.cookies[config.get('locale')];
 
     const resetUrl = await actions.users.resetPassword({
       user,
