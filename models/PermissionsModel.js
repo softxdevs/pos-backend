@@ -23,7 +23,7 @@ const userAccessLevelSchema = new Schema(
   {_id: false}
 );
 
-const entitiesAccessLevelSchema = Schema(
+const entitiesAccessLevelSchema = new Schema(
   {
     view: {
       type: [String],
