@@ -22,7 +22,6 @@ const options = {
   },
   populateFields: '',
   includeDeleted: false, //Set to true if you want to include soft deleted records by default its value is false
-  select: '', //Pass the fields you want to select or deSelect in the response e.g '-password' etc and its only used in all find queries
   // --------> Find One or Find One and Update Options
   // No specific options for single record find
   // --------> Find Many or Find Many and Update Options
