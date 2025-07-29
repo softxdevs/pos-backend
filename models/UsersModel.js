@@ -9,7 +9,23 @@ const {
 const {generalConstant, usersConstants} = require('../constants');
 const {jwtUtils} = require('../utils');
 
-const Schema = mongoose.Schema;
+const {Schema} = mongoose;
+
+const organizationsSchema = new Schema(
+  {
+    permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
+    },
+    role: {
+      type: String,
+      enum: usersConstants.SYSTEM_ROLES_VALUES,
+    },
+    isActive: {type: Boolean},
+  },
+  {_id: false}
+);
 
 const usersSchema = new Schema(
   {
@@ -33,16 +49,7 @@ const usersSchema = new Schema(
     },
     organizations: [
       {
-        permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
-        organizationId: {
-          type: Schema.Types.ObjectId,
-          ref: 'Organizations',
-        },
-        role: {
-          type: String,
-          enum: usersConstants.SYSTEM_ROLES_VALUES,
-        },
-        isActive: {type: Boolean},
+        type: organizationsSchema,
       },
     ],
     isVerified: {type: Boolean, default: false},
@@ -65,7 +72,7 @@ const usersSchema = new Schema(
 
 usersSchema.plugin(showFieldsPlugin, {
   fieldsToShow: ['firstName', 'lastName', 'email', 'isVerified'], // only these will be shown by default
-});
+}); // Whenever you need to get the currentActiveOrganization to show, then you just need to make sure that the organizations is included in the include fields options. Organizations are not selected by default, so that affect the currentActiveOrganization and they show or hide together
 
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
