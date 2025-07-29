@@ -10,9 +10,11 @@ const {combine, timestamp, json, errors} = winston.format;
 const formatErrorObjects = winston.format((logEntry) => {
   if (logEntry.level !== 'error') return logEntry;
 
-  if (logEntry.response && logEntry.response.body) {
-    logEntry.response = JSON.stringify(logEntry.response.body, null, 2);
-  }
+  if (logEntry.response && logEntry.response.body)
+    logEntry.formattedBody = JSON.stringify(logEntry.response.body, null, 2);
+
+  if (logEntry.response)
+    logEntry.response = JSON.stringify(logEntry.response, null, 2);
 
   return logEntry;
 });
