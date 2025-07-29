@@ -37,6 +37,7 @@ module.exports = class UsersController {
         await UsersServices.createUser({
           data,
           session,
+          optionsInclude: ['organizations'],
         });
 
       if (userCreationError) throw userCreationError;
@@ -110,7 +111,10 @@ module.exports = class UsersController {
 
     try {
       // Check if the user with the given email already exists
-      const {user: existingUser} = await UsersServices.getUserByEmail({email});
+      const {user: existingUser} = await UsersServices.getUserByEmail({
+        email,
+        optionsInclude: ['organizations'],
+      });
 
       const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
         (org) => org.organizationId.toString() === organizationId
@@ -230,7 +234,7 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
-      isPasswordRequired: true,
+      optionsInclude: ['password', 'organizations'],
     });
 
     if (!isSuccessful) throw error;
@@ -280,12 +284,7 @@ module.exports = class UsersController {
 
     await actions.users.resetPassword({user, resetUrl: url});
 
-    next(
-      UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully({
-        resetToken,
-        resetUrl: url,
-      })
-    );
+    next(UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully());
   }
 
   static async resetPassword(req, res, next) {
@@ -352,7 +351,10 @@ module.exports = class UsersController {
   static async regenerateVerifyToken(req, res, next) {
     const {email} = req.body;
 
-    const {success, user, error} = await UsersServices.getUserByEmail({email});
+    const {success, user, error} = await UsersServices.getUserByEmail({
+      email,
+      optionsInclude: ['verificationToken'],
+    });
 
     if (!success) throw error;
 
