@@ -5,7 +5,10 @@ const {passwordsUtils} = require('../utils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
 module.exports = class UsersServices {
-  static async getUserByEmail({email, options}) {
+  static async getUserByEmail({email, optionsInclude}) {
+    const options = {
+      fieldsInclusion: {include: optionsInclude},
+    };
     const query = {email: email.toLowerCase()};
 
     const {
@@ -36,11 +39,12 @@ module.exports = class UsersServices {
     return {success, user, error};
   }
 
-  static async createUser({data, session}) {
+  static async createUser({data, session, options}) {
     const {doc, error, success} = await MongosFactory.create({
       model: UsersModel,
       data,
       session,
+      options,
     });
 
     return {success, user: doc, error};

@@ -37,6 +37,11 @@ module.exports = class UsersController {
         await UsersServices.createUser({
           data,
           session,
+          options: {
+            fieldsInclusion: {
+              include: ['organizations'],
+            },
+          },
         });
 
       if (userCreationError) throw userCreationError;
@@ -110,7 +115,10 @@ module.exports = class UsersController {
 
     try {
       // Check if the user with the given email already exists
-      const {user: existingUser} = await UsersServices.getUserByEmail({email});
+      const {user: existingUser} = await UsersServices.getUserByEmail({
+        email,
+        optionsInclude: ['organizations'],
+      });
 
       const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
         (org) => org.organizationId.toString() === organizationId
@@ -230,11 +238,7 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
-      options: {
-        fieldsInclusion: {
-          include: ['password', 'organizations'],
-        },
-      },
+      optionsInclude: ['password', 'organizations'],
     });
 
     if (!isSuccessful) throw error;
@@ -353,11 +357,7 @@ module.exports = class UsersController {
 
     const {success, user, error} = await UsersServices.getUserByEmail({
       email,
-      options: {
-        fieldsInclusion: {
-          include: ['verificationToken'],
-        },
-      },
+      optionsInclude: ['verificationToken'],
     });
 
     if (!success) throw error;
