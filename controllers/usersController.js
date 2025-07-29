@@ -37,11 +37,7 @@ module.exports = class UsersController {
         await UsersServices.createUser({
           data,
           session,
-          options: {
-            fieldsInclusion: {
-              include: ['organizations'],
-            },
-          },
+          optionsInclude: ['organizations'],
         });
 
       if (userCreationError) throw userCreationError;

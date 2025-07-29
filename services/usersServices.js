@@ -39,7 +39,11 @@ module.exports = class UsersServices {
     return {success, user, error};
   }
 
-  static async createUser({data, session, options}) {
+  static async createUser({data, session, optionsInclude}) {
+    const options = {
+      fieldsInclusion: {include: optionsInclude},
+    };
+
     const {doc, error, success} = await MongosFactory.create({
       model: UsersModel,
       data,
