@@ -19,21 +19,23 @@ const formatErrorObjects = winston.format((logEntry) => {
   return logEntry;
 });
 
-const sentryTransport = new Sentry({
-  sentry: {
-    dsn: config.get('sentryDsn'),
-    environment: config.get('env'),
-    tracesSampleRate: 1.0,
-  },
-  level: 'error',
-});
-
-const transportsObj = {sentry: sentryTransport};
+const transportsObj = {};
 
 if (isEnvDev) {
-  const consoleTransport = new winston.transports.Console({level: 'info'});
+  const consoleTransport = new winston.transports.Console({level: 'silly'});
+
   transportsObj.console = consoleTransport;
-  transportsObj.sentry.level = 'info';
+} else {
+  const sentryTransport = new Sentry({
+    sentry: {
+      dsn: config.get('sentryDsn'),
+      environment: config.get('env'),
+      tracesSampleRate: 1.0,
+    },
+    level: 'info',
+  });
+
+  transportsObj.sentry = sentryTransport;
 }
 
 const logger = winston.createLogger({

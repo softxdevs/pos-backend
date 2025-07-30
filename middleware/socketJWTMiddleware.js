@@ -1,3 +1,4 @@
+const logger = require('./loggerMiddleware');
 const {verifyToken, getToken} = require('../utils/jwtUtils');
 
 module.exports = (socket, next) => {
@@ -12,6 +13,6 @@ module.exports = (socket, next) => {
     next();
   } else {
     // eslint-disable-next-line no-console
-    console.log('Socket cannot be authenticated');
+    logger.error('Socket cannot be authenticated');
   }
 };
