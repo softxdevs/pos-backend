@@ -13,8 +13,6 @@ if (isMainThread) {
   mongoose.connect(config.get(`mongoUri`));
   conn = mongoose.connection;
 
-  // TODO: Useful during development or boilerplate setup.
-  // You may want to remove or replace these logs in production with a proper logger.
   conn.on('error', () => logger.error('MongoDB connection error'));
 
   conn.on('open', () => logger.info('Connected to MongoDB'));
