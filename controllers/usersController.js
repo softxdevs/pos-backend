@@ -233,4 +233,20 @@ module.exports = class UsersController {
       );
     else next(UsersErrorsFactory.userNotFoundErr());
   }
+
+  static async updateUserLanguage(req, res, next) {
+    const userId = req.jwtToken.user._id;
+    const {language} = req.body;
+
+    const updateArgs = {userId, language};
+    const {success, user, error} = await UsersServices.updateUserLanguage({
+      updateArgs,
+    });
+
+    if (!success) throw error;
+
+    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+
+    next(UsersResponsesFactory.languageUpdatedSuccessfully({user}));
+  }
 };

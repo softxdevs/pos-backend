@@ -33,6 +33,11 @@ const usersSchema = new Schema(
       type: String,
       enum: usersConstants.SYSTEM_ROLES_VALUES,
     },
+    language: {
+      type: String,
+      enum: ['en', 'ar'], // Add more languages as needed: 'fr', 'es', 'de', etc.
+      default: 'en', // Default language for new users and when field is missing
+    },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     loginResetToken: {type: String},

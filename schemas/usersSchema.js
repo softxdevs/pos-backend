@@ -55,9 +55,19 @@ module.exports.validateResetPasswordRequest = ({data}) => {
   return validatorUtils.validate(schema, data);
 };
 
-module.exports.validateUserIdParams = (data) => {
+module.exports.validateUserIdParams = ({data}) => {
   const schema = Yup.object().shape({
     id: validatorUtils.mongooseIdValidate('User'),
+  });
+
+  return validatorUtils.validate(schema, data);
+};
+
+module.exports.validateLanguage = ({data}) => {
+  const schema = Yup.object().shape({
+    language: Yup.string()
+      .required('Language is required')
+      .oneOf(['en', 'nl'], 'Language must be a valid language code'),
   });
 
   return validatorUtils.validate(schema, data);
