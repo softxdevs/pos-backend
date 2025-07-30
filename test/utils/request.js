@@ -1,9 +1,9 @@
-const config = require('config');
 const request = require('supertest');
 
 const app = require('../../app');
+const {getTokenHeaderName} = require('../../utils/getTokenHeaderUtils');
 
-const tokenVariable = config.get('tokenVariable');
+const tokenVariable = getTokenHeaderName();
 
 function extractTokenFromCookies({cookies}) {
   if (!cookies) return null;

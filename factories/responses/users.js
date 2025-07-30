@@ -81,4 +81,12 @@ module.exports = class UsersResponsesFactory {
       body: {type: USER_SUCCESS_TYPES.verificationEmailSentSuccessfully.value},
     });
   }
+
+  static languageUpdatedSuccessfully() {
+    return new AppResponse({
+      message: 'Language updated successfully',
+      statusCode: 200,
+      body: {type: USER_SUCCESS_TYPES.languageUpdatedSuccessfully.value},
+    });
+  }
 };

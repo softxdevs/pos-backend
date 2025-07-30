@@ -1197,6 +1197,154 @@ router.delete(
 
 /**
  * @swagger
+ * /api/v1/users/language:
+ *   patch:
+ *     tags:
+ *       - Users
+ *     description: Updates the language preference for the authenticated user
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               language:
+ *                 type: string
+ *                 description: Language code for the user's preferred language
+ *                 example: "en"
+ *     responses:
+ *       200:
+ *         description: Language updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating successful language update
+ *                   example: "Language updated successfully"
+ *                 body:
+ *                   type: object
+ *                   properties:
+ *                     user:
+ *                       type: object
+ *                       properties:
+ *                         _id:
+ *                           type: string
+ *                           description: Unique identifier of the user
+ *                           example: "687e2ed39bed636f04602a20"
+ *                         firstName:
+ *                           type: string
+ *                           description: First name of the user
+ *                           example: "Ahmad"
+ *                         lastName:
+ *                           type: string
+ *                           description: Last name of the user
+ *                           example: "Zahid"
+ *                         email:
+ *                           type: string
+ *                           description: Email address of the user
+ *                           example: "ahmadzahid2256@gmail.com"
+ *                         isVerified:
+ *                           type: boolean
+ *                           description: Whether the user's email is verified
+ *                           example: true
+ *                         deletedAt:
+ *                           type: string
+ *                           nullable: true
+ *                           description: Deletion timestamp (null if not deleted)
+ *                           example: null
+ *                         verificationToken:
+ *                           type: string
+ *                           description: JWT token for user verification
+ *                           example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2ODdlMmVkMzliZWQ2MzZmMDQ2MDJhMjAiLCJlbWFpbCI6ImFobWFkemFoaWQyMjU2QGdtYWlsLmNvbSIsImlhdCI6MTc1MzA5OTk4NywiZXhwIjoxNzUzMTAzNTg3fQ.xZdcfEoAibhqeoLZUwM7WtgG3P_AF4H2z2Z4yQXsopI"
+ *                         language:
+ *                           type: string
+ *                           description: Updated language preference of the user
+ *                           example: "en"
+ *                         organizationId:
+ *                           type: string
+ *                           nullable: true
+ *                           description: Organization ID (null if not associated with any organization)
+ *                           example: null
+ *                     type:
+ *                       type: string
+ *                       description: Type of operation performed
+ *                       example: "LANGUAGE_UPDATED_SUCCESSFULLY"
+ *       400:
+ *         description: Bad Request - Language is required or invalid request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Language is required"
+ *                 error:
+ *                   type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       description: Error type
+ *                       example: "BAD_REQUEST"
+ *       401:
+ *         description: Unauthorized - User not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Unauthorized access"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
+router.patch(
+  '/language',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateLanguage,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.updateUserLanguage)
+);
+
+/**
+ * @swagger
  * /api/v1/users/{id}:
  *   patch:
  *     tags:

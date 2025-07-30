@@ -1,7 +1,7 @@
 const config = require('config');
 const mongoose = require('mongoose');
 
-const {defaultLocale} = require('../constants/generalConstant');
+const {DEFAULT_LANGUAGE} = require('../constants/usersConstants');
 const AppError = require('../factories/errors/AppError');
 
 module.exports.isEnvProd =
@@ -60,7 +60,7 @@ module.exports.checkErrorType = ({error}) => {
 
 module.exports.generateUrl = ({
   path = '',
-  locale = defaultLocale,
+  locale = DEFAULT_LANGUAGE,
   params = '',
 }) => {
   const domain = config.get('frontendURL');
@@ -71,5 +71,9 @@ module.exports.generateUrl = ({
 };
 
 module.exports.getLocaleFromCookie = ({req}) => {
-  return req?.cookies?.[config.get('locale')] || undefined;
+  return (
+    req?.jwtToken?.user?.language ||
+    req?.cookies?.[config.get('locale')] ||
+    DEFAULT_LANGUAGE
+  );
 };

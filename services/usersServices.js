@@ -146,4 +146,17 @@ module.exports = class UsersServices {
 
     return {error, isDocumentUpdated, responseObj, success};
   }
+
+  static async updateUserLanguage({updateArgs: {userId, language}}) {
+    const query = {_id: userId};
+    const update = {language};
+
+    const {success, error} = await MongosFactory.updateOne({
+      model: UsersModel,
+      query,
+      data: update,
+    });
+
+    return {success, error};
+  }
 };

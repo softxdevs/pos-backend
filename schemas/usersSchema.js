@@ -88,3 +88,16 @@ module.exports.validateUpdateUserRequest = ({data}) => {
 
   return validatorUtils.validate({schema, data});
 };
+
+module.exports.validateLanguage = ({data}) => {
+  const schema = Yup.object().shape({
+    language: Yup.string()
+      .required('Language is required')
+      .oneOf(
+        usersConstants.LANGUAGES_VALUES,
+        'Language must be a valid language code'
+      ),
+  });
+
+  return validatorUtils.validate({schema, data});
+};

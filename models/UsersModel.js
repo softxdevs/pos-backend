@@ -52,6 +52,15 @@ const usersSchema = new Schema(
         type: organizationsSchema,
       },
     ],
+    role: {
+      type: String,
+      enum: usersConstants.SYSTEM_ROLES_VALUES,
+    },
+    language: {
+      type: String,
+      enum: usersConstants.LANGUAGES_VALUES,
+      default: usersConstants.DEFAULT_LANGUAGE,
+    },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     invitationToken: {type: String},
@@ -71,7 +80,7 @@ const usersSchema = new Schema(
 );
 
 usersSchema.plugin(showFieldsPlugin, {
-  fieldsToShow: ['firstName', 'lastName', 'email', 'isVerified'], // only these will be shown by default
+  fieldsToShow: ['firstName', 'lastName', 'email', 'isVerified', 'language'], // only these will be shown by default
 }); // Whenever you need to get the currentActiveOrganization to show, then you just need to make sure that the organizations is included in the include fields options. Organizations are not selected by default, so that affect the currentActiveOrganization and they show or hide together
 
 // Use the soft delete plugin

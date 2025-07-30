@@ -13,6 +13,7 @@ const {PermissionsModel, UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
 const {jwtUtils, createOptions, getLocaleFromCookie} = require('../utils');
 const actions = require('../utils/actions');
+const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const {getCookieDomain} = require('../utils/urlUtils');
 
 module.exports = class UsersController {
@@ -141,6 +142,9 @@ module.exports = class UsersController {
           data: {email},
           model: UsersModel,
           session,
+          options: {
+            fieldsInclusion: {include: ['organizations']},
+          },
         });
 
         if (error) throw error;
@@ -293,7 +297,6 @@ module.exports = class UsersController {
       locale: getLocaleFromCookie({req}),
     });
 
-
     next(UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully());
   }
 
@@ -320,7 +323,7 @@ module.exports = class UsersController {
   static async logout(req, res, next) {
     const BASE_URL = config.get('frontendURL');
     const cookieDomain = getCookieDomain({url: BASE_URL});
-    const cookieName = config.get('tokenVariable');
+    const cookieName = getTokenHeaderName();
 
     res.clearCookie(cookieName, {
       domain: cookieDomain,
@@ -395,5 +398,20 @@ module.exports = class UsersController {
         })
       );
     else throw UsersErrorsFactory.userNotFoundErr();
+  }
+
+  static async updateUserLanguage(req, res, next) {
+    const userId = req.jwtToken.user._id;
+    const {language} = req.body;
+
+    const updateArgs = {userId, language};
+
+    const {success, error} = await UsersServices.updateUserLanguage({
+      updateArgs,
+    });
+
+    if (!success) throw error;
+
+    next(UsersResponsesFactory.languageUpdatedSuccessfully());
   }
 };
