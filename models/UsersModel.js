@@ -35,8 +35,8 @@ const usersSchema = new Schema(
     },
     language: {
       type: String,
-      enum: ['en', 'ar'], // Add more languages as needed: 'fr', 'es', 'de', etc.
-      default: 'en', // Default language for new users and when field is missing
+      enum: usersConstants.LANGUAGES_VALUES,
+      default: usersConstants.DEFAULT_LANGUAGE,
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
