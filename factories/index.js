@@ -1,6 +1,6 @@
 const ErrorsFactory = require('./errors');
-const ResponsesFactory = require('./responses');
 const MongosFactory = require('./MongoFactories');
+const ResponsesFactory = require('./responses');
 
 module.exports = {
   ...ErrorsFactory,

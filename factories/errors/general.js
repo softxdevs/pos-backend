@@ -1,7 +1,8 @@
+const AppError = require('./AppError');
+
 const {
   GENERAL_ERROR_TYPES,
 } = require('../../constants/responses/errors/general');
-const AppError = require('./AppError');
 
 module.exports = class GeneralErrorsFactory {
   static invalidTokenErr({customMessage} = {}) {
@@ -31,6 +32,7 @@ module.exports = class GeneralErrorsFactory {
     return new AppError({
       message: customMessage || 'Something went wrong',
       statusCode: statusCode || 500,
+      submitToSentry: true,
       error: {type: GENERAL_ERROR_TYPES.internalError.value},
     });
   }

@@ -1,6 +1,10 @@
 const {isMainThread} = require('worker_threads');
-const mongoose = require('mongoose');
+
 const config = require('config');
+
+const mongoose = require('mongoose');
+
+const logger = require('../middleware/loggerMiddleware');
 
 let conn;
 
@@ -8,8 +12,10 @@ if (isMainThread) {
   mongoose.Promise = global.Promise;
   mongoose.connect(config.get(`mongoUri`));
   conn = mongoose.connection;
-  conn.on('error', () => console.log('connection error'));
-  conn.on('open', () => console.log('Connected to MongoDB'));
+
+  conn.on('error', () => logger.error('MongoDB connection error'));
+
+  conn.on('open', () => logger.info('Connected to MongoDB'));
 }
 
 module.exports = conn;

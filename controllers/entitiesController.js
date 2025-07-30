@@ -1,13 +1,14 @@
 const mongoose = require('mongoose');
 
+const {SYSTEM_ROLES} = require('../constants/usersConstants');
+const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
+const EntitiesModel = require('../models/EntitiesModel');
+
 const {
   GeneralServices,
   EntitiesServices,
   PermissionsServices,
 } = require('../services');
-const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
-const EntitiesModel = require('../models/EntitiesModel');
-const {SYSTEM_ROLES} = require('../constants/usersConstants');
 const {createOptions} = require('../utils');
 
 const checkIsRoleAdmin = ({role}) => role === SYSTEM_ROLES.admin.value;
@@ -81,7 +82,7 @@ module.exports = class EntitiesController {
         })
       );
     } else {
-      next(GeneralResponsesFactory.notFoundErr());
+      throw GeneralErrorsFactory.notFoundErr();
     }
   }
 
@@ -106,7 +107,7 @@ module.exports = class EntitiesController {
           key: 'entities',
         })
       );
-    else next(GeneralErrorsFactory.notFoundErr());
+    else throw GeneralErrorsFactory.notFoundErr();
   }
 
   static async deleteManyEntities(req, res, next) {
@@ -130,6 +131,6 @@ module.exports = class EntitiesController {
           key: 'entities',
         })
       );
-    else next(GeneralErrorsFactory.notFoundErr());
+    else throw GeneralErrorsFactory.notFoundErr();
   }
 };

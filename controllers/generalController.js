@@ -34,7 +34,7 @@ module.exports = class GeneralController {
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
         );
       } else {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       }
     };
   }
@@ -54,7 +54,7 @@ module.exports = class GeneralController {
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
         );
       } else {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       }
     };
   }
@@ -75,7 +75,7 @@ module.exports = class GeneralController {
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
         );
       } else {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       }
     };
   }
@@ -93,7 +93,7 @@ module.exports = class GeneralController {
       });
       if (!success) throw error;
       if (!doc) {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       } else {
         next(GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc, key}));
       }
@@ -113,7 +113,7 @@ module.exports = class GeneralController {
       if (!success) throw error;
 
       if (!doc) {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       } else {
         next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
       }
@@ -133,7 +133,7 @@ module.exports = class GeneralController {
       if (!success) throw error;
 
       if (!doc) {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       } else {
         next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
       }

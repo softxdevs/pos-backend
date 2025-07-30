@@ -1,15 +1,15 @@
 const authMiddleware = require(`./authMiddleware`);
 const validatorMiddleware = require(`./validatorMiddleware`);
 const errorMiddleware = require(`./errorMiddleware`);
-const refreshTokenMiddleware = require('./refreshTokenMiddleware');
-const finalResponseMiddleware = require('./finalResponseMiddleware');
-const loggerMiddleware = require('./loggerMiddleware');
 const accessMiddleware = require('./accessMiddleware');
-const preparedObjectMiddleware = require('./preparedObjectMiddleware');
+const aclAccessMiddleware = require('./aclAccessMiddleware');
 const ddosProtectionMiddleware = require('./ddosProtectionMiddleware');
 const fileUploadMiddleware = require('./fileUploadMiddleware');
+const finalResponseMiddleware = require('./finalResponseMiddleware');
+const loggerMiddleware = require('./loggerMiddleware');
+const preparedObjectMiddleware = require('./preparedObjectMiddleware');
+const refreshTokenMiddleware = require('./refreshTokenMiddleware');
 const socketJWTMiddleware = require('./socketJWTMiddleware');
-const aclAccessMiddleware = require('./aclAccessMiddleware');
 
 module.exports = {
   authMiddleware,

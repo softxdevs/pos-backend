@@ -6,11 +6,11 @@ const SYSTEM_ENTITIES = {
   entities: {value: 'entities'},
 };
 
-const extractValues = (obj) =>
+const extractValues = ({obj}) =>
   Object.fromEntries(Object.entries(obj).map(([key, obj]) => [key, obj.value]));
 
-const {users, organization, entities} = extractValues(SYSTEM_ENTITIES);
-const {admin, employee} = extractValues(SYSTEM_ROLES);
+const {users, organization, entities} = extractValues({obj: SYSTEM_ENTITIES});
+const {admin, employee} = extractValues({obj: SYSTEM_ROLES});
 
 const ACL_ACTIONS = {
   [users]: {

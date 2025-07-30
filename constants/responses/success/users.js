@@ -26,4 +26,7 @@ module.exports.USER_SUCCESS_TYPES = {
   verificationEmailSentSuccessfully: {
     value: 'VERIFICATION_EMAIL_SENT_SUCCESSFULLY',
   },
+  languageUpdatedSuccessfully: {
+    value: 'LANGUAGE_UPDATED_SUCCESSFULLY',
+  },
 };

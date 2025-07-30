@@ -1,12 +1,14 @@
 const config = require('config');
 
-const {AppError} = require('../factories');
-const {jwtUtils} = require('../utils');
 const {generalConstant} = require('../constants');
+const {jwtUtils, checkErrorType} = require('../utils');
+const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const {getCookieDomain} = require('../utils/urlUtils');
 
 module.exports = (data, req, res, next) => {
-  if (data instanceof AppError) return next(data);
+  const {isAppError, isError} = checkErrorType({error: data});
+
+  if (isError || isAppError) return next(data);
 
   const jwtData = req.jwtToken;
 
@@ -19,7 +21,7 @@ module.exports = (data, req, res, next) => {
   };
   const token = jwtUtils.generateToken({payload});
   const BASE_URL = config.get('frontendURL');
-  const cookieDomain = getCookieDomain(BASE_URL);
+  const cookieDomain = getCookieDomain({url: BASE_URL});
 
   // Setting cookies
   const cookiesOpts = {
@@ -29,7 +31,7 @@ module.exports = (data, req, res, next) => {
     maxAge: generalConstant.cookieExpirationTime,
     domain: cookieDomain,
   };
-  res.cookie(config.get('tokenVariable'), token, cookiesOpts);
+  res.cookie(getTokenHeaderName(), token, cookiesOpts);
 
   delete data.body.isLoginRequest; // This is only used for creating jwt, no need to send it to the client
 

@@ -7,6 +7,8 @@
     "test": "test"
   },
   "tokenVariable": "x-auth-token",
+  "projectName": "desolint-backend",
+  "locale": "NEXTJS_LOCALE",
   "awakeJobFrequencyInMinutes": "10",
   "windowSizeInMinutes": 1,
   "maxRequestsAllowed": 30,

@@ -1,7 +1,8 @@
-const swaggerUi = require('swagger-ui-express');
 const swaggerJsdoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
+
 const swaggerConstants = require('./constants/swaggerConstants');
-const config = require('config');
+const {getTokenHeaderName} = require('./utils/getTokenHeaderUtils');
 
 const options = {
   definition: {
@@ -16,7 +17,7 @@ const options = {
         cookieAuth: {
           type: 'apiKey',
           in: 'cookie',
-          name: config.get('tokenVariable'),
+          name: getTokenHeaderName(),
         },
       },
     },
@@ -31,6 +32,10 @@ const options = {
 
 const specs = swaggerJsdoc(options);
 
-module.exports = (app) => {
-  app.use(`${swaggerConstants.apiPrefix}docs`, swaggerUi.serve, swaggerUi.setup(specs));
+module.exports = ({app}) => {
+  app.use(
+    `${swaggerConstants.apiPrefix}docs`,
+    swaggerUi.serve,
+    swaggerUi.setup(specs)
+  );
 };

@@ -1,27 +1,35 @@
 const http = require('http');
-const {Server} = require('socket.io');
+
 const config = require('config');
 
+const {socketJWTMiddleware, logger} = require('./middleware');
+
+const {setSocket} = require('./socketInstance');
+
 const {corsOrigins} = require('./utils');
-const {socketJWTMiddleware} = require('./middleware');
+
 const {sendPrivateSocketMessage} = require('./utils/socketUtils');
 
-module.exports.prepare = (app) => {
+module.exports.prepare = ({app}) => {
   const server = http.createServer(app);
 
   const cors = {origin: corsOrigins, credentials: true};
 
-  const io = new Server(server, {
-    cors,
+  const io = setSocket({
+    server,
+    options: {
+      cors,
+    },
   });
+
   io.use(socketJWTMiddleware);
 
   if (config.get('env') !== config.get('envVariables.test')) {
     const PORT = config.get('port') || 3001;
 
-    server.listen(PORT, () =>
-      console.log(`Server is listening on port ${PORT}`)
-    );
+    server.listen(PORT, () => {
+      logger.info(`Server is listening on port ${PORT}`);
+    });
   }
 
   io.on('connection', (socket) => {

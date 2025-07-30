@@ -1,4 +1,5 @@
 const AppResponse = require('./AppResponse');
+
 const {USER_SUCCESS_TYPES} = require('../../constants/responses/success/users');
 
 module.exports = class UsersResponsesFactory {
@@ -39,13 +40,11 @@ module.exports = class UsersResponsesFactory {
     });
   }
 
-  static resetPasswordLinkGeneratedSuccessfully({resetToken, resetUrl}) {
+  static resetPasswordLinkGeneratedSuccessfully() {
     return new AppResponse({
       message: 'Reset password link sent successfully',
       statusCode: 200,
       body: {
-        resetToken,
-        resetUrl,
         type: USER_SUCCESS_TYPES.resetPasswordLinkGeneratedSuccessfully.value,
       },
     });
@@ -80,6 +79,14 @@ module.exports = class UsersResponsesFactory {
       statusCode: 200,
       message: 'Email Verification sent successfully',
       body: {type: USER_SUCCESS_TYPES.verificationEmailSentSuccessfully.value},
+    });
+  }
+
+  static languageUpdatedSuccessfully() {
+    return new AppResponse({
+      message: 'Language updated successfully',
+      statusCode: 200,
+      body: {type: USER_SUCCESS_TYPES.languageUpdatedSuccessfully.value},
     });
   }
 };

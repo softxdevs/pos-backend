@@ -1,15 +1,31 @@
 const mongoose = require('mongoose');
 
-const {jwtUtils} = require('../utils');
-const {generalConstant, usersConstants} = require('../constants');
-
 const {
   softDeleteWithIndexesPlugin,
-  hideTimestampsPlugin,
   hashPasswordPlugin,
+  showFieldsPlugin,
 } = require('./plugins');
 
-const Schema = mongoose.Schema;
+const {generalConstant, usersConstants} = require('../constants');
+const {jwtUtils} = require('../utils');
+
+const {Schema} = mongoose;
+
+const organizationsSchema = new Schema(
+  {
+    permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
+    },
+    role: {
+      type: String,
+      enum: usersConstants.SYSTEM_ROLES_VALUES,
+    },
+    isActive: {type: Boolean},
+  },
+  {_id: false}
+);
 
 const usersSchema = new Schema(
   {
@@ -30,22 +46,21 @@ const usersSchema = new Schema(
       type: String,
       minlength: 6,
       maxlength: 2048,
-      select: false,
     },
     organizations: [
       {
-        permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
-        organizationId: {
-          type: Schema.Types.ObjectId,
-          ref: 'Organizations',
-        },
-        role: {
-          type: String,
-          enum: usersConstants.SYSTEM_ROLES_VALUES,
-        },
-        isActive: {type: Boolean},
+        type: organizationsSchema,
       },
     ],
+    role: {
+      type: String,
+      enum: usersConstants.SYSTEM_ROLES_VALUES,
+    },
+    language: {
+      type: String,
+      enum: usersConstants.LANGUAGES_VALUES,
+      default: usersConstants.DEFAULT_LANGUAGE,
+    },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
     invitationToken: {type: String},
@@ -64,8 +79,9 @@ const usersSchema = new Schema(
   }
 );
 
-// Use the hide timestamps plugin
-usersSchema.plugin(hideTimestampsPlugin);
+usersSchema.plugin(showFieldsPlugin, {
+  fieldsToShow: ['firstName', 'lastName', 'email', 'isVerified', 'language'], // only these will be shown by default
+}); // Whenever you need to get the currentActiveOrganization to show, then you just need to make sure that the organizations is included in the include fields options. Organizations are not selected by default, so that affect the currentActiveOrganization and they show or hide together
 
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});

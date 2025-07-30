@@ -1,11 +1,13 @@
 const CronJob = require('cron').CronJob;
+
 const logger = require('../middleware/loggerMiddleware');
 
-async function createCronJob(timer, action, successMessage, failureMessage) {
+async function createCronJob({timer, action, successMessage, failureMessage}) {
   let someJob = new CronJob(timer, async function () {
     try {
       await action();
-      console.log(`${successMessage} at ${Date()}`);
+
+      logger.info(`${successMessage} at ${Date()}`);
     } catch (error) {
       logger.error(failureMessage);
     }
@@ -14,15 +16,17 @@ async function createCronJob(timer, action, successMessage, failureMessage) {
   return someJob;
 }
 
-module.exports.setupAwakeJob = async (frequencyInMinutes) => {
-  let awakeJob = await createCronJob(
-    `*/${frequencyInMinutes} * * * *`,
-    async () => {
-      console.log('setup the GET request to wake up the server here');
+// SAMPLE USAGE: Previously used to keep Heroku dynos awake.
+// Not needed in current setup but kept as a reference for setting up cron jobs.
+module.exports.setupCronJobSample = async ({frequencyInMinutes}) => {
+  const awakeJob = await createCronJob({
+    timer: `*/${frequencyInMinutes} * * * *`,
+    action: async () => {
+      logger.info('[Sample Cron] Simulating periodic action');
     },
-    `Successfully awaken the service`,
-    `Couldn't awake the service`
-  );
+    successMessage: '[Sample Cron] Action executed successfully',
+    failureMessage: '[Sample Cron] Failed to execute action',
+  });
 
   awakeJob.start();
 };

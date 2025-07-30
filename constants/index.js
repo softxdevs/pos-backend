@@ -1,6 +1,6 @@
-const usersConstants = require('./usersConstants');
-const generalConstant = require('./generalConstant');
 const accessConstants = require('./aclConstants');
+const generalConstant = require('./generalConstant');
+const usersConstants = require('./usersConstants');
 
 module.exports = {
   usersConstants,
