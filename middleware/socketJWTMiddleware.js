@@ -12,7 +12,6 @@ module.exports = (socket, next) => {
       decodedObj?.user.currentActiveOrganization.organizationId;
     next();
   } else {
-    // eslint-disable-next-line no-console
     logger.error('Socket cannot be authenticated');
   }
 };

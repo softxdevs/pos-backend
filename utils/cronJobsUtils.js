@@ -7,7 +7,6 @@ async function createCronJob({timer, action, successMessage, failureMessage}) {
     try {
       await action();
 
-      // eslint-disable-next-line no-console
       logger.info(`${successMessage} at ${Date()}`);
     } catch (error) {
       logger.error(failureMessage);
@@ -23,7 +22,6 @@ module.exports.setupCronJobSample = async ({frequencyInMinutes}) => {
   const awakeJob = await createCronJob({
     timer: `*/${frequencyInMinutes} * * * *`,
     action: async () => {
-      // eslint-disable-next-line no-console
       logger.info('[Sample Cron] Simulating periodic action');
     },
     successMessage: '[Sample Cron] Action executed successfully',

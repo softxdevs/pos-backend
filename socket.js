@@ -28,8 +28,6 @@ module.exports.prepare = ({app}) => {
     const PORT = config.get('port') || 3001;
 
     server.listen(PORT, () => {
-      // TODO: Useful in development; consider removing or replacing with logger in production.
-      // eslint-disable-next-line no-console
       logger.info(`Server is listening on port ${PORT}`);
     });
   }
