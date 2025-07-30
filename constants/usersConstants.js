@@ -10,6 +10,7 @@ const SYSTEM_ROLES_VALUES = Object.values(SYSTEM_ROLES).map(
 const LANGUAGES = {
   english: {value: 'en'},
   arabic: {value: 'ar'},
+
   // Add more languages as needed
 };
 

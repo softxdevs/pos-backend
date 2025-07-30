@@ -1,7 +1,6 @@
-const config = require('config');
-
 const AppResponse = require('./AppResponse');
-const {userSuccessTypes} = require('../../constants/responses/success/users');
+
+const {USER_SUCCESS_TYPES} = require('../../constants/responses/success/users');
 
 module.exports = class UsersResponsesFactory {
   constructor() {}
@@ -10,10 +9,17 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       message: 'User registered successfully',
       statusCode: 201,
-      body: {type: userSuccessTypes.userRegisteredSuccessfully.value},
+      body: {type: USER_SUCCESS_TYPES.userRegisteredSuccessfully.value},
     });
   }
 
+  static userInvitedSuccessfully() {
+    return new AppResponse({
+      message: 'User invited successfully',
+      statusCode: 201,
+      body: {type: USER_SUCCESS_TYPES.userInvitedSuccessfully.value},
+    });
+  }
   static userLoggedInSuccessfully({user, isLoginRequest}) {
     return new AppResponse({
       message: 'User logged in successfully',
@@ -21,7 +27,7 @@ module.exports = class UsersResponsesFactory {
       body: {
         user,
         isLoginRequest,
-        type: userSuccessTypes.userLoggedInSuccessfully.value,
+        type: USER_SUCCESS_TYPES.userLoggedInSuccessfully.value,
       },
     });
   }
@@ -30,18 +36,16 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       message: 'User info retrieved successfully',
       statusCode: 200,
-      body: {user, type: userSuccessTypes.UserInfoRetrievedRes.value},
+      body: {user, type: USER_SUCCESS_TYPES.UserInfoRetrievedRes.value},
     });
   }
 
-  static resetPasswordLinkGeneratedSuccessfully({resetToken, resetUrl}) {
+  static resetPasswordLinkGeneratedSuccessfully() {
     return new AppResponse({
       message: 'Reset password link sent successfully',
       statusCode: 200,
       body: {
-        resetToken,
-        resetUrl,
-        type: userSuccessTypes.resetPasswordLinkGeneratedSuccessfully.value,
+        type: USER_SUCCESS_TYPES.resetPasswordLinkGeneratedSuccessfully.value,
       },
     });
   }
@@ -50,7 +54,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       statusCode: 200,
       message: 'Password reset successfully',
-      body: {type: userSuccessTypes.passwordResetSuccessfully.value},
+      body: {type: USER_SUCCESS_TYPES.passwordResetSuccessfully.value},
     });
   }
 
@@ -58,7 +62,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       statusCode: 200,
       message: 'Logout successfully',
-      body: {type: userSuccessTypes.logoutSuccessfully.value},
+      body: {type: USER_SUCCESS_TYPES.logoutSuccessfully.value},
     });
   }
 
@@ -66,7 +70,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       statusCode: 200,
       message: 'User verified successfully',
-      body: {type: userSuccessTypes.userVerifiedSuccessfully.value},
+      body: {type: USER_SUCCESS_TYPES.userVerifiedSuccessfully.value},
     });
   }
 
@@ -74,7 +78,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       statusCode: 200,
       message: 'Email Verification sent successfully',
-      body: {type: userSuccessTypes.verificationEmailSentSuccessfully.value},
+      body: {type: USER_SUCCESS_TYPES.verificationEmailSentSuccessfully.value},
     });
   }
 
@@ -82,7 +86,7 @@ module.exports = class UsersResponsesFactory {
     return new AppResponse({
       message: 'Language updated successfully',
       statusCode: 200,
-      body: {user, type: userSuccessTypes.languageUpdatedSuccessfully.value},
+      body: {user, type: USER_SUCCESS_TYPES.languageUpdatedSuccessfully.value},
     });
   }
 };

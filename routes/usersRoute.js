@@ -1,15 +1,18 @@
 const express = require('express');
-const {UsersController} = require('../controllers');
+
+const {
+  accessConstants: {SYSTEM_ENTITIES},
+} = require('../constants');
+const {UsersController, GeneralController} = require('../controllers');
+
 const {
   validatorMiddleware,
   authMiddleware,
-  roleBasedAccessMiddleware,
+  aclAccessMiddleware,
 } = require('../middleware');
-const {catchAsync} = require('../utils');
+const {UsersModel} = require('../models');
 const {usersSchema} = require('../schemas');
-const {
-  accessConstants: {ACL_ACTIONS},
-} = require('../constants');
+const {catchAsync} = require('../utils');
 
 const router = express.Router();
 
@@ -453,6 +456,185 @@ router.post(
 
 /**
  * @swagger
+ * /api/v1/users/invite:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Invite a new user by email and assign a role. If the email is already registered, it returns an error.
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - role
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email of the user to invite
+ *                 example: "user@example.com"
+ *               role:
+ *                 type: string
+ *                 description: Role to assign to the invited user
+ *                 example: "employee"
+ *     responses:
+ *       201:
+ *         description: User invited successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 201
+ *                 message:
+ *                   type: string
+ *                   example: "User invited successfully"
+ *                 body:
+ *                   type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       example: "userInvitedSuccessfully"
+ *       409:
+ *         description: User is already registered
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 409
+ *                 message:
+ *                   type: string
+ *                   example: "User is already registered"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
+
+router.post(
+  '/invite',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateInviteUserRequest,
+    reqProperty: 'body',
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'inviteUser',
+  }),
+  catchAsync(UsersController.inviteUser)
+);
+
+/**
+ * @swagger
+ * /api/v1/users/verify/{token}:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Verifies an invited user using the invitation token, sets their password, first name, and last name
+ *     parameters:
+ *       - in: path
+ *         name: token
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Invitation token provided to the user
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               password:
+ *                 type: string
+ *                 description: Password for the new user account
+ *                 example: "StrongP@ssw0rd!"
+ *               firstName:
+ *                 type: string
+ *                 description: First name of the user
+ *                 example: "New"
+ *               lastName:
+ *                 type: string
+ *                 description: Last name of the user
+ *                 example: "User"
+ *     responses:
+ *       200:
+ *         description: User verified successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   example: "User verified successfully"
+ *                 body:
+ *                   type: object
+ *                   properties:
+ *                     type:
+ *                       type: string
+ *                       example: "userVerifiedSuccessfully"
+ *       404:
+ *         description: Invitation token not found or already used
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   example: "User is already registered"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
+
+router.post(
+  '/verify/:token',
+  validatorMiddleware({
+    validateFunction: usersSchema.validateVerifyInvitedUserRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.verifyInvitedUser)
+);
+
+/**
+ * @swagger
  * /api/v1/users/reset/{token}:
  *   patch:
  *     tags:
@@ -795,6 +977,118 @@ router.post(
 
 /**
  * @swagger
+ * /api/v1/users:
+ *   get:
+ *     tags:
+ *       - Users
+ *     description: Retrieves a list of all users
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: List of users retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       _id:
+ *                         type: string
+ *                         description: User ID
+ *                         example: "65e8a7b63f9e2b001f6c4a5a"
+ *                       firstName:
+ *                         type: string
+ *                         description: User's first name
+ *                         example: "John"
+ *                       lastName:
+ *                         type: string
+ *                         description: User's last name
+ *                         example: "Doe"
+ *                       email:
+ *                         type: string
+ *                         description: User's email address
+ *                         example: "john.doe@example.com"
+ *                       currentRole:
+ *                         type: string
+ *                         description: User's role
+ *                         example: "admin"
+ *                       isVerified:
+ *                         type: boolean
+ *                         description: Whether the user is verified
+ *                         example: true
+ *       401:
+ *         description: Unauthorized - Authentication required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Unauthorized access"
+ *       403:
+ *         description: Forbidden - User lacks necessary permissions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 403
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Access denied"
+ *       500:
+ *         description: Internal Server Error - Unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
+router.get(
+  '/',
+  authMiddleware,
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'view',
+  }),
+  catchAsync((req, res, next) => {
+    GeneralController.findAll({
+      model: UsersModel,
+      key: 'Users',
+    })(req, res, next);
+  })
+);
+
+/**
+ * @swagger
  * /api/v1/users/{id}:
  *   delete:
  *     tags:
@@ -888,10 +1182,159 @@ router.post(
  */
 
 router.delete(
-  '/:id',
+  '/:_id',
   authMiddleware,
-  validatorMiddleware(usersSchema.validateUserIdParams, 'params'),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUserIdParams,
+    reqProperty: 'params',
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'remove',
+  }),
   catchAsync(UsersController.deleteUser)
+);
+
+/**
+ * @swagger
+ * /api/v1/users/{id}:
+ *   patch:
+ *     tags:
+ *       - Users
+ *     description: Updates a user's information by their ID. Requires authentication.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique ID of the user to be updated
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *                 description: Updated first name of the user
+ *                 example: "UpdatedFirstName"
+ *               lastName:
+ *                 type: string
+ *                 description: Updated last name of the user
+ *                 example: "UpdatedLastName"
+ *               email:
+ *                 type: string
+ *                 description: Updated email of the user
+ *                 example: "updated.email@example.com"
+ *               role:
+ *                 type: string
+ *                 description: Updated role of the user
+ *                 example: "manager"
+ *     responses:
+ *       200:
+ *         description: User updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating successful update of the user
+ *                   example: "User updated successfully"
+ *       400:
+ *         description: Bad Request - Invalid or missing user data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid user data"
+ *       401:
+ *         description: Unauthorized - User not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Unauthorized access"
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not found"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
+router.patch(
+  '/:_id',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUserIdParams,
+    reqProperty: 'params',
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'update',
+  }),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUpdateUserRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync((req, res, next) => {
+    GeneralController.updateById({
+      model: UsersModel,
+      _id: req.params._id,
+      key: 'User',
+      data: req.body,
+    })(req, res, next);
+  })
 );
 
 /**

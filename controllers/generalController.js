@@ -1,5 +1,6 @@
 const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
+const {createOptions} = require('../utils');
 
 module.exports = class GeneralController {
   static create({model, key, data, options}) {
@@ -22,7 +23,10 @@ module.exports = class GeneralController {
       const {success, docs, error} = await GeneralServices.find({
         model,
         query,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
       if (docs) {
@@ -30,16 +34,19 @@ module.exports = class GeneralController {
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
         );
       } else {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       }
     };
   }
 
   static findAll({model, key, options}) {
     return async (req, res, next) => {
-      const {success, docs, error} = await GeneralServices.findAll({
+      const {success, docs, error} = await GeneralServices.find({
         model,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
       if (docs) {
@@ -47,7 +54,7 @@ module.exports = class GeneralController {
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
         );
       } else {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       }
     };
   }
@@ -57,7 +64,10 @@ module.exports = class GeneralController {
       const {success, docs, error} = await GeneralServices.findAllByUserId({
         model,
         _id,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
       if (docs) {
@@ -65,22 +75,25 @@ module.exports = class GeneralController {
           GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
         );
       } else {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       }
     };
   }
 
   static updateById({model, _id, key, data, options}) {
     return async (req, res, next) => {
-      const {success, doc, error} = await GeneralServices.updateById({
+      const {success, doc, error} = await GeneralServices.findByIdAndUpdate({
         model,
         _id,
         data,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
       if (!doc) {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       } else {
         next(GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc, key}));
       }
@@ -89,15 +102,18 @@ module.exports = class GeneralController {
 
   static delete({model, query, key, options}) {
     return async (req, res, next) => {
-      const {success, doc, error} = await GeneralServices.delete({
+      const {success, doc, error} = await GeneralServices.findOneAndDelete({
         model,
         query,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
 
       if (!doc) {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       } else {
         next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
       }
@@ -106,15 +122,18 @@ module.exports = class GeneralController {
 
   static deleteById({model, _id, key, options}) {
     return async (req, res, next) => {
-      const {success, doc, error} = await GeneralServices.deleteById({
+      const {success, doc, error} = await GeneralServices.findByIdAndDelete({
         model,
         _id,
-        options,
+        options: createOptions({
+          extraQueries: req.extraQueries,
+          originalOptions: options,
+        }),
       });
       if (!success) throw error;
 
       if (!doc) {
-        next(GeneralErrorsFactory.notFoundErr());
+        throw GeneralErrorsFactory.notFoundErr();
       } else {
         next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
       }

@@ -5,3 +5,5 @@
 
 # Sentry Config File
 .sentryclirc
+
+/.idea/

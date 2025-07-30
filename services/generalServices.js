@@ -18,23 +18,6 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async findAll({model, options}) {
-    return await MongosFactory.findAll({
-      model,
-      options,
-    });
-  }
-
-  static async findAllByUserId({model, _id, options}) {
-    // Method for finding all documents associated with a login user
-    let query = {user: _id};
-    return await MongosFactory.find({
-      model,
-      query,
-      options,
-    });
-  }
-
   static async findOne({model, query, options}) {
     // query can be for example {_id} , {status: "active"}
     return await MongosFactory.findOne({
@@ -44,8 +27,49 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async updateById({model, _id, data, options, session}) {
-    return await MongosFactory.updateById({
+  static async updateOne({model, query, data, options, session}) {
+    return await MongosFactory.updateOne({
+      model,
+      query,
+      data,
+      options,
+      session,
+    });
+  }
+  static async updateMany({model, query, data, options, session}) {
+    return await MongosFactory.updateMany({
+      model,
+      query,
+      data,
+      options,
+      session,
+    });
+  }
+
+  static async findAllByUserId({model, _id, options}) {
+    // Method for finding all documents associated with a login user
+    let query = {user: _id};
+
+    return await MongosFactory.find({
+      model,
+      query,
+      options,
+    });
+  }
+
+  static async findOneAndUpdate({model, query, data, options, session}) {
+    // query can be for example {_id} , {status: "active"}
+    return await MongosFactory.findOneAndUpdate({
+      model,
+      query,
+      data,
+      options,
+      session,
+    });
+  }
+
+  static async findByIdAndUpdate({model, _id, data, options, session}) {
+    return await MongosFactory.findByIdAndUpdate({
       model,
       _id,
       data,
@@ -54,8 +78,19 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async delete({model, query, options, session}) {
-    return await MongosFactory.delete({
+  static async findAllAndUpdate({model, query, data, options, session}) {
+    return await MongosFactory.findAllAndUpdate({
+      model,
+      query,
+      data,
+      options,
+      session,
+    });
+  }
+
+  static async findOneAndDelete({model, query, options, session}) {
+    // query can be for example {_id} , {status: "active
+    return await MongosFactory.findOneAndDelete({
       model,
       query,
       options,
@@ -63,10 +98,19 @@ module.exports = class GeneralServices {
     });
   }
 
-  static async deleteById({model, _id, options, session}) {
-    return await MongosFactory.deleteById({
+  static async findByIdAndDelete({model, _id, options, session}) {
+    return await MongosFactory.findByIdAndDelete({
       model,
       _id,
+      options,
+      session,
+    });
+  }
+
+  static async findAllAndDelete({model, query, options, session}) {
+    return await MongosFactory.findAllAndDelete({
+      model,
+      query,
       options,
       session,
     });
@@ -76,6 +120,13 @@ module.exports = class GeneralServices {
     return await MongosFactory.aggregate({
       model,
       pipeline,
+      options,
+    });
+  }
+  static async countDocuments({model, query, options}) {
+    return await MongosFactory.countDocuments({
+      model,
+      query,
       options,
     });
   }

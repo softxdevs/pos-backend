@@ -1,9 +1,9 @@
-const Yup = require('yup');
 const mongoose = require('mongoose');
+const Yup = require('yup');
 
-module.exports.validate = async (schema, data) => {
+module.exports.validate = async ({schema, data}) => {
   return await schema
-    .validate(data, {abortEarly: false})
+    .validate(data, {abortEarly: false, stripUnknown: true})
     .then((parameters) => {
       return {parameters};
     })
@@ -14,7 +14,7 @@ module.exports.validate = async (schema, data) => {
     });
 };
 
-module.exports.mongooseIdValidate = (name) => {
+module.exports.mongooseIdValidate = ({name}) => {
   return Yup.string()
     .required(`${name} ID is required`)
     .test({

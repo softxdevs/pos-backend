@@ -1,27 +1,37 @@
 const http = require('http');
-const {Server} = require('socket.io');
+
 const config = require('config');
 
-const {corsOrigins} = require('./utils');
 const {socketJWTMiddleware} = require('./middleware');
+
+const {setSocket} = require('./socketInstance');
+
+const {corsOrigins} = require('./utils');
+
 const {sendPrivateSocketMessage} = require('./utils/socketUtils');
 
-module.exports.prepare = (app) => {
+module.exports.prepare = ({app}) => {
   const server = http.createServer(app);
 
   const cors = {origin: corsOrigins, credentials: true};
 
-  const io = new Server(server, {
-    cors,
+  const io = setSocket({
+    server,
+    options: {
+      cors,
+    },
   });
+
   io.use(socketJWTMiddleware);
 
   if (config.get('env') !== config.get('envVariables.test')) {
     const PORT = config.get('port') || 3001;
 
-    server.listen(PORT, () =>
-      console.log(`Server is listening on port ${PORT}`)
-    );
+    server.listen(PORT, () => {
+      // TODO: Useful in development; consider removing or replacing with logger in production.
+      // eslint-disable-next-line no-console
+      console.log(`Server is listening on port ${PORT}`);
+    });
   }
 
   io.on('connection', (socket) => {
@@ -30,6 +40,7 @@ module.exports.prepare = (app) => {
     if (!organizationId) return;
 
     socket.join(organizationId);
+
     // Send a private socket message to all clients in the specified organization room
     sendPrivateSocketMessage({
       data: 'Hello from server',

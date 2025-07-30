@@ -7,9 +7,11 @@ module.exports = (socket, next) => {
   const decodedObj = verifyToken({token});
 
   if (decodedObj) {
-    socket.organizationId = decodedObj?.user.organizationId;
+    socket.organizationId =
+      decodedObj?.user.currentActiveOrganization.organizationId;
     next();
   } else {
+    // eslint-disable-next-line no-console
     console.log('Socket cannot be authenticated');
   }
 };

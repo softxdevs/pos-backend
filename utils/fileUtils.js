@@ -1,12 +1,13 @@
-const config = require('config');
 const {
   S3Client,
   DeleteObjectCommand,
   HeadObjectCommand,
 } = require('@aws-sdk/client-s3');
 const {Upload} = require('@aws-sdk/lib-storage');
-const logger = require('../middleware/loggerMiddleware');
+const config = require('config');
+
 const {FILE_NOT_FOUND} = require('../constants/file');
+const logger = require('../middleware/loggerMiddleware');
 
 const accessKeyId = config.get('awsAccessKey');
 const secretAccessKey = config.get('awsSecretAccessKey');
@@ -21,6 +22,7 @@ const client = new S3Client({
 module.exports.uploadFile = async ({file, fileDir}) => {
   try {
     const fileName = file.originalname;
+
     const upload = new Upload({
       client,
       params: {
@@ -49,6 +51,7 @@ module.exports.deleteFile = async ({key}) => {
 
     return {key};
   } catch (err) {
+    logger.error(err);
     throw err;
   }
 };

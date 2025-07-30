@@ -2,7 +2,6 @@ const Yup = require('yup');
 
 const {usersConstants} = require('../constants');
 const {validatorUtils} = require('../utils');
-const { LANGUAGES_VALUES } = require('../constants/usersConstants');
 
 const commonAuthSchema = {
   email: Yup.string()
@@ -22,17 +21,17 @@ const commonAuthSchema = {
       /[A-Z]/,
       'Must contain at least 8 characters and at least 1 uppercase letter'
     ),
+  firstName: Yup.string().min(1).max(255).required('First name is required'),
+  lastName: Yup.string().min(1).max(255).required('Last name is required'),
 };
 
 module.exports.validateCreateRequest = ({data: user}) => {
   const schema = Yup.object().shape({
     ...commonAuthSchema,
-    firstName: Yup.string().min(1).max(255).required('First name is required'),
-    lastName: Yup.string().min(1).max(255).required('Last name is required'),
     role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES),
   });
 
-  return validatorUtils.validate(schema, user);
+  return validatorUtils.validate({schema, data: user});
 };
 
 module.exports.validateLoginRequest = ({data: user}) => {
@@ -41,34 +40,63 @@ module.exports.validateLoginRequest = ({data: user}) => {
     password: Yup.string().required('Password is required'),
   });
 
-  return validatorUtils.validate(schema, user);
+  return validatorUtils.validate({schema, data: user});
 };
 
 module.exports.validateEmail = ({data}) => {
   const schema = Yup.object().shape({email: commonAuthSchema.email});
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
 
 module.exports.validateResetPasswordRequest = ({data}) => {
   const schema = Yup.object().shape({password: commonAuthSchema.password});
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
 
 module.exports.validateUserIdParams = ({data}) => {
   const schema = Yup.object().shape({
-    id: validatorUtils.mongooseIdValidate('User'),
+    _id: validatorUtils.mongooseIdValidate({name: 'User'}),
   });
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
+};
+module.exports.validateInviteUserRequest = ({data}) => {
+  const schema = Yup.object().shape({
+    email: commonAuthSchema.email,
+    role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES).required(),
+  });
+
+  return validatorUtils.validate({schema, data});
+};
+module.exports.validateVerifyInvitedUserRequest = ({data}) => {
+  const schema = Yup.object().shape({
+    password: commonAuthSchema.password,
+    firstName: commonAuthSchema.firstName,
+    lastName: commonAuthSchema.lastName,
+  });
+
+  return validatorUtils.validate({schema, data});
+};
+
+module.exports.validateUpdateUserRequest = ({data}) => {
+  const schema = Yup.object().shape({
+    firstName: commonAuthSchema.firstName,
+    lastName: commonAuthSchema.lastName,
+  });
+
+  return validatorUtils.validate({schema, data});
 };
 
 module.exports.validateLanguage = ({data}) => {
   const schema = Yup.object().shape({
     language: Yup.string()
       .required('Language is required')
-      .oneOf(LANGUAGES_VALUES, 'Language must be a valid language code'),
+      .oneOf(
+        usersConstants.LANGUAGES_VALUES,
+        'Language must be a valid language code'
+      ),
   });
 
   return validatorUtils.validate(schema, data);

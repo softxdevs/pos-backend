@@ -1,6 +1,7 @@
-const {rateLimit} = require('express-rate-limit');
-const {GeneralErrorsFactory} = require('../factories');
 const config = require('config');
+const {rateLimit} = require('express-rate-limit');
+
+const {GeneralErrorsFactory} = require('../factories');
 
 module.exports = rateLimit({
   windowMs: config.get('windowSizeInMinutes') * 60 * 1000,

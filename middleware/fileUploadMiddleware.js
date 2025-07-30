@@ -1,5 +1,7 @@
-const multer = require('multer');
 const path = require('path');
+
+const multer = require('multer');
+
 const {GeneralErrorsFactory} = require('../factories');
 
 // Define the middleware function that accepts options
@@ -16,6 +18,7 @@ module.exports = ({
   const fileFilter = (req, file, cb) => {
     const timestamp = Date.now(); // Get the current timestamp
     const fileExtension = path.extname(file.originalname); // Extract the file extension
+
     let filenameWithoutExtension = path.basename(
       file.originalname,
       path.extname(file.originalname)
@@ -57,11 +60,13 @@ module.exports = ({
         // If an error occurs during file upload, pass it to the error handler
         return next(err);
       }
-      if (multiple)
+      if (multiple) {
         if ((!req.files || req.files.length === 0) && require)
           return next(GeneralErrorsFactory.fileNotFoundErr());
-        else if (!req.file && require)
-          return next(GeneralErrorsFactory.fileNotFoundErr());
+      }
+
+      if (!multiple && !req.file && require)
+        return next(GeneralErrorsFactory.fileNotFoundErr());
 
       // Proceed to the next middleware or controller if the file upload is successful
       next();

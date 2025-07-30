@@ -1,32 +1,55 @@
 const mongoose = require('mongoose');
 
-const {jwtUtils, passwordsUtils} = require('../utils');
-const {usersConstants, generalConstant} = require('../constants');
-const {transformSchema} = require('../utils/mongoTransformUtils');
-const softDeleteWithIndexesPlugin = require('./plugins/softDeleteWithIndexesPlugin');
+const {
+  softDeleteWithIndexesPlugin,
+  hashPasswordPlugin,
+  showFieldsPlugin,
+} = require('./plugins');
 
-const Schema = mongoose.Schema;
+const {generalConstant, usersConstants} = require('../constants');
+const {jwtUtils} = require('../utils');
+
+const {Schema} = mongoose;
+
+const organizationsSchema = new Schema(
+  {
+    permissions: {type: Schema.Types.ObjectId, ref: 'Permissions'},
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Organizations',
+    },
+    role: {
+      type: String,
+      enum: usersConstants.SYSTEM_ROLES_VALUES,
+    },
+    isActive: {type: Boolean},
+  },
+  {_id: false}
+);
 
 const usersSchema = new Schema(
   {
-    firstName: {type: String, required: [true, 'User must have a first name']},
-    lastName: {type: String, required: [true, 'User must have a last name']},
+    firstName: {
+      type: String,
+    },
+    lastName: {
+      type: String,
+    },
     email: {
       type: String,
       required: [true, 'User must have a email'],
       minlength: 4,
       maxlength: 255,
+      lowercase: true,
     },
     password: {
       type: String,
-      required: [true, 'User must have a password'],
       minlength: 6,
       maxlength: 2048,
     },
     organizations: [
       {
-        type: Schema.Types.ObjectId,
-        ref: 'Organizations',
+        type: organizationsSchema,
       },
     ],
     role: {
@@ -40,6 +63,7 @@ const usersSchema = new Schema(
     },
     isVerified: {type: Boolean, default: false},
     verificationToken: {type: String},
+    invitationToken: {type: String},
     loginResetToken: {type: String},
     deletedAt: {
       type: Date,
@@ -48,24 +72,25 @@ const usersSchema = new Schema(
   },
   {
     timestamps: true,
-    toObject: {virtuals: true, transform: transformSchema},
-    toJSON: {virtuals: true, transform: transformSchema},
     id: false,
+    versionKey: false,
+    toJSON: {virtuals: true},
+    toObject: {virtuals: true},
   }
 );
+
+usersSchema.plugin(showFieldsPlugin, {
+  fieldsToShow: ['firstName', 'lastName', 'email', 'isVerified'], // only these will be shown by default
+}); // Whenever you need to get the currentActiveOrganization to show, then you just need to make sure that the organizations is included in the include fields options. Organizations are not selected by default, so that affect the currentActiveOrganization and they show or hide together
 
 // Use the soft delete plugin
 usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
 
-usersSchema.pre('save', async function (next) {
-  // Only run this function if password was actually modified
-  if (!this.isModified('password')) return next();
+// This plugin will hash the password before saving the user
+usersSchema.plugin(hashPasswordPlugin);
 
-  // Hash the password
-  this.password = await passwordsUtils.saltHashPassword({
-    password: this.password,
-  });
-  next();
+usersSchema.virtual('currentActiveOrganization').get(function () {
+  return this?.organizations?.find((org) => org.isActive) || null;
 });
 
 usersSchema.methods = {
@@ -87,10 +112,19 @@ usersSchema.methods = {
 
     return verificationToken;
   },
-};
+  generateInvitationToken: function () {
+    const payload = {_id: this._id, email: this.email};
+    const expiry = generalConstant.userInvitationTokenExpiry;
 
-usersSchema.virtual('organizationId').get(function () {
-  return this.organizations?.[0] || null;
-});
+    const invitationToken = jwtUtils.generateToken({
+      payload,
+      expiry,
+    });
+
+    this.invitationToken = invitationToken;
+
+    return invitationToken;
+  },
+};
 
 module.exports = mongoose.model('Users', usersSchema);

@@ -1,12 +1,13 @@
-const cronJobsUtils = require('./cronJobsUtils');
-const jwtUtils = require('./jwtUtils');
-const validatorUtils = require('./validatorUtils');
-const passwordsUtils = require('./passwordsUtils');
+const aclUtils = require('./aclUtils');
 const catchAsync = require('./catchAsync');
-const generalUtils = require('./general');
-const fileUtils = require('./fileUtils');
-const socketUtils = require('./socketUtils');
+const cronJobsUtils = require('./cronJobsUtils');
 const dateUtils = require('./dateUtils');
+const fileUtils = require('./fileUtils');
+const generalUtils = require('./general');
+const jwtUtils = require('./jwtUtils');
+const passwordsUtils = require('./passwordsUtils');
+const socketUtils = require('./socketUtils');
+const validatorUtils = require('./validatorUtils');
 
 module.exports = {
   cronJobsUtils,
@@ -17,5 +18,6 @@ module.exports = {
   fileUtils,
   socketUtils,
   dateUtils,
+  aclUtils,
   ...generalUtils,
 };

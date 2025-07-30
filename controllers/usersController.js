@@ -1,67 +1,220 @@
 const config = require('config');
-const {UsersServices, GeneralServices} = require('../services');
-const actions = require('../utils/actions');
+const mongoose = require('mongoose');
+
+const {usersConstants, accessConstants} = require('../constants');
+
 const {
   UsersErrorsFactory,
   GeneralErrorsFactory,
   UsersResponsesFactory,
   GeneralResponsesFactory,
 } = require('../factories');
-const mongoose = require('mongoose');
-const {jwtUtils} = require('../utils');
-const {UsersModel} = require('../models');
+const {PermissionsModel, UsersModel} = require('../models');
+const {UsersServices, GeneralServices} = require('../services');
+const {jwtUtils, createOptions, getLocaleFromCookie} = require('../utils');
+const actions = require('../utils/actions');
+const {getCookieDomain} = require('../utils/urlUtils');
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
-    data.email = data.email.toLowerCase();
 
-    const {user: existingUser} = await UsersServices.getUserByEmail({
-      email: data.email,
+    let session = null;
+
+    try {
+      const {user: existingUser, error} = await UsersServices.getUserByEmail({
+        email: data.email,
+      });
+
+      if (error) throw error;
+
+      if (existingUser) throw UsersErrorsFactory.userAlreadyRegisteredErr();
+
+      session = await mongoose.startSession();
+      session.startTransaction();
+
+      const {user: createdUser, error: userCreationError} =
+        await UsersServices.createUser({
+          data,
+          session,
+          optionsInclude: ['organizations'],
+        });
+
+      if (userCreationError) throw userCreationError;
+
+      createdUser.generateVerificationToken();
+
+      const {error: organizationError, organization} =
+        await UsersServices.createUserOrganization({
+          organizationData: {
+            organizationName: `${data.firstName}'s Organization`,
+            creatorId: createdUser._id,
+          },
+          session,
+        });
+
+      if (organizationError) throw organizationError;
+
+      const organizationId = organization._id;
+
+      const {doc: permissions, error: createPermissionError} =
+        await GeneralServices.create({
+          model: PermissionsModel,
+          data: {
+            userId: createdUser._id,
+            organizationId,
+            levels: {
+              users: {
+                view: [accessConstants.ACCESS_LEVELS.all],
+                update: [accessConstants.ACCESS_LEVELS.all],
+              },
+              entities: {
+                view: [accessConstants.ACCESS_LEVELS.all],
+                update: [accessConstants.ACCESS_LEVELS.all],
+                remove: [accessConstants.ACCESS_LEVELS.all],
+              },
+            },
+          },
+          session,
+        });
+
+      if (createPermissionError) throw createPermissionError;
+
+      createdUser.organizations.push({
+        organizationId,
+        permissions: permissions._id,
+        role: usersConstants.SYSTEM_ROLES.admin.value,
+        isActive: true,
+      });
+
+      await createdUser.save({session});
+
+      await actions.users.verifyUser({
+        user: createdUser,
+        locale: getLocaleFromCookie({req}),
+      });
+
+      await session.commitTransaction();
+
+      next(UsersResponsesFactory.userRegisteredSuccessfully());
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
+  }
+
+  static async inviteUser(req, res, next) {
+    const {email, role} = req.body;
+    const token = req.jwtToken;
+
+    const organizationId = token.user.currentActiveOrganization.organizationId;
+
+    let session = null;
+    let invitedUser = null;
+
+    try {
+      // Check if the user with the given email already exists
+      const {user: existingUser} = await UsersServices.getUserByEmail({
+        email,
+        optionsInclude: ['organizations'],
+      });
+
+      const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
+        (org) => org.organizationId.toString() === organizationId
+      );
+
+      // If the user exists and is already part of the organization, return an error
+      if (isUserPartOfCurrentOrganization)
+        throw UsersErrorsFactory.userAlreadyRegisteredErr();
+
+      session = await mongoose.startSession();
+      session.startTransaction();
+
+      if (existingUser) {
+        // Reuse the existing user if found
+        invitedUser = existingUser;
+      } else {
+        // Create a new user if not found
+        const {doc, error} = await GeneralServices.create({
+          data: {email},
+          model: UsersModel,
+          session,
+        });
+
+        if (error) throw error;
+
+        doc.generateInvitationToken();
+        invitedUser = doc;
+      }
+
+      const {doc: permissions, error: createPermissionError} =
+        await GeneralServices.create({
+          model: PermissionsModel,
+          data: {
+            userId: invitedUser._id,
+            organizationId,
+            levels: {
+              users: {
+                view: [invitedUser._id],
+                update: [invitedUser._id],
+              },
+            },
+          },
+          session, // Pass session to ensure atomicity
+        });
+
+      if (createPermissionError) throw createPermissionError;
+
+      invitedUser.organizations.push({
+        organizationId,
+        permissions: permissions._id,
+        role,
+        isActive: !existingUser,
+      });
+
+      await invitedUser.save({session}); // Save user within the session
+
+      await actions.users.inviteUser({
+        user: invitedUser,
+        locale: getLocaleFromCookie({req}),
+      });
+
+      await session.commitTransaction(); // Commit the transaction
+
+      return next(UsersResponsesFactory.userInvitedSuccessfully());
+    } catch (error) {
+      if (session) await session.abortTransaction(); // Rollback the transaction on error
+
+      throw error;
+    } finally {
+      if (session) session.endSession(); // Ensure the session is always ended
+    }
+  }
+  static async verifyInvitedUser(req, res, next) {
+    const {password, firstName, lastName} = req.body;
+    const token = req.params.token;
+
+    const decodedToken = jwtUtils.verifyToken({token});
+    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
+
+    const {doc: user} = await GeneralServices.findOne({
+      query: {invitationToken: token},
+      model: UsersModel,
     });
 
-    if (existingUser)
-      return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+    if (!user) throw UsersErrorsFactory.loginResetTokenErr();
 
-    const session = await mongoose.startSession();
-    session.startTransaction();
+    user.password = password;
+    user.firstName = firstName;
+    user.lastName = lastName;
+    user.isVerified = true;
+    user.invitationToken = undefined;
 
-    const {
-      success,
-      user: createdUser,
-      error: creationError,
-    } = await UsersServices.createUser({data, session});
+    await user.save();
 
-    if (!success) {
-      await session.abortTransaction();
-      session.endSession();
-      throw creationError;
-    }
-
-    createdUser.generateVerificationToken();
-    await createdUser.save({session});
-
-    const linkResult = await UsersServices.createUserOrganization({
-      userId: createdUser._id,
-      organizationData: {
-        organizationName: `${data.firstName}'s Organization`,
-        creatorId: createdUser._id,
-      },
-      session,
-    });
-
-    if (!linkResult.success) {
-      await session.abortTransaction();
-      session.endSession();
-      throw linkResult.error;
-    }
-
-    await actions.users.verifyUser({user: createdUser});
-
-    await session.commitTransaction();
-    session.endSession();
-
-    return next(UsersResponsesFactory.userRegisteredSuccessfully());
+    return next(UsersResponsesFactory.userVerifiedSuccessfully());
   }
 
   static async getLoggedInUserInformation(req, res, next) {
@@ -71,7 +224,7 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+    if (!user) throw UsersErrorsFactory.userNotFoundErr();
 
     return next(
       UsersResponsesFactory.singleUserInfoRetrievedRes({
@@ -89,12 +242,13 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
-      isPasswordRequired: true,
+      optionsInclude: ['password', 'organizations'],
     });
 
     if (!isSuccessful) throw error;
 
-    if (!userToLogin) return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+    if (!userToLogin || !userToLogin.password)
+      throw UsersErrorsFactory.wrongEmailOrPasswordErr();
 
     const {
       success,
@@ -107,11 +261,9 @@ module.exports = class UsersController {
 
     if (!success) throw verificationError;
 
-    if (!isPasswordVerified)
-      return next(UsersErrorsFactory.wrongEmailOrPasswordErr());
+    if (!isPasswordVerified) throw UsersErrorsFactory.wrongEmailOrPasswordErr();
 
-    if (!userToLogin.isVerified)
-      return next(UsersErrorsFactory.userNotVerifiedErr());
+    if (!userToLogin.isVerified) throw UsersErrorsFactory.userNotVerifiedErr();
 
     userToLogin.password = undefined;
 
@@ -130,22 +282,18 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
+    if (!user) throw UsersErrorsFactory.userNotFoundErr();
 
     const resetToken = user.generateResetToken();
     await user.save();
 
-    const domain = config.get('frontendURL');
-    const url = `${domain}/auth/reset/${resetToken}`;
+    await actions.users.resetPassword({
+      user,
+      resetToken,
+      locale: getLocaleFromCookie({req}),
+    });
 
-    await actions.users.resetPassword({user, resetUrl: url});
-
-    next(
-      UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully({
-        resetToken,
-        resetUrl: url,
-      })
-    );
+    next(UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully());
   }
 
   static async resetPassword(req, res, next) {
@@ -153,22 +301,31 @@ module.exports = class UsersController {
     const token = req.params.token;
 
     const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
+    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
 
     const resetArgs = {email: decodedToken.email, newPassword, token};
-    const {success, user, error} = await UsersServices.resetPassword({
+
+    const {isDocumentUpdated, error} = await UsersServices.resetPassword({
       resetArgs,
     });
 
-    if (!success) throw error;
+    if (error) throw error;
 
-    if (!user) return next(UsersErrorsFactory.loginResetTokenUserErr());
+    if (!isDocumentUpdated) throw UsersErrorsFactory.loginResetTokenUserErr();
 
     next(UsersResponsesFactory.passwordResetSuccessfully());
   }
 
   static async logout(req, res, next) {
-    res.clearCookie(config.get('tokenVariable'));
+    const BASE_URL = config.get('frontendURL');
+    const cookieDomain = getCookieDomain({url: BASE_URL});
+    const cookieName = config.get('tokenVariable');
+
+    res.clearCookie(cookieName, {
+      domain: cookieDomain,
+      path: '/',
+    });
+
     next(UsersResponsesFactory.logoutSuccessfully());
   }
 
@@ -176,7 +333,7 @@ module.exports = class UsersController {
     const {token} = req.params;
 
     const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) return next(UsersErrorsFactory.loginResetTokenErr());
+    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
 
     const {
       success: isUserFound,
@@ -188,26 +345,29 @@ module.exports = class UsersController {
 
     if (!isUserFound) throw error;
 
-    if (user.isVerified)
-      return next(UsersErrorsFactory.userAlreadyVerifiedErr());
+    if (user.isVerified) throw UsersErrorsFactory.userAlreadyVerifiedErr();
 
-    const {success, error: verificationError} = await UsersServices.verifyUser({
-      decodedToken,
-    });
+    const {error: verificationError, isDocumentUpdated} =
+      await UsersServices.verifyUser({
+        decodedToken,
+      });
+    if (verificationError) throw verificationError;
 
-    if (success) return next(UsersResponsesFactory.userVerifiedSuccessfully());
-    else throw verificationError;
+    if (isDocumentUpdated)
+      return next(UsersResponsesFactory.userVerifiedSuccessfully());
   }
 
   static async regenerateVerifyToken(req, res, next) {
     const {email} = req.body;
 
-    const {success, user, error} = await UsersServices.getUserByEmail({email});
+    const {success, user, error} = await UsersServices.getUserByEmail({
+      email,
+      optionsInclude: ['verificationToken'],
+    });
 
     if (!success) throw error;
 
-    if (!user?.verificationToken)
-      return next(GeneralErrorsFactory.badRequestErr());
+    if (!user?.verificationToken) throw GeneralErrorsFactory.badRequestErr();
 
     user.generateVerificationToken();
     await user.save();
@@ -218,10 +378,12 @@ module.exports = class UsersController {
   }
 
   static async deleteUser(req, res, next) {
-    const userId = req.params.id;
-    const {doc, error} = await GeneralServices.deleteById({
+    const userId = req.params._id;
+
+    const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,
       _id: userId,
+      options: createOptions({extraQueries: req.extraQueries}),
     });
     if (error) throw error;
     if (doc)
@@ -231,7 +393,7 @@ module.exports = class UsersController {
           key: 'user',
         })
       );
-    else next(UsersErrorsFactory.userNotFoundErr());
+    else throw UsersErrorsFactory.userNotFoundErr();
   }
 
   static async updateUserLanguage(req, res, next) {
@@ -239,6 +401,7 @@ module.exports = class UsersController {
     const {language} = req.body;
 
     const updateArgs = {userId, language};
+
     const {success, user, error} = await UsersServices.updateUserLanguage({
       updateArgs,
     });

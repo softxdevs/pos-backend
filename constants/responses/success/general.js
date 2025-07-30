@@ -1,4 +1,4 @@
-module.exports.generalSuccessTypes = {
+module.exports.GENERAL_SUCCESS_TYPES = {
   dataSavedSuccessfully: {
     value: 'DATA_SAVED_SUCCESSFULLY',
   },

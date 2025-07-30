@@ -1,17 +1,16 @@
 const {MongosFactory} = require('../factories');
-const UsersModel = require('../models/UsersModel');
 const OrganizationsModel = require('../models/OrganizationsModel');
-const mongoose = require('mongoose');
+const UsersModel = require('../models/UsersModel');
 const {passwordsUtils} = require('../utils');
-const {asyncTryCatch, tryCatch} = require('../utils/tryCatchUtils');
+const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
 module.exports = class UsersServices {
-  static async getUserByEmail({email, isPasswordRequired = false}) {
+  static async getUserByEmail({email, optionsInclude}) {
     const options = {
-      omittedFieldsToInclude: !isPasswordRequired ? [] : ['password'],
+      fieldsInclusion: {include: optionsInclude},
     };
-
     const query = {email: email.toLowerCase()};
+
     const {
       success,
       doc: user,
@@ -21,11 +20,13 @@ module.exports = class UsersServices {
       query,
       options,
     });
+
     return {success, user, error};
   }
 
   static async getUserById({_id}) {
     const query = {_id};
+
     const {
       success,
       doc: user,
@@ -38,88 +39,64 @@ module.exports = class UsersServices {
     return {success, user, error};
   }
 
-  static async createUser({data, session}) {
-    const userResult = await MongosFactory.create({
+  static async createUser({data, session, optionsInclude}) {
+    const options = {
+      fieldsInclusion: {include: optionsInclude},
+    };
+
+    const {doc, error, success} = await MongosFactory.create({
       model: UsersModel,
       data,
       session,
+      options,
     });
 
-    if (!userResult.success) {
-      return {success: false, error: userResult.error};
-    }
-    const newUser = userResult.doc;
-
-    const tokenResult = await MongosFactory.updateOne({
-      model: UsersModel,
-      query: {_id: newUser._id},
-      data: newUser,
-      session,
-    });
-
-    if (!tokenResult.success) {
-      return {success: false, error: tokenResult.error};
-    }
-
-    return {success: true, user: newUser};
+    return {success, user: doc, error};
   }
 
-  static async createUserOrganization({userId, organizationData, session}) {
-    const orgResult = await MongosFactory.create({
+  static async createUserOrganization({organizationData, session}) {
+    const {doc, error, success} = await MongosFactory.create({
       model: OrganizationsModel,
       data: organizationData,
       session,
     });
 
-    if (!orgResult.success) {
-      return {success: false, error: orgResult.error};
-    }
-
-    const linkResult = await MongosFactory.updateOne({
-      model: UsersModel,
-      query: {_id: userId},
-      data: {$addToSet: {organizations: orgResult.doc._id}},
-      session,
-    });
-
-    if (!linkResult.success) {
-      return {success: false, error: linkResult.error};
-    }
-
-    return {success: true};
+    return {success, organization: doc, error};
   }
 
   static async verifyUserPassword({inputPassword, dbPassword}) {
-    const {success, response, error} = await asyncTryCatch(
-      async () => await passwordsUtils.verify({inputPassword, dbPassword})
-    );
+    const {success, response, error} = await asyncTryCatch({
+      fn: async () => await passwordsUtils.verify({inputPassword, dbPassword}),
+    });
+
     return {success, isPasswordVerified: response, error};
   }
 
   static async resetPassword({resetArgs: {email, newPassword, token}}) {
-    const {response: password} = await asyncTryCatch(async () =>
-      passwordsUtils.saltHashPassword({password: newPassword})
-    );
+    const {response: password} = await asyncTryCatch({
+      fn: async () => passwordsUtils.saltHashPassword({password: newPassword}),
+    });
 
     const query = {email, loginResetToken: token};
     const update = {password, $unset: {loginResetToken: 1}};
 
-    const {
-      success,
-      doc: user,
-      error,
-    } = await MongosFactory.updateOne({
-      model: UsersModel,
-      query,
-      data: update,
-    });
+    const {success, error, isDocumentUpdated, responseObj} =
+      await MongosFactory.updateOne({
+        model: UsersModel,
+        query,
+        data: update,
+      });
 
-    return {success, user, error};
+    return {success, error, isDocumentUpdated, responseObj};
   }
 
-  static async setPermissions({userId, permissions}, session) {
+  static async setPermissions({
+    permissionArgs: {userId, permissions},
+    session,
+  }) {
     const query = {_id: userId};
     const update = {};
+
     const addPermission = ({entityType, entityId, accessLevelsToSet}) => {
       update[`${entityType}.${entityId}`] = accessLevelsToSet;
     };
@@ -131,40 +108,43 @@ module.exports = class UsersServices {
       success,
       doc: user,
       error,
-    } = await MongosFactory.updateOne({
+      isDocumentUpdated,
+    } = await MongosFactory.findOneAndUpdate({
       model: UsersModel,
       query,
       data: update,
       session,
     });
 
-    return {success, user, error};
+    return {success, user, error, isDocumentUpdated};
   }
 
   static async removePermissions({mapKey}) {
     const query = {[mapKey]: {$exists: true}};
     const update = {$unset: {[mapKey]: 1}};
 
-    const {success, error} = await MongosFactory.updateMany({
-      model: UsersModel,
-      query,
-      data: update,
-    });
+    const {success, error, areDocumentsUpdated, responseObj} =
+      await MongosFactory.updateMany({
+        model: UsersModel,
+        query,
+        data: update,
+      });
 
-    return {success, error};
+    return {success, error, areDocumentsUpdated, responseObj};
   }
 
   static async verifyUser({decodedToken}) {
     const query = {_id: decodedToken._id};
     const update = {isVerified: true, $unset: {verificationToken: 1}};
 
-    const {success, error} = await MongosFactory.updateOne({
-      model: UsersModel,
-      query,
-      data: update,
-    });
+    const {error, isDocumentUpdated, responseObj, success} =
+      await MongosFactory.updateOne({
+        model: UsersModel,
+        query,
+        data: update,
+      });
 
-    return {success, error};
+    return {error, isDocumentUpdated, responseObj, success};
   }
 
   static async updateUserLanguage({updateArgs: {userId, language}}) {
