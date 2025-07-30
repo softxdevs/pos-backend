@@ -40,13 +40,11 @@ module.exports = class UsersResponsesFactory {
     });
   }
 
-  static resetPasswordLinkGeneratedSuccessfully({resetToken, resetUrl}) {
+  static resetPasswordLinkGeneratedSuccessfully() {
     return new AppResponse({
       message: 'Reset password link sent successfully',
       statusCode: 200,
       body: {
-        resetToken,
-        resetUrl,
         type: USER_SUCCESS_TYPES.resetPasswordLinkGeneratedSuccessfully.value,
       },
     });

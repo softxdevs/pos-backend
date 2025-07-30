@@ -1,10 +1,13 @@
 const http = require('http');
 
 const config = require('config');
-const {Server} = require('socket.io');
 
 const {socketJWTMiddleware} = require('./middleware');
+
+const {setSocket} = require('./socketInstance');
+
 const {corsOrigins} = require('./utils');
+
 const {sendPrivateSocketMessage} = require('./utils/socketUtils');
 
 module.exports.prepare = ({app}) => {
@@ -12,9 +15,13 @@ module.exports.prepare = ({app}) => {
 
   const cors = {origin: corsOrigins, credentials: true};
 
-  const io = new Server(server, {
-    cors,
+  const io = setSocket({
+    server,
+    options: {
+      cors,
+    },
   });
+
   io.use(socketJWTMiddleware);
 
   if (config.get('env') !== config.get('envVariables.test')) {

@@ -97,7 +97,6 @@ function attachExtraQueriesFromOptions({originalQuery, options}) {
 }
 
 function extractResourcesIds({resourcesIdsValueORFunction, req}) {
-  if (!resourcesIdsValueORFunction) return null;
   if (typeof resourcesIdsValueORFunction === 'function') {
     return resourcesIdsValueORFunction({req});
   }

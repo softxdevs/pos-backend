@@ -1,9 +1,6 @@
 const mongoose = require('mongoose');
 
-const {
-  softDeleteWithIndexesPlugin,
-  hideTimestampsPlugin,
-} = require('./plugins');
+const {softDeleteWithIndexesPlugin, showFieldsPlugin} = require('./plugins');
 
 const {Schema} = mongoose;
 
@@ -37,6 +34,8 @@ const entitiesSchema = new Schema(
 
 entitiesSchema.plugin(softDeleteWithIndexesPlugin);
 
-entitiesSchema.plugin(hideTimestampsPlugin);
+entitiesSchema.plugin(showFieldsPlugin, {
+  fieldsToShow: ['title', 'organizationId', 'userId'], // only these will be shown by default
+});
 
 module.exports = mongoose.model('Entities', entitiesSchema);
