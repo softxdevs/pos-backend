@@ -2,6 +2,7 @@ const Yup = require('yup');
 
 const {usersConstants} = require('../constants');
 const {validatorUtils} = require('../utils');
+const { LANGUAGES_VALUES } = require('../constants/usersConstants');
 
 const commonAuthSchema = {
   email: Yup.string()
@@ -67,7 +68,7 @@ module.exports.validateLanguage = ({data}) => {
   const schema = Yup.object().shape({
     language: Yup.string()
       .required('Language is required')
-      .oneOf(['en', 'nl'], 'Language must be a valid language code'),
+      .oneOf(LANGUAGES_VALUES, 'Language must be a valid language code'),
   });
 
   return validatorUtils.validate(schema, data);
