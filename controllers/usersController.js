@@ -11,7 +11,7 @@ const {
 } = require('../factories');
 const {PermissionsModel, UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
-const {jwtUtils, createOptions} = require('../utils');
+const {jwtUtils, createOptions, getLocaleFromCookie} = require('../utils');
 const actions = require('../utils/actions');
 const {getCookieDomain} = require('../utils/urlUtils');
 
@@ -89,7 +89,11 @@ module.exports = class UsersController {
 
       await createdUser.save({session});
 
-      await actions.users.verifyUser({user: createdUser});
+      await actions.users.verifyUser({
+        user: createdUser,
+        locale: getLocaleFromCookie({req}),
+      });
+
       await session.commitTransaction();
 
       next(UsersResponsesFactory.userRegisteredSuccessfully());
@@ -104,6 +108,7 @@ module.exports = class UsersController {
   static async inviteUser(req, res, next) {
     const {email, role} = req.body;
     const token = req.jwtToken;
+
     const organizationId = token.user.currentActiveOrganization.organizationId;
 
     let session = null;
@@ -171,7 +176,10 @@ module.exports = class UsersController {
 
       await invitedUser.save({session}); // Save user within the session
 
-      await actions.users.inviteUser({user: invitedUser});
+      await actions.users.inviteUser({
+        user: invitedUser,
+        locale: getLocaleFromCookie({req}),
+      });
 
       await session.commitTransaction(); // Commit the transaction
 
@@ -279,10 +287,12 @@ module.exports = class UsersController {
     const resetToken = user.generateResetToken();
     await user.save();
 
-    const domain = config.get('frontendURL');
-    const url = `${domain}/auth/reset/${resetToken}`;
+    await actions.users.resetPassword({
+      user,
+      resetToken,
+      locale: getLocaleFromCookie({req}),
+    });
 
-    await actions.users.resetPassword({user, resetUrl: url});
 
     next(UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully());
   }
