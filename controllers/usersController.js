@@ -11,7 +11,7 @@ const {
 } = require('../factories');
 const {PermissionsModel, UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
-const {jwtUtils, createOptions} = require('../utils');
+const {jwtUtils, createOptions, getLocaleFromCookie} = require('../utils');
 const actions = require('../utils/actions');
 const {getCookieDomain} = require('../utils/urlUtils');
 
@@ -88,9 +88,11 @@ module.exports = class UsersController {
 
       await createdUser.save({session});
 
-      const locale = req.cookies[config.get('locale')];
+      await actions.users.verifyUser({
+        user: createdUser,
+        locale: getLocaleFromCookie({req}),
+      });
 
-      await actions.users.verifyUser({user: createdUser, locale});
       await session.commitTransaction();
 
       next(UsersResponsesFactory.userRegisteredSuccessfully());
@@ -170,9 +172,10 @@ module.exports = class UsersController {
 
       await invitedUser.save({session}); // Save user within the session
 
-      const locale = req.cookies[config.get('locale')];
-
-      await actions.users.inviteUser({user: invitedUser, locale});
+      await actions.users.inviteUser({
+        user: invitedUser,
+        locale: getLocaleFromCookie({req}),
+      });
 
       await session.commitTransaction(); // Commit the transaction
 
@@ -280,12 +283,10 @@ module.exports = class UsersController {
     const resetToken = user.generateResetToken();
     await user.save();
 
-    const locale = req.cookies[config.get('locale')];
-
     const resetUrl = await actions.users.resetPassword({
       user,
       resetToken,
-      locale,
+      locale: getLocaleFromCookie({req}),
     });
 
     next(

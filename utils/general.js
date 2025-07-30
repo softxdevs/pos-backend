@@ -69,3 +69,7 @@ module.exports.generateUrl = ({
 
   return url;
 };
+
+module.exports.getLocaleFromCookie = ({req}) => {
+  return req?.cookies?.[config.get('locale')] || undefined;
+};
