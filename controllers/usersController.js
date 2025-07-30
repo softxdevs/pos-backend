@@ -141,6 +141,9 @@ module.exports = class UsersController {
           data: {email},
           model: UsersModel,
           session,
+          options: {
+            fieldsInclusion: {include: ['organizations']},
+          },
         });
 
         if (error) throw error;
