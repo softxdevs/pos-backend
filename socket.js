@@ -2,7 +2,7 @@ const http = require('http');
 
 const config = require('config');
 
-const {socketJWTMiddleware} = require('./middleware');
+const {socketJWTMiddleware, logger} = require('./middleware');
 
 const {setSocket} = require('./socketInstance');
 
@@ -28,9 +28,7 @@ module.exports.prepare = ({app}) => {
     const PORT = config.get('port') || 3001;
 
     server.listen(PORT, () => {
-      // TODO: Useful in development; consider removing or replacing with logger in production.
-      // eslint-disable-next-line no-console
-      console.log(`Server is listening on port ${PORT}`);
+      logger.info(`Server is listening on port ${PORT}`);
     });
   }
 
