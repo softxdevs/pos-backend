@@ -82,11 +82,11 @@ module.exports = class UsersResponsesFactory {
     });
   }
 
-  static languageUpdatedSuccessfully({user} = {}) {
+  static languageUpdatedSuccessfully() {
     return new AppResponse({
       message: 'Language updated successfully',
       statusCode: 200,
-      body: {user, type: USER_SUCCESS_TYPES.languageUpdatedSuccessfully.value},
+      body: {type: USER_SUCCESS_TYPES.languageUpdatedSuccessfully.value},
     });
   }
 };

@@ -402,12 +402,12 @@ module.exports = class UsersController {
 
     const updateArgs = {userId, language};
 
-    const {success, user, error} = await UsersServices.updateUserLanguage({
+    const {success, error} = await UsersServices.updateUserLanguage({
       updateArgs,
     });
 
     if (!success) throw error;
 
-    next(UsersResponsesFactory.languageUpdatedSuccessfully({user}));
+    next(UsersResponsesFactory.languageUpdatedSuccessfully());
   }
 };
