@@ -151,16 +151,12 @@ module.exports = class UsersServices {
     const query = {_id: userId};
     const update = {language};
 
-    const {
-      success,
-      doc: user,
-      error,
-    } = await MongosFactory.updateOne({
+    const {success, error} = await MongosFactory.updateOne({
       model: UsersModel,
       query,
       data: update,
     });
 
-    return {success, user, error};
+    return {success, error};
   }
 };

@@ -408,8 +408,6 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user) return next(UsersErrorsFactory.userNotFoundErr());
-
     next(UsersResponsesFactory.languageUpdatedSuccessfully({user}));
   }
 };

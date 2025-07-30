@@ -1197,148 +1197,6 @@ router.delete(
 
 /**
  * @swagger
- * /api/v1/users/{id}:
- *   patch:
- *     tags:
- *       - Users
- *     description: Updates a user's information by their ID. Requires authentication.
- *     security:
- *       - cookieAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: The unique ID of the user to be updated
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               firstName:
- *                 type: string
- *                 description: Updated first name of the user
- *                 example: "UpdatedFirstName"
- *               lastName:
- *                 type: string
- *                 description: Updated last name of the user
- *                 example: "UpdatedLastName"
- *               email:
- *                 type: string
- *                 description: Updated email of the user
- *                 example: "updated.email@example.com"
- *               role:
- *                 type: string
- *                 description: Updated role of the user
- *                 example: "manager"
- *     responses:
- *       200:
- *         description: User updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 200
- *                 message:
- *                   type: string
- *                   description: A message indicating successful update of the user
- *                   example: "User updated successfully"
- *       400:
- *         description: Bad Request - Invalid or missing user data
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 400
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Invalid user data"
- *       401:
- *         description: Unauthorized - User not authenticated
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 401
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Unauthorized access"
- *       404:
- *         description: User not found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 404
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "User not found"
- *       500:
- *         description: Internal Server Error - An unexpected error occurred
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 500
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Internal server error"
- */
-
-router.patch(
-  '/:_id',
-  authMiddleware,
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUserIdParams,
-    reqProperty: 'params',
-  }),
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'update',
-  }),
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUpdateUserRequest,
-    reqProperty: 'body',
-  }),
-  catchAsync((req, res, next) => {
-    GeneralController.updateById({
-      model: UsersModel,
-      _id: req.params._id,
-      key: 'User',
-      data: req.body,
-    })(req, res, next);
-  })
-);
-
-/**
- * @swagger
  * /api/v1/users/language:
  *   patch:
  *     tags:
@@ -1483,6 +1341,148 @@ router.patch(
     reqProperty: 'body',
   }),
   catchAsync(UsersController.updateUserLanguage)
+);
+
+/**
+ * @swagger
+ * /api/v1/users/{id}:
+ *   patch:
+ *     tags:
+ *       - Users
+ *     description: Updates a user's information by their ID. Requires authentication.
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The unique ID of the user to be updated
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *                 description: Updated first name of the user
+ *                 example: "UpdatedFirstName"
+ *               lastName:
+ *                 type: string
+ *                 description: Updated last name of the user
+ *                 example: "UpdatedLastName"
+ *               email:
+ *                 type: string
+ *                 description: Updated email of the user
+ *                 example: "updated.email@example.com"
+ *               role:
+ *                 type: string
+ *                 description: Updated role of the user
+ *                 example: "manager"
+ *     responses:
+ *       200:
+ *         description: User updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating successful update of the user
+ *                   example: "User updated successfully"
+ *       400:
+ *         description: Bad Request - Invalid or missing user data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid user data"
+ *       401:
+ *         description: Unauthorized - User not authenticated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 401
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Unauthorized access"
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not found"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
+router.patch(
+  '/:_id',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUserIdParams,
+    reqProperty: 'params',
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'update',
+  }),
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUpdateUserRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync((req, res, next) => {
+    GeneralController.updateById({
+      model: UsersModel,
+      _id: req.params._id,
+      key: 'User',
+      data: req.body,
+    })(req, res, next);
+  })
 );
 
 module.exports = router;

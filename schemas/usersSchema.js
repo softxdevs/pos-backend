@@ -99,5 +99,5 @@ module.exports.validateLanguage = ({data}) => {
       ),
   });
 
-  return validatorUtils.validate(schema, data);
+  return validatorUtils.validate({schema, data});
 };
