@@ -1079,12 +1079,12 @@ router.get(
     entityToCheck: SYSTEM_ENTITIES.users.value,
     permissionKey: 'view',
   }),
-  catchAsync((req, res, next) => {
+  catchAsync((req, res, next) =>
     GeneralController.findAll({
       model: UsersModel,
       key: 'Users',
-    })(req, res, next);
-  })
+    })(req, res, next)
+  )
 );
 
 /**
@@ -1475,14 +1475,14 @@ router.patch(
     validateFunction: usersSchema.validateUpdateUserRequest,
     reqProperty: 'body',
   }),
-  catchAsync((req, res, next) => {
+  catchAsync((req, res, next) =>
     GeneralController.updateById({
       model: UsersModel,
       _id: req.params._id,
       key: 'User',
       data: req.body,
-    })(req, res, next);
-  })
+    })(req, res, next)
+  )
 );
 
 module.exports = router;

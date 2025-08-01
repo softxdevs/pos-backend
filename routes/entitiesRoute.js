@@ -310,14 +310,14 @@ router.delete(
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'remove',
   }),
-  catchAsync((req, res, next) => {
+  catchAsync((req, res, next) =>
     GeneralController.deleteById({
       model: EntitiesModel,
       _id: req.params._id,
       key: SINGULAR_KEY,
       options: {hardDelete: true},
-    })(req, res, next);
-  })
+    })(req, res, next)
+  )
 );
 
 /**
@@ -453,14 +453,14 @@ router.patch(
     entityToCheck: SYSTEM_ENTITIES.entities.value,
     permissionKey: 'update',
   }),
-  catchAsync((req, res, next) => {
+  catchAsync((req, res, next) =>
     GeneralController.updateById({
       model: EntitiesModel,
       _id: req.params._id,
       key: SINGULAR_KEY,
       data: req.body,
-    })(req, res, next);
-  })
+    })(req, res, next)
+  )
 );
 
 router.patch(
