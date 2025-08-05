@@ -52,10 +52,6 @@ const usersSchema = new Schema(
         type: organizationsSchema,
       },
     ],
-    role: {
-      type: String,
-      enum: usersConstants.SYSTEM_ROLES_VALUES,
-    },
     language: {
       type: String,
       enum: usersConstants.LANGUAGES_VALUES,

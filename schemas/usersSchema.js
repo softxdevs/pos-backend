@@ -28,7 +28,6 @@ const commonAuthSchema = {
 module.exports.validateCreateRequest = ({data: user}) => {
   const schema = Yup.object().shape({
     ...commonAuthSchema,
-    role: Yup.string().oneOf(usersConstants.SYSTEM_ROLES_VALUES),
   });
 
   return validatorUtils.validate({schema, data: user});
