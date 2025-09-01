@@ -38,6 +38,8 @@ module.exports = class UsersController {
         });
 
       if (userCreationError?.code === MONGODB_DUPLICATION_ERROR_CODE) {
+        await session.abortTransaction();
+
         return next(UsersErrorsFactory.userAlreadyRegisteredErr());
       }
 
