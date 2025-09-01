@@ -4,6 +4,10 @@ const mongoose = require('mongoose');
 const {usersConstants, accessConstants} = require('../constants');
 
 const {
+  MONGODB_DUPLICATION_ERROR_CODE,
+} = require('../constants/generalConstant');
+
+const {
   UsersErrorsFactory,
   GeneralErrorsFactory,
   UsersResponsesFactory,
@@ -23,14 +27,6 @@ module.exports = class UsersController {
     let session = null;
 
     try {
-      const {user: existingUser, error} = await UsersServices.getUserByEmail({
-        email: data.email,
-      });
-
-      if (error) throw error;
-
-      if (existingUser) throw UsersErrorsFactory.userAlreadyRegisteredErr();
-
       session = await mongoose.startSession();
       session.startTransaction();
 
@@ -40,6 +36,10 @@ module.exports = class UsersController {
           session,
           optionsInclude: ['organizations'],
         });
+
+      if (userCreationError?.code === MONGODB_DUPLICATION_ERROR_CODE) {
+        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+      }
 
       if (userCreationError) throw userCreationError;
 
