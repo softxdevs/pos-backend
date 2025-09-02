@@ -1,11 +1,11 @@
 const config = require('config');
 const mongoose = require('mongoose');
 
-const {usersConstants, accessConstants} = require('../constants');
-
 const {
-  MONGODB_DUPLICATION_ERROR_CODE,
-} = require('../constants/generalConstant');
+  usersConstants,
+  accessConstants,
+  errorsConstants,
+} = require('../constants');
 
 const {
   UsersErrorsFactory,
@@ -37,7 +37,10 @@ module.exports = class UsersController {
           optionsInclude: ['organizations'],
         });
 
-      if (userCreationError?.code === MONGODB_DUPLICATION_ERROR_CODE) {
+      if (
+        userCreationError?.code ===
+        errorsConstants.MONGODB_DUPLICATION_ERROR_CODE
+      ) {
         await session.abortTransaction();
 
         return next(UsersErrorsFactory.userAlreadyRegisteredErr());
