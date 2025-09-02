@@ -16,7 +16,7 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
     'replaceOne',
   ];
 
-  const {preHooks = defaultPreHooks, uniqueFields} = options;
+  const {preHooks = defaultPreHooks} = options;
 
   // Apply `deletedAt` filter to standard query operations
   schema.pre(preHooks, function (next) {
@@ -37,20 +37,16 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
     next();
   });
 
-  //Create unique index only if uniqueFields provided
-  if (uniqueFields?.length > 0) {
-    const indexesObj = {};
-
-    uniqueFields.forEach((field) => {
-      indexesObj[field] = 1;
+  if (options?.uniqueFields)
+    options.uniqueFields.forEach((field) => {
+      schema.index(
+        {[field]: 1},
+        {
+          unique: true,
+          name: `${field}_unique_index`,
+          partialFilterExpression: {deletedAt: {$eq: null}},
+        }
+      );
     });
-
-    schema.index(indexesObj, {
-      unique: true,
-      partialFilterExpression: {deletedAt: {$eq: null}},
-      name: `${uniqueFields.join('_')}_unique_with_softdelete`,
-    });
-  }
 };
-
 module.exports = softDeleteWithIndexesPlugin;

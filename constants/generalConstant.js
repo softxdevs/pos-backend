@@ -4,5 +4,4 @@ module.exports = {
   passwordResetTokenExpiry: '1h', // 1 hour
   accountVerificationTokenExpiry: '1h', // 1 hour
   userInvitationTokenExpiry: '1d',
-  MONGODB_DUPLICATION_ERROR_CODE: 11000,
 };

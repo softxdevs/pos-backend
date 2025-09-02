@@ -1,0 +1,3 @@
+module.exports = {
+  MONGODB_DUPLICATION_ERROR_CODE: 11000,
+};
