@@ -49,4 +49,5 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
       );
     });
 };
+
 module.exports = softDeleteWithIndexesPlugin;
