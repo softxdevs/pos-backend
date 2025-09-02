@@ -1,11 +1,7 @@
 const config = require('config');
 const mongoose = require('mongoose');
 
-const {
-  usersConstants,
-  accessConstants,
-  errorsConstants,
-} = require('../constants');
+const {usersConstants, accessConstants} = require('../constants');
 
 const {
   UsersErrorsFactory,
@@ -15,7 +11,13 @@ const {
 } = require('../factories');
 const {PermissionsModel, UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
-const {jwtUtils, createOptions, getLocaleFromCookie} = require('../utils');
+
+const {
+  jwtUtils,
+  createOptions,
+  getLocaleFromCookie,
+  checkIsDocumentDuplicationError,
+} = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const {getCookieDomain} = require('../utils/urlUtils');
@@ -37,13 +39,8 @@ module.exports = class UsersController {
           optionsInclude: ['organizations'],
         });
 
-      if (
-        userCreationError?.code ===
-        errorsConstants.MONGODB_DUPLICATION_ERROR_CODE
-      ) {
-        await session.abortTransaction();
-
-        return next(UsersErrorsFactory.userAlreadyRegisteredErr());
+      if (checkIsDocumentDuplicationError({error: userCreationError})) {
+        throw UsersErrorsFactory.userAlreadyRegisteredErr();
       }
 
       if (userCreationError) throw userCreationError;

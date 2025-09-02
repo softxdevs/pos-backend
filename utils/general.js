@@ -1,6 +1,7 @@
 const config = require('config');
 const mongoose = require('mongoose');
 
+const {errorsConstants} = require('../constants');
 const {DEFAULT_LANGUAGE} = require('../constants/usersConstants');
 const AppError = require('../factories/errors/AppError');
 
@@ -76,4 +77,8 @@ module.exports.getLocaleFromCookie = ({req}) => {
     req?.cookies?.[config.get('locale')] ||
     DEFAULT_LANGUAGE
   );
+};
+
+module.exports.checkIsDocumentDuplicationError = ({error}) => {
+  return error?.code === errorsConstants.MONGODB_DUPLICATION_ERROR_CODE;
 };
