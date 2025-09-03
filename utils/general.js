@@ -79,6 +79,6 @@ module.exports.getLocaleFromCookie = ({req}) => {
   );
 };
 
-module.exports.checkIsDocumentDuplicationError = ({error}) => {
+module.exports.isDocumentDuplicationError = ({error}) => {
   return error?.code === errorsConstants.MONGODB_DUPLICATION_ERROR_CODE;
 };

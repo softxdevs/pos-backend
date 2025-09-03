@@ -16,7 +16,7 @@ const {
   jwtUtils,
   createOptions,
   getLocaleFromCookie,
-  checkIsDocumentDuplicationError,
+  isDocumentDuplicationError,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -39,7 +39,7 @@ module.exports = class UsersController {
           optionsInclude: ['organizations'],
         });
 
-      if (checkIsDocumentDuplicationError({error: userCreationError})) {
+      if (isDocumentDuplicationError({error: userCreationError})) {
         throw UsersErrorsFactory.userAlreadyRegisteredErr();
       }
 
@@ -132,7 +132,7 @@ module.exports = class UsersController {
         },
       });
 
-      if (checkIsDocumentDuplicationError({error})) {
+      if (isDocumentDuplicationError({error})) {
         // User already exists, fetch it
         await session.abortTransaction();
         session.startTransaction();

@@ -1,6 +1,6 @@
 const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
-const {createOptions, checkIsDocumentDuplicationError} = require('../utils');
+const {createOptions, isDocumentDuplicationError} = require('../utils');
 
 module.exports = class GeneralController {
   static create({model, key, data, options}) {
@@ -11,7 +11,7 @@ module.exports = class GeneralController {
         options,
       });
 
-      if (checkIsDocumentDuplicationError({error})) {
+      if (isDocumentDuplicationError({error})) {
         throw GeneralErrorsFactory.duplicateRecordErr({error});
       }
 
@@ -98,7 +98,7 @@ module.exports = class GeneralController {
         }),
       });
 
-      if (checkIsDocumentDuplicationError({error})) {
+      if (isDocumentDuplicationError({error})) {
         throw GeneralErrorsFactory.duplicateRecordErr({error});
       }
 
