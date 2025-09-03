@@ -116,41 +116,47 @@ module.exports = class UsersController {
 
     let session = null;
     let invitedUser = null;
+    let existingUser = null;
 
     try {
-      // Check if the user with the given email already exists
-      const {user: existingUser} = await UsersServices.getUserByEmail({
-        email,
-        optionsInclude: ['organizations'],
-      });
-
-      const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
-        (org) => org.organizationId.toString() === organizationId
-      );
-
-      // If the user exists and is already part of the organization, return an error
-      if (isUserPartOfCurrentOrganization)
-        throw UsersErrorsFactory.userAlreadyRegisteredErr();
-
       session = await mongoose.startSession();
       session.startTransaction();
 
-      if (existingUser) {
-        // Reuse the existing user if found
-        invitedUser = existingUser;
-      } else {
-        // Create a new user if not found
-        const {doc, error} = await GeneralServices.create({
-          data: {email},
-          model: UsersModel,
-          session,
-          options: {
-            fieldsInclusion: {include: ['organizations']},
-          },
+      // Create a new user
+      const {doc, error} = await GeneralServices.create({
+        data: {email},
+        model: UsersModel,
+        session,
+        options: {
+          fieldsInclusion: {include: ['organizations']},
+        },
+      });
+
+      if (checkIsDocumentDuplicationError({error})) {
+        // User already exists, fetch it
+        await session.abortTransaction();
+        session.startTransaction();
+
+        const {user} = await UsersServices.getUserByEmail({
+          email,
+          optionsInclude: ['organizations'],
         });
+        existingUser = user;
 
-        if (error) throw error;
+        const isUserPartOfCurrentOrganization =
+          existingUser?.organizations.some(
+            (org) => org.organizationId.toString() === organizationId
+          );
 
+        if (isUserPartOfCurrentOrganization) {
+          throw UsersErrorsFactory.userAlreadyRegisteredErr();
+        }
+
+        invitedUser = existingUser;
+      } else if (error) {
+        throw error;
+      } else {
+        // Freshly created user
         doc.generateInvitationToken();
         invitedUser = doc;
       }

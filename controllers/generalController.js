@@ -1,19 +1,25 @@
 const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
 const {GeneralServices} = require('../services');
-const {createOptions} = require('../utils');
+const {createOptions, checkIsDocumentDuplicationError} = require('../utils');
 
 module.exports = class GeneralController {
   static create({model, key, data, options}) {
     return async (req, res, next) => {
-      const {success, doc, error} = await GeneralServices.create({
+      const {doc, error} = await GeneralServices.create({
         model,
         data,
         options,
       });
+
+      if (checkIsDocumentDuplicationError({error})) {
+        throw GeneralErrorsFactory.duplicateRecordErr({error});
+      }
+
+      if (error) throw error;
+
       if (doc) {
         next(GeneralResponsesFactory.dataSavedSuccessfully({data: doc, key}));
       }
-      if (!success) throw error;
     };
   }
 
@@ -82,7 +88,7 @@ module.exports = class GeneralController {
 
   static updateById({model, _id, key, data, options}) {
     return async (req, res, next) => {
-      const {success, doc, error} = await GeneralServices.findByIdAndUpdate({
+      const {doc, error} = await GeneralServices.findByIdAndUpdate({
         model,
         _id,
         data,
@@ -91,12 +97,18 @@ module.exports = class GeneralController {
           originalOptions: options,
         }),
       });
-      if (!success) throw error;
+
+      if (checkIsDocumentDuplicationError({error})) {
+        throw GeneralErrorsFactory.duplicateRecordErr({error});
+      }
+
+      if (error) throw error;
+
       if (!doc) {
         throw GeneralErrorsFactory.notFoundErr();
-      } else {
-        next(GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc, key}));
       }
+
+      next(GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc, key}));
     };
   }
 

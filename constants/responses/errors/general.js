@@ -26,4 +26,7 @@ module.exports.GENERAL_ERROR_TYPES = {
   fileNotFound: {
     value: 'FILE_NOT_FOUND',
   },
+  duplicateRecord: {
+    value: 'DUPLICATE_RECORD',
+  },
 };
