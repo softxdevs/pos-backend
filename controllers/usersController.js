@@ -116,47 +116,41 @@ module.exports = class UsersController {
 
     let session = null;
     let invitedUser = null;
-    let existingUser = null;
 
     try {
+      // Check if the user with the given email already exists
+      const {user: existingUser} = await UsersServices.getUserByEmail({
+        email,
+        optionsInclude: ['organizations'],
+      });
+
+      const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
+        (org) => org.organizationId.toString() === organizationId
+      );
+
+      // If the user exists and is already part of the organization, return an error
+      if (isUserPartOfCurrentOrganization)
+        throw UsersErrorsFactory.userAlreadyRegisteredErr();
+
       session = await mongoose.startSession();
       session.startTransaction();
 
-      // Create a new user
-      const {doc, error} = await GeneralServices.create({
-        data: {email},
-        model: UsersModel,
-        session,
-        options: {
-          fieldsInclusion: {include: ['organizations']},
-        },
-      });
-
-      if (isDocumentDuplicationError({error})) {
-        // User already exists, fetch it
-        await session.abortTransaction();
-        session.startTransaction();
-
-        const {user} = await UsersServices.getUserByEmail({
-          email,
-          optionsInclude: ['organizations'],
-        });
-        existingUser = user;
-
-        const isUserPartOfCurrentOrganization =
-          existingUser?.organizations.some(
-            (org) => org.organizationId.toString() === organizationId
-          );
-
-        if (isUserPartOfCurrentOrganization) {
-          throw UsersErrorsFactory.userAlreadyRegisteredErr();
-        }
-
+      if (existingUser) {
+        // Reuse the existing user if found
         invitedUser = existingUser;
-      } else if (error) {
-        throw error;
       } else {
-        // Freshly created user
+        // Create a new user if not found
+        const {doc, error} = await GeneralServices.create({
+          data: {email},
+          model: UsersModel,
+          session,
+          options: {
+            fieldsInclusion: {include: ['organizations']},
+          },
+        });
+
+        if (error) throw error;
+
         doc.generateInvitationToken();
         invitedUser = doc;
       }
@@ -204,6 +198,7 @@ module.exports = class UsersController {
       if (session) session.endSession(); // Ensure the session is always ended
     }
   }
+
   static async verifyInvitedUser(req, res, next) {
     const {password, firstName, lastName} = req.body;
     const token = req.params.token;
