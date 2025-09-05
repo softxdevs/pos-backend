@@ -11,7 +11,13 @@ const {
 } = require('../factories');
 const {PermissionsModel, UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
-const {jwtUtils, createOptions, getLocaleFromCookie} = require('../utils');
+
+const {
+  jwtUtils,
+  createOptions,
+  getLocaleFromCookie,
+  isDocumentDuplicationError,
+} = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const {getCookieDomain} = require('../utils/urlUtils');
@@ -23,14 +29,6 @@ module.exports = class UsersController {
     let session = null;
 
     try {
-      const {user: existingUser, error} = await UsersServices.getUserByEmail({
-        email: data.email,
-      });
-
-      if (error) throw error;
-
-      if (existingUser) throw UsersErrorsFactory.userAlreadyRegisteredErr();
-
       session = await mongoose.startSession();
       session.startTransaction();
 
@@ -40,6 +38,10 @@ module.exports = class UsersController {
           session,
           optionsInclude: ['organizations'],
         });
+
+      if (isDocumentDuplicationError({error: userCreationError})) {
+        throw UsersErrorsFactory.userAlreadyRegisteredErr();
+      }
 
       if (userCreationError) throw userCreationError;
 
@@ -196,6 +198,7 @@ module.exports = class UsersController {
       if (session) session.endSession(); // Ensure the session is always ended
     }
   }
+
   static async verifyInvitedUser(req, res, next) {
     const {password, firstName, lastName} = req.body;
     const token = req.params.token;
