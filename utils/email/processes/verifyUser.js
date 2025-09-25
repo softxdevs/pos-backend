@@ -1,19 +1,20 @@
 const sendEmail = require('../send');
 
-const {
-  DEFAULT_EMAIL_NAME,
-  DEFAULT_EMAIL_ADDRESS,
-  SENDGRID_VERIFY_USER_TEMPLATE_ID,
-} = require('../../../constants/email');
+const {renderTemplate, getFromContentForSendingEmail} = require('../utils');
 
 module.exports = async ({user, verifyUrl}) => {
   const {email, firstName, lastName} = user;
   const name = `${firstName} ${lastName}`;
 
-  const to = {email, name};
-  const from = {email: DEFAULT_EMAIL_ADDRESS, name: DEFAULT_EMAIL_NAME};
-  const templateId = SENDGRID_VERIFY_USER_TEMPLATE_ID;
-  const dynamic_template_data = {name: firstName, verifyUrl};
+  const htmlContent = renderTemplate({
+    templateName: 'verifyUser', //template file name
+    data: {name, verifyUrl},
+  });
 
-  await sendEmail({to, from, templateId, dynamic_template_data});
+  await sendEmail({
+    to: email,
+    subject: 'User Verification',
+    from: getFromContentForSendingEmail(),
+    html: htmlContent,
+  });
 };
