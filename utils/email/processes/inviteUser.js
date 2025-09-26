@@ -1,19 +1,24 @@
 const sendEmail = require('../send');
 
-const {renderTemplate, getFromContentForSendingEmail} = require('../utils');
+const {renderModularTemplate} = require('../utils');
 
 module.exports = async ({user, url}) => {
   const {email} = user;
 
-  const htmlContent = renderTemplate({
-    templateName: 'inviteUser', //template file name
-    data: {url},
+  const htmlContent = renderModularTemplate({
+    templateName: 'inviteUser', // template file name in specific folder
+    data: {},
+    hasLink: true,
+    link: {
+      url: url,
+      label: url,
+    },
+    title: 'User Invitation',
   });
 
   await sendEmail({
     to: email,
     subject: 'User Invitation',
-    from: getFromContentForSendingEmail(),
     html: htmlContent,
   });
 };

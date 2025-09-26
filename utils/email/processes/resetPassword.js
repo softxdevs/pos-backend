@@ -1,20 +1,25 @@
 const sendEmail = require('../send');
 
-const {renderTemplate, getFromContentForSendingEmail} = require('../utils');
+const {renderModularTemplate} = require('../utils');
 
 module.exports = async ({user, resetUrl}) => {
   const {email, firstName, lastName} = user;
   const name = `${firstName} ${lastName}`;
 
-  const htmlContent = renderTemplate({
-    templateName: 'resetPassword', // template file name
-    data: {name, resetUrl},
+  const htmlContent = renderModularTemplate({
+    templateName: 'resetPassword', // template file name in specific folder
+    data: {name},
+    hasLink: true,
+    link: {
+      url: resetUrl,
+      label: resetUrl,
+    },
+    title: 'Reset Password',
   });
 
   await sendEmail({
     to: email,
     subject: 'Reset Password',
-    from: getFromContentForSendingEmail(),
     html: htmlContent,
   });
 };
