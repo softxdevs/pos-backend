@@ -545,6 +545,99 @@ router.post(
 
 /**
  * @swagger
+ * /api/v1/users/verify/refresh:
+ *   post:
+ *     tags:
+ *       - Users
+ *     description: Requests a new email verification token for the user
+ *     security:
+ *       - cookieAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email of the user requesting a new verification token
+ *                 example: "awais.tahir@desolint.com"
+ *     responses:
+ *       200:
+ *         description: Verification email sent successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   description: A message indicating successful resend of verification email
+ *                   example: "Verification email resent successfully"
+ *       400:
+ *         description: Bad Request - Invalid request or user already verified
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 400
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Invalid request or user is already verified"
+ *       404:
+ *         description: User not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 404
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "User not found"
+ *       500:
+ *         description: Internal Server Error - An unexpected error occurred
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   description: HTTP status code of the response
+ *                   example: 500
+ *                 message:
+ *                   type: string
+ *                   description: Error message
+ *                   example: "Internal server error"
+ */
+
+router.post(
+  '/verify/refresh',
+
+  validatorMiddleware({
+    validateFunction: usersSchema.validateEmail,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.regenerateVerifyToken)
+);
+
+/**
+ * @swagger
  * /api/v1/users/verify/{token}:
  *   post:
  *     tags:
@@ -881,98 +974,10 @@ router.post('/logout', catchAsync(UsersController.logout));
  *                   example: "Internal server error"
  */
 
-router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
-
-/**
- * @swagger
- * /api/v1/users/verify/refresh:
- *   post:
- *     tags:
- *       - Users
- *     description: Requests a new email verification token for the user
- *     security:
- *       - cookieAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               email:
- *                 type: string
- *                 description: Email of the user requesting a new verification token
- *                 example: "awais.tahir@desolint.com"
- *     responses:
- *       200:
- *         description: Verification email sent successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 200
- *                 message:
- *                   type: string
- *                   description: A message indicating successful resend of verification email
- *                   example: "Verification email resent successfully"
- *       400:
- *         description: Bad Request - Invalid request or user already verified
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 400
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Invalid request or user is already verified"
- *       404:
- *         description: User not found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 404
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "User not found"
- *       500:
- *         description: Internal Server Error - An unexpected error occurred
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 500
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "Internal server error"
- */
-
 router.post(
-  '/verify/refresh',
-  validatorMiddleware({
-    validateFunction: usersSchema.validateEmail,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.regenerateVerifyToken)
+  '/verify/new/:token',
+
+  catchAsync(UsersController.verifyUser)
 );
 
 /**
