@@ -14,6 +14,7 @@ const {
   errorMiddleware,
   ddosProtectionMiddleware,
 } = require('./middleware');
+const maintenanceMiddleware = require('./middleware/maintenanceMiddleware');
 const swagger = require('./swagger');
 const {corsOrigins} = require('./utils');
 
@@ -26,6 +27,8 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(bodyParser.urlencoded({extended: true}));
 app.use(cors({origin: corsOrigins, credentials: true}));
+
+app.use(maintenanceMiddleware);
 
 app.use(ddosProtectionMiddleware);
 v1.prepareV1Routes({app});
