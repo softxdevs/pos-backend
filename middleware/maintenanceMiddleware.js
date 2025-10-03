@@ -1,6 +1,10 @@
 // middleware/maintenanceMiddleware.js
+const config = require('config');
+
 function maintenanceMiddleware(req, res, next) {
-  if (process.env.MAINTENANCE_MODE === 'true') {
+  const isMaintenanceMode = config.get('maintenanceMode');
+
+  if (isMaintenanceMode) {
     // For APIs
     if (req.originalUrl.startsWith('/api')) {
       return res.status(503).json({

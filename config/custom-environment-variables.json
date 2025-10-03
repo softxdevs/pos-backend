@@ -9,5 +9,9 @@
   "awsAccessKey": "AWS_ACCESS_KEY",
   "awsSecretAccessKey": "AWS_SECRET_ACCESS_KEY",
   "awsBucket": "AWS_BUCKET",
-  "awsBucketRegion": "AWS_BUCKET_REGION"
+  "awsBucketRegion": "AWS_BUCKET_REGION",
+  "maintenanceMode": {
+    "__name": "MAINTENANCE_MODE",
+    "__format": "json"
+  }
 }
