@@ -64,6 +64,15 @@ router.post(
 );
 
 router.post(
+  '/verify/refresh',
+  validatorMiddleware({
+    validateFunction: usersSchema.validateEmail,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.regenerateVerifyToken)
+);
+
+router.post(
   '/verify/:token',
   validatorMiddleware({
     validateFunction: usersSchema.validateVerifyInvitedUserRequest,
@@ -84,15 +93,6 @@ router.patch(
 router.post('/logout', catchAsync(UsersController.logout));
 
 router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
-
-router.post(
-  '/verify/refresh',
-  validatorMiddleware({
-    validateFunction: usersSchema.validateEmail,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.regenerateVerifyToken)
-);
 
 router.get(
   '/',

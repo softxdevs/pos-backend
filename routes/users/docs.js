@@ -453,11 +453,6 @@ module.exports = {
       tags: ['Users'],
       summary: 'Requests a password reset link for the user',
       description: "Sends a reset token and URL to the user's email if found",
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
       requestBody: {
         required: true,
         content: {
@@ -632,6 +627,118 @@ module.exports = {
                   message: {
                     type: 'string',
                     example: 'User is already registered',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  '/api/v1/users/verify/refresh': {
+    post: {
+      tags: ['Users'],
+      summary: 'Request new verification email',
+      description: 'Requests a new email verification token for the user',
+      security: [
+        {
+          cookieAuth: [],
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                email: {
+                  type: 'string',
+                  description:
+                    'Email of the user requesting a new verification token',
+                  example: 'awais.tahir@desolint.com',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Verification email sent successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Verification email resent successfully',
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid request or user already verified',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 400,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Invalid request or user is already verified',
+                  },
+                },
+              },
+            },
+          },
+        },
+        404: {
+          description: 'User not found',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 404,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User not found',
                   },
                 },
               },
@@ -1040,118 +1147,6 @@ module.exports = {
                   message: {
                     type: 'string',
                     example: 'User is already verified',
-                  },
-                },
-              },
-            },
-          },
-        },
-        404: {
-          description: 'User not found',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 404,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User not found',
-                  },
-                },
-              },
-            },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 500,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Internal server error',
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  },
-  '/api/v1/users/verify/refresh': {
-    post: {
-      tags: ['Users'],
-      summary: 'Request new verification email',
-      description: 'Requests a new email verification token for the user',
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
-      requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                email: {
-                  type: 'string',
-                  description:
-                    'Email of the user requesting a new verification token',
-                  example: 'awais.tahir@desolint.com',
-                },
-              },
-            },
-          },
-        },
-      },
-      responses: {
-        200: {
-          description: 'Verification email sent successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 200,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Verification email resent successfully',
-                  },
-                },
-              },
-            },
-          },
-        },
-        400: {
-          description: 'Bad Request - Invalid request or user already verified',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 400,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Invalid request or user is already verified',
                   },
                 },
               },
