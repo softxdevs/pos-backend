@@ -289,7 +289,10 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user) throw UsersErrorsFactory.userNotFoundErr();
+    if (!user)
+      return next(
+        UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully()
+      );
 
     const resetToken = user.generateResetToken();
     await user.save();
