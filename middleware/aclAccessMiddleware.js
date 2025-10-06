@@ -55,7 +55,7 @@ module.exports =
       const {doc: permissions, error} = await GeneralServices.findOne({
         model: PermissionsModel,
         query: {userId, organizationId},
-      });
+      })({req});
 
       if (error) throw error;
       if (!permissions) return next(AuthErrors.unauthorized());
