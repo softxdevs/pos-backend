@@ -27,6 +27,11 @@ app.use(cookieParser());
 app.use(bodyParser.urlencoded({extended: true}));
 app.use(cors({origin: corsOrigins, credentials: true}));
 
+app.use((req, res, next) => {
+  req.extra = req.extra || {};
+  next();
+});
+
 app.use(ddosProtectionMiddleware);
 v1.prepareV1Routes({app});
 
