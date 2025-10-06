@@ -68,7 +68,7 @@ module.exports = class EntitiesController {
     const {success, docs, error} = await EntitiesServices.getAllEntities({
       model: EntitiesModel,
       options: createOptions({
-        extraQueries: req.extra.query,
+        extraQueries: req.extra.queries,
         originalOptions: {includeDeleted: true},
       }),
     });
@@ -91,7 +91,7 @@ module.exports = class EntitiesController {
       await GeneralServices.findAllAndUpdate({
         data: req.body.data,
         model: EntitiesModel,
-        options: createOptions({extraQueries: req.extra.query}),
+        options: createOptions({extraQueries: req.extra.queries}),
         query: {
           _id: {
             $in: req.body.ids,
@@ -115,7 +115,7 @@ module.exports = class EntitiesController {
       await GeneralServices.findAllAndDelete({
         model: EntitiesModel,
         options: createOptions({
-          extraQueries: req.extra.query,
+          extraQueries: req.extra.queries,
           originalOptions: {hardDelete: true},
         }),
         query: {
