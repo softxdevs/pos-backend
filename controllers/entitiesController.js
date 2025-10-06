@@ -66,7 +66,6 @@ module.exports = class EntitiesController {
 
   static async getAllEntities(req, res, next) {
     const {success, docs, error} = await EntitiesServices.getAllEntities({
-      model: EntitiesModel,
       options: createOptions({
         originalOptions: {includeDeleted: true},
       }),
