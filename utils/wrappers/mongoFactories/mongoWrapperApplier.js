@@ -1,5 +1,6 @@
-const MongosFactory = require('./MongoFactories');
-const {withFactoryWrapper} = require('../utils/mongoWrapper');
+const {withFactoryWrapper} = require('./mongoWrapper');
+
+const MongosFactory = require('../../../factories/MongoFactories');
 
 // Only wrap functions that exist in the factory
 const wrappedFactory = {};
