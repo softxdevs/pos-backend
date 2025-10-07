@@ -405,29 +405,10 @@ router.post(
  *                   type: object
  *                   description: The main content of the response
  *                   properties:
- *                     resetToken:
+ *                     type:
  *                       type: string
  *                       description: Password reset token
- *                       example: "e5f8a9b4acb45c7f8b6e7a5c"
- *                     resetUrl:
- *                       type: string
- *                       description: URL containing the reset token for password reset
- *                       example: "https://yourfrontend.com/auth/reset/e5f8a9b4acb45c7f8b6e7a5c"
- *       404:
- *         description: User not found
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   description: HTTP status code of the response
- *                   example: 404
- *                 message:
- *                   type: string
- *                   description: Error message
- *                   example: "User not found"
+ *                       example: "RESET_PASSWORD_LINK_GENERATED_SUCCESSFULLY"
  *       500:
  *         description: Internal Server Error - An unexpected error occurred
  *         content:
