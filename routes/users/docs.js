@@ -490,36 +490,12 @@ module.exports = {
                   body: {
                     type: 'object',
                     properties: {
-                      resetToken: {
+                      type: {
                         type: 'string',
-                        example: 'e5f8a9b4acb45c7f8b6e7a5c',
-                      },
-                      resetUrl: {
-                        type: 'string',
-                        example:
-                          'https://yourfrontend.com/auth/reset/e5f8a9b4acb45c7f8b6e7a5c',
+                        description: 'Password reset token',
+                        example: 'RESET_PASSWORD_LINK_GENERATED_SUCCESSFULLY',
                       },
                     },
-                  },
-                },
-              },
-            },
-          },
-        },
-        404: {
-          description: 'User not found',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 404,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User not found',
                   },
                 },
               },
