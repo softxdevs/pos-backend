@@ -13,7 +13,7 @@ module.exports = (data, req, res, next) => {
   const jwtData = req.jwtToken;
 
   // If there is no jwt token and is not login requested
-  if (!jwtData && !data.body.isLoginRequest) return next(data);
+  if (!jwtData && !req.extra.flags.isLoginRequest) return next(data);
 
   // Prepare the jwt token
   const payload = {
@@ -33,7 +33,7 @@ module.exports = (data, req, res, next) => {
   };
   res.cookie(getTokenHeaderName(), token, cookiesOpts);
 
-  delete data.body.isLoginRequest; // This is only used for creating jwt, no need to send it to the client
+  delete req.extra.flags.isLoginRequest; // This is only used for creating jwt, no need to send it to the client
 
   return next(data);
 };
