@@ -289,7 +289,10 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user) throw UsersErrorsFactory.userNotFoundErr();
+    if (!user)
+      return next(
+        UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully()
+      );
 
     const resetToken = user.generateResetToken();
     await user.save();
@@ -390,7 +393,7 @@ module.exports = class UsersController {
     const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,
       _id: userId,
-      options: createOptions({extraQueries: req.extraQueries}),
+      options: createOptions({extraQueries: req.extra.queries}),
     });
     if (error) throw error;
     if (doc)

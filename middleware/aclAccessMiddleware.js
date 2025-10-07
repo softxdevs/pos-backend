@@ -17,7 +17,7 @@ module.exports =
       const {role, organizationId} =
         req.jwtToken.user.currentActiveOrganization;
 
-      req.extraQueries = aclUtils.buildOrganizationQuery({
+      req.extra.queries = aclUtils.buildOrganizationQuery({
         entityToCheck,
         organizationId,
       });
@@ -44,9 +44,9 @@ module.exports =
       if (!isCustomPermissions) {
         // If is not custom permission, then the user have access by default, but if they provide resourcesIds, then we need to restrict their action to only those provided ids.
         if (resourcesIds)
-          req.extraQueries = aclUtils.buildIdExtraQuery({
+          req.extra.queries = aclUtils.buildIdExtraQuery({
             restrictedEntitiesIds: resourcesIds,
-            originalExtraQuery: req.extraQueries,
+            originalExtraQuery: req.extra.queries,
           });
 
         return next();
@@ -56,6 +56,7 @@ module.exports =
         model: PermissionsModel,
         query: {userId, organizationId},
       });
+
       if (error) throw error;
       if (!permissions) return next(AuthErrors.unauthorized());
 
@@ -71,9 +72,9 @@ module.exports =
 
       // Add IDs to request for controller filtering
       if (restrictedEntitiesIds)
-        req.extraQueries = aclUtils.buildIdExtraQuery({
+        req.extra.queries = aclUtils.buildIdExtraQuery({
           restrictedEntitiesIds,
-          originalExtraQuery: req.extraQueries,
+          originalExtraQuery: req.extra.queries,
         });
 
       next();
