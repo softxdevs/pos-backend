@@ -1,4 +1,4 @@
-const {GeneralErrorsFactory} = require('../factories/errors');
+const {GeneralErrorsFactory} = require('../../../factories/errors');
 
 /* eslint-disable local-rules/enforce-single-object-param */
 function wrapFactoryFn({factoryFn}) {
