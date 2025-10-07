@@ -10,7 +10,8 @@ const commonAuthSchema = {
     .test('email', 'Email is not valid', (value) => {
       // This custom regex test enhances email validation to address limitations in the default Yup validation, which fails to catch certain invalid email formats like "test@test" or "test@test.c".
       return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value);
-    }),
+    })
+    .transform((value) => value.toLowerCase()),
   password: Yup.string()
     .required('Password is required')
     .min(
