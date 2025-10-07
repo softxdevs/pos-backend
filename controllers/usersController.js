@@ -276,10 +276,11 @@ module.exports = class UsersController {
 
     userToLogin.password = undefined;
 
+    req.extra.flags.isLoginRequest = true;
+
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
         user: userToLogin,
-        isLoginRequest: true,
       })
     );
   }
