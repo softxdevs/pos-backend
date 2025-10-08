@@ -1,7 +1,7 @@
 const {GeneralErrorsFactory} = require('../../../factories');
 
 /* eslint-disable local-rules/enforce-single-object-param */
-function wrapFn({fn}) {
+function wrapServiceFn({fn}) {
   return (params) => {
     return async ({req}) => {
       if (!req) {
@@ -29,7 +29,7 @@ function withServiceWrapper({target}) {
       key !== 'name' &&
       key !== 'prototype'
     ) {
-      target[key] = wrapFn({fn: target[key]});
+      target[key] = wrapServiceFn({fn: target[key]});
     }
   }
 
