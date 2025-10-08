@@ -2,6 +2,7 @@ const config = require('config');
 
 const {generalConstant} = require('../constants');
 const {jwtUtils, checkErrorType} = require('../utils');
+const {isEnvProd} = require('../utils/general');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const {getCookieDomain} = require('../utils/urlUtils');
 
@@ -29,7 +30,7 @@ module.exports = (data, req, res, next) => {
     secure: true,
     sameSite: 'None',
     maxAge: generalConstant.cookieExpirationTime,
-    domain: cookieDomain,
+    ...(isEnvProd && {domain: cookieDomain}),
   };
   res.cookie(getTokenHeaderName(), token, cookiesOpts);
 
