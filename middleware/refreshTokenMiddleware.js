@@ -33,7 +33,5 @@ module.exports = (data, req, res, next) => {
   };
   res.cookie(getTokenHeaderName(), token, cookiesOpts);
 
-  delete req.extra.flags.isLoginRequest; // This is only used for creating jwt, no need to send it to the client
-
   return next(data);
 };
