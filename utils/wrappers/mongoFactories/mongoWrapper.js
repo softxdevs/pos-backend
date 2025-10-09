@@ -14,15 +14,15 @@ function wrapFactoryFn({factoryFn}) {
 
       const {options = {}, ...rest} = params;
 
-      let safeOptions = {...options};
+      const {bypassExtraQueries, ...restOptions} = options;
 
-      // Handle bypassExtraQueries positively first
-      if (safeOptions.bypassExtraQueries) {
-        delete safeOptions.bypassExtraQueries;
-      } else {
-        const safeExtraQueries = extra.queries || {};
-        safeOptions.extraQueries = safeExtraQueries;
-      }
+      // Determine safe options
+      const safeOptions = bypassExtraQueries
+        ? restOptions
+        : {
+            ...restOptions,
+            extraQueries: extra.queries || {},
+          };
 
       // Call the actual factory function
       return await factoryFn({
