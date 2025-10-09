@@ -9,7 +9,7 @@ module.exports = class GeneralController {
         model,
         data,
         options,
-      });
+      })({req});
 
       if (isDocumentDuplicationError({error})) {
         throw GeneralErrorsFactory.duplicateRecordErr({error});
@@ -30,10 +30,9 @@ module.exports = class GeneralController {
         model,
         query,
         options: createOptions({
-          extraQueries: req.extra.queries,
           originalOptions: options,
         }),
-      });
+      })({req});
       if (!success) throw error;
       if (docs) {
         next(
@@ -50,10 +49,9 @@ module.exports = class GeneralController {
       const {success, docs, error} = await GeneralServices.find({
         model,
         options: createOptions({
-          extraQueries: req.extra.queries,
           originalOptions: options,
         }),
-      });
+      })({req});
       if (!success) throw error;
       if (docs) {
         next(
@@ -71,10 +69,9 @@ module.exports = class GeneralController {
         model,
         _id,
         options: createOptions({
-          extraQueries: req.extra.queries,
           originalOptions: options,
         }),
-      });
+      })({req});
       if (!success) throw error;
       if (docs) {
         next(
@@ -93,10 +90,9 @@ module.exports = class GeneralController {
         _id,
         data,
         options: createOptions({
-          extraQueries: req.extra.queries,
           originalOptions: options,
         }),
-      });
+      })({req});
 
       if (isDocumentDuplicationError({error})) {
         throw GeneralErrorsFactory.duplicateRecordErr({error});
@@ -118,10 +114,9 @@ module.exports = class GeneralController {
         model,
         query,
         options: createOptions({
-          extraQueries: req.extra.queries,
           originalOptions: options,
         }),
-      });
+      })({req});
       if (!success) throw error;
 
       if (!doc) {
@@ -138,10 +133,9 @@ module.exports = class GeneralController {
         model,
         _id,
         options: createOptions({
-          extraQueries: req.extra.queries,
           originalOptions: options,
         }),
-      });
+      })({req});
       if (!success) throw error;
 
       if (!doc) {
