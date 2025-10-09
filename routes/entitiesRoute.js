@@ -29,7 +29,39 @@ const options = {
 
   // Delete Options
   hardDelete: false, //Set to true if you want to hard delete the record by default its value is false and used in findOneAndDelete , findByIdAndDelete , deleteOne , deleteMany and findAllAndDelete
-};
+
+ 
+  bypassExtraQueries
+  ------------------
+  This flag is intentionally introduced to handle edge cases (like user invitation or creation flows).
+  Normally, the request’s `extra.queries` (derived from middleware) are automatically merged into
+  the options object to enforce organization-level access and maintain consistent security layers.
+  
+  However, in certain cases , such as when an admin is creating or inviting a new user , the `extra.queries`
+  belong to the *logged-in admin*, not the *new user being created*. Merging those queries would lead to
+  incorrect or empty matches since the new user doesn’t yet have permissions or organization linkage.
+  
+  Setting `bypassExtraQueries: true` ensures that the wrapper skips merging `req.extra.queries`
+  for that specific operation while still enforcing all other validation and wrapper logic.
+  
+  Example usage:
+  --------------
+  In `UsersController.inviteUser`, this flag is used when creating the invited user record:
+  ```js
+  const {doc, error} = await GeneralServices.create({
+    data: {email},
+    model: UsersModel,
+    session,
+    options: {
+      fieldsInclusion: {include: ['organizations']},
+      bypassExtraQueries: true, // <— prevents incorrect org-level filtering
+    },
+  })({req});
+  ```
+  
+  bypassExtraQueries: false, // Default is false
+
+  };
 */
 
 // *: "Options marked with * above are configured for specific operations only. Refer to the MongoFactory file for exact details. You can extend these options as needed."
