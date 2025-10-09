@@ -29,6 +29,8 @@ app.use(cors({origin: corsOrigins, credentials: true}));
 
 app.use((req, res, next) => {
   req.extra = req.extra || {};
+  req.extra.flags = req.extra.flags || {};
+  req.extra.entities = req.extra.entities || {};
   next();
 });
 
