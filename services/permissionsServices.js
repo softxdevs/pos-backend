@@ -8,6 +8,7 @@ module.exports = class PermissionsServices {
     updatedValues,
     options,
     session,
+    extra,
   }) {
     const updateData = Object.entries(updatedValues).reduce(
       (acc, [level, value]) => {
@@ -26,7 +27,7 @@ module.exports = class PermissionsServices {
       data: {
         $addToSet: updateData,
       },
-    });
+    })({extra});
 
     return {success, docs, error};
   }

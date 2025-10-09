@@ -20,13 +20,12 @@ module.exports = class UsersResponsesFactory {
       body: {type: USER_SUCCESS_TYPES.userInvitedSuccessfully.value},
     });
   }
-  static userLoggedInSuccessfully({user, isLoginRequest}) {
+  static userLoggedInSuccessfully({user}) {
     return new AppResponse({
       message: 'User logged in successfully',
       statusCode: 200,
       body: {
         user,
-        isLoginRequest,
         type: USER_SUCCESS_TYPES.userLoggedInSuccessfully.value,
       },
     });

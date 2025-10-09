@@ -5,7 +5,7 @@ const {passwordsUtils} = require('../utils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
 module.exports = class UsersServices {
-  static async getUserByEmail({email, optionsInclude}) {
+  static async getUserByEmail({email, optionsInclude, extra}) {
     const options = {
       fieldsInclusion: {include: optionsInclude},
     };
@@ -19,12 +19,12 @@ module.exports = class UsersServices {
       model: UsersModel,
       query,
       options,
-    });
+    })({extra});
 
     return {success, user, error};
   }
 
-  static async getUserById({_id}) {
+  static async getUserById({_id, extra}) {
     const query = {_id};
 
     const {
@@ -34,12 +34,12 @@ module.exports = class UsersServices {
     } = await MongosFactory.findOne({
       model: UsersModel,
       query,
-    });
+    })({extra});
 
     return {success, user, error};
   }
 
-  static async createUser({data, session, optionsInclude}) {
+  static async createUser({data, session, optionsInclude, extra}) {
     const options = {
       fieldsInclusion: {include: optionsInclude},
     };
@@ -49,22 +49,22 @@ module.exports = class UsersServices {
       data,
       session,
       options,
-    });
+    })({extra});
 
     return {success, user: doc, error};
   }
 
-  static async createUserOrganization({organizationData, session}) {
+  static async createUserOrganization({organizationData, session, extra}) {
     const {doc, error, success} = await MongosFactory.create({
       model: OrganizationsModel,
       data: organizationData,
       session,
-    });
+    })({extra});
 
     return {success, organization: doc, error};
   }
 
-  static async verifyUserPassword({inputPassword, dbPassword}) {
+  static async verifyUserPassword({inputPassword, dbPassword, extra}) {
     const {success, response, error} = await asyncTryCatch({
       fn: async () => await passwordsUtils.verify({inputPassword, dbPassword}),
     });
@@ -72,7 +72,7 @@ module.exports = class UsersServices {
     return {success, isPasswordVerified: response, error};
   }
 
-  static async resetPassword({resetArgs: {email, newPassword, token}}) {
+  static async resetPassword({resetArgs: {email, newPassword, token}, extra}) {
     const {response: password} = await asyncTryCatch({
       fn: async () => passwordsUtils.saltHashPassword({password: newPassword}),
     });
@@ -85,7 +85,7 @@ module.exports = class UsersServices {
         model: UsersModel,
         query,
         data: update,
-      });
+      })({extra});
 
     return {success, error, isDocumentUpdated, responseObj};
   }
@@ -93,6 +93,7 @@ module.exports = class UsersServices {
   static async setPermissions({
     permissionArgs: {userId, permissions},
     session,
+    extra,
   }) {
     const query = {_id: userId};
     const update = {};
@@ -114,12 +115,12 @@ module.exports = class UsersServices {
       query,
       data: update,
       session,
-    });
+    })({extra});
 
     return {success, user, error, isDocumentUpdated};
   }
 
-  static async removePermissions({mapKey}) {
+  static async removePermissions({mapKey, extra}) {
     const query = {[mapKey]: {$exists: true}};
     const update = {$unset: {[mapKey]: 1}};
 
@@ -128,12 +129,12 @@ module.exports = class UsersServices {
         model: UsersModel,
         query,
         data: update,
-      });
+      })({extra});
 
     return {success, error, areDocumentsUpdated, responseObj};
   }
 
-  static async verifyUser({decodedToken}) {
+  static async verifyUser({decodedToken, extra}) {
     const query = {_id: decodedToken._id};
     const update = {isVerified: true, $unset: {verificationToken: 1}};
 
@@ -142,12 +143,12 @@ module.exports = class UsersServices {
         model: UsersModel,
         query,
         data: update,
-      });
+      })({extra});
 
     return {error, isDocumentUpdated, responseObj, success};
   }
 
-  static async updateUserLanguage({updateArgs: {userId, language}}) {
+  static async updateUserLanguage({updateArgs: {userId, language}, extra}) {
     const query = {_id: userId};
     const update = {language};
 
@@ -155,7 +156,7 @@ module.exports = class UsersServices {
       model: UsersModel,
       query,
       data: update,
-    });
+    })({extra});
 
     return {success, error};
   }
