@@ -80,7 +80,9 @@ usersSchema.plugin(showFieldsPlugin, {
 }); // Whenever you need to get the currentActiveOrganization to show, then you just need to make sure that the organizations is included in the include fields options. Organizations are not selected by default, so that affect the currentActiveOrganization and they show or hide together
 
 // Use the soft delete plugin
-usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
+usersSchema.plugin(softDeleteWithIndexesPlugin, {
+  unique: [{fields: ['email'], scopedTo: ['organizations.organizationId']}],
+});
 
 // This plugin will hash the password before saving the user
 usersSchema.plugin(hashPasswordPlugin);

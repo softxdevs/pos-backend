@@ -1,3 +1,5 @@
+const logger = require('../../middleware/loggerMiddleware');
+
 const softDeleteWithIndexesPlugin = (schema, options = {}) => {
   const defaultPreHooks = [
     'find',
@@ -16,7 +18,7 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
     'replaceOne',
   ];
 
-  const {preHooks = defaultPreHooks} = options;
+  const {preHooks = defaultPreHooks, unique = []} = options;
 
   // Apply `deletedAt` filter to standard query operations
   schema.pre(preHooks, function (next) {
@@ -37,17 +39,38 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
     next();
   });
 
-  if (options?.uniqueFields)
-    options.uniqueFields.forEach((field) => {
-      schema.index(
-        {[field]: 1},
-        {
-          unique: true,
-          name: `${field}_unique_index`,
-          partialFilterExpression: {deletedAt: {$eq: null}},
-        }
-      );
+  if (Array.isArray(unique) && unique.length > 0) {
+    unique.forEach((config, index) => {
+      const {fields = [], scopedTo = []} = config;
+
+      // Validate
+      if (!Array.isArray(fields) || fields.length === 0) {
+        logger.warn(
+          `[SoftDeletePlugin] Skipped invalid unique config at index ${index}: missing 'fields' array`
+        );
+
+        return;
+      }
+
+      // Merge and deduplicate
+      const allFields = Array.from(new Set([...fields, ...scopedTo]));
+
+      const indexObj = allFields.reduce((acc, field) => {
+        acc[field] = 1;
+
+        return acc;
+      }, {});
+
+      const indexName = `${allFields.join('_')}_unique_index`;
+
+      // Create unique index with soft-delete filter
+      schema.index(indexObj, {
+        unique: true,
+        name: indexName,
+        partialFilterExpression: {deletedAt: {$eq: null}},
+      });
     });
+  }
 };
 
 module.exports = softDeleteWithIndexesPlugin;
