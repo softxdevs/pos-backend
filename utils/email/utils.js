@@ -9,6 +9,13 @@ const emailStyles = require('./templates/styles');
 const defaultEmailAddress = config.get('defaultEmailAddress');
 const defaultEmailName = config.get('defaultEmailName');
 
+// Cache the style mapping to avoid recreating it on every render
+const styleMapping = Object.keys(emailStyles).reduce((styleObj, key) => {
+  styleObj[`${key}Style`] = emailStyles[key];
+
+  return styleObj;
+}, {});
+
 module.exports.renderTemplate = ({templateName, data = {}}) => {
   const filePath = path.join(
     __dirname,
@@ -44,11 +51,7 @@ module.exports.renderModularTemplate = ({
   // This spreads all styles (h1Style, h2Style, h3Style, h4Style, etc.) automatically
   const specificContent = specificCompiled({
     ...data,
-    ...Object.keys(emailStyles).reduce((styleObj, key) => {
-      styleObj[`${key}Style`] = emailStyles[key];
-
-      return styleObj;
-    }, {}),
+    ...styleMapping,
   });
 
   // Choose body template based on hasLink
