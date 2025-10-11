@@ -17,6 +17,6 @@ module.exports = async ({user, url}) => {
   await sendEmail({
     to: email,
     subject: 'User Invitation',
-    config,
+    templateConfig: config,
   });
 };

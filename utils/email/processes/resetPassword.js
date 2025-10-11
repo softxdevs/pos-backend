@@ -18,6 +18,6 @@ module.exports = async ({user, resetUrl}) => {
   await sendEmail({
     to: email,
     subject: 'Reset Password',
-    config,
+    templateConfig: config,
   });
 };

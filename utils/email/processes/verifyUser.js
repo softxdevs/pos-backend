@@ -18,6 +18,6 @@ module.exports = async ({user, verifyUrl}) => {
   await sendEmail({
     to: email,
     subject: 'User Verification',
-    config,
+    templateConfig: config,
   });
 };
