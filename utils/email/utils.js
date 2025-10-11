@@ -16,6 +16,13 @@ const styleMapping = Object.keys(emailStyles).reduce((styleObj, key) => {
   return styleObj;
 }, {});
 
+// Utility function to load and compile handlebars templates
+const loadAndCompileTemplate = ({templatePath}) => {
+  const templateSource = fs.readFileSync(templatePath, 'utf8');
+
+  return handlebars.compile(templateSource);
+};
+
 module.exports.renderTemplate = ({templateName, data = {}}) => {
   const filePath = path.join(
     __dirname,
@@ -43,8 +50,10 @@ module.exports.renderModularTemplate = ({
     'templates',
     `${templateName}.hbs`
   );
-  const specificTemplateSource = fs.readFileSync(specificTemplatePath, 'utf8');
-  const specificCompiled = handlebars.compile(specificTemplateSource);
+
+  const specificCompiled = loadAndCompileTemplate({
+    templatePath: specificTemplatePath,
+  });
 
   // Automatically include all styles from emailStyles
   // This spreads all styles (h1Style, h2Style, h3Style, h4Style, etc.) automatically
@@ -64,8 +73,10 @@ module.exports.renderModularTemplate = ({
     'components',
     `${bodyTemplateName}.hbs`
   );
-  const bodyTemplateSource = fs.readFileSync(bodyTemplatePath, 'utf8');
-  const bodyCompiled = handlebars.compile(bodyTemplateSource);
+
+  const bodyCompiled = loadAndCompileTemplate({
+    templatePath: bodyTemplatePath,
+  });
 
   // Render body template
   const bodyContent = bodyCompiled({
@@ -82,8 +93,10 @@ module.exports.renderModularTemplate = ({
     'components',
     'mainContainer.hbs'
   );
-  const mainContainerSource = fs.readFileSync(mainContainerPath, 'utf8');
-  const mainContainerCompiled = handlebars.compile(mainContainerSource);
+
+  const mainContainerCompiled = loadAndCompileTemplate({
+    templatePath: mainContainerPath,
+  });
 
   // Render final email
   return mainContainerCompiled({
