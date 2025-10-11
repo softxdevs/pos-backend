@@ -40,19 +40,15 @@ module.exports.renderModularTemplate = ({
   const specificTemplateSource = fs.readFileSync(specificTemplatePath, 'utf8');
   const specificCompiled = handlebars.compile(specificTemplateSource);
 
-  // Render specific content with styles
+  // Automatically include all styles from emailStyles
+  // This spreads all styles (h1Style, h2Style, h3Style, h4Style, etc.) automatically
   const specificContent = specificCompiled({
     ...data,
-    h1Style: emailStyles.h1,
-    h2Style: emailStyles.h2,
-    h3Style: emailStyles.h3,
-    p1Style: emailStyles.p1,
-    p2Style: emailStyles.p2,
-    linkStyle: emailStyles.link,
-    buttonStyle: emailStyles.button,
-    warningStyle: emailStyles.warning,
-    successStyle: emailStyles.success,
-    errorStyle: emailStyles.error,
+    ...Object.keys(emailStyles).reduce((styleObj, key) => {
+      styleObj[`${key}Style`] = emailStyles[key];
+
+      return styleObj;
+    }, {}),
   });
 
   // Choose body template based on hasLink
