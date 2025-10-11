@@ -33,7 +33,7 @@ module.exports = class EntitiesController {
           organizationId,
         },
         session,
-      });
+      })({req});
       if (error) throw error;
 
       if (!isAdmin) {
@@ -44,7 +44,7 @@ module.exports = class EntitiesController {
             entityToUpdate: 'entities',
             updatedValues: {view: entity._id, update: entity._id},
             session,
-          });
+          })({req});
 
         if (permissionUpdateError) throw permissionUpdateError;
         await session.commitTransaction();
@@ -66,12 +66,10 @@ module.exports = class EntitiesController {
 
   static async getAllEntities(req, res, next) {
     const {success, docs, error} = await EntitiesServices.getAllEntities({
-      model: EntitiesModel,
       options: createOptions({
-        extraQueries: req.extraQueries,
         originalOptions: {includeDeleted: true},
       }),
-    });
+    })({req});
 
     if (!success) throw error;
     if (docs) {
@@ -91,13 +89,13 @@ module.exports = class EntitiesController {
       await GeneralServices.findAllAndUpdate({
         data: req.body.data,
         model: EntitiesModel,
-        options: createOptions({extraQueries: req.extraQueries}),
+        options: {},
         query: {
           _id: {
             $in: req.body.ids,
           },
         },
-      });
+      })({req});
 
     if (error) throw error;
     if (docs && areDocumentsUpdated)
@@ -115,13 +113,12 @@ module.exports = class EntitiesController {
       await GeneralServices.findAllAndDelete({
         model: EntitiesModel,
         options: createOptions({
-          extraQueries: req.extraQueries,
           originalOptions: {hardDelete: true},
         }),
         query: {
           _id: {$in: req.body.ids},
         },
-      });
+      })({req});
 
     if (error) throw error;
     if (docs && areDocumentsDeleted)

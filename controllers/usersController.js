@@ -14,7 +14,6 @@ const {UsersServices, GeneralServices} = require('../services');
 
 const {
   jwtUtils,
-  createOptions,
   getLocaleFromCookie,
   isDocumentDuplicationError,
 } = require('../utils');
@@ -37,8 +36,7 @@ module.exports = class UsersController {
           data,
           session,
           optionsInclude: ['organizations'],
-        });
-
+        })({req});
       if (isDocumentDuplicationError({error: userCreationError})) {
         throw UsersErrorsFactory.userAlreadyRegisteredErr();
       }
@@ -54,7 +52,7 @@ module.exports = class UsersController {
             creatorId: createdUser._id,
           },
           session,
-        });
+        })({req});
 
       if (organizationError) throw organizationError;
 
@@ -79,7 +77,7 @@ module.exports = class UsersController {
             },
           },
           session,
-        });
+        })({req});
 
       if (createPermissionError) throw createPermissionError;
 
@@ -122,7 +120,7 @@ module.exports = class UsersController {
       const {user: existingUser} = await UsersServices.getUserByEmail({
         email,
         optionsInclude: ['organizations'],
-      });
+      })({req});
 
       const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
         (org) => org.organizationId.toString() === organizationId
@@ -146,8 +144,9 @@ module.exports = class UsersController {
           session,
           options: {
             fieldsInclusion: {include: ['organizations']},
+            bypassExtraQueries: true,
           },
-        });
+        })({req});
 
         if (error) throw error;
 
@@ -169,7 +168,10 @@ module.exports = class UsersController {
             },
           },
           session, // Pass session to ensure atomicity
-        });
+          options: {
+            bypassExtraQueries: true,
+          },
+        })({req});
 
       if (createPermissionError) throw createPermissionError;
 
@@ -209,7 +211,7 @@ module.exports = class UsersController {
     const {doc: user} = await GeneralServices.findOne({
       query: {invitationToken: token},
       model: UsersModel,
-    });
+    })({req});
 
     if (!user) throw UsersErrorsFactory.loginResetTokenErr();
 
@@ -227,7 +229,7 @@ module.exports = class UsersController {
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
       _id: req.jwtToken.user._id,
-    });
+    })({req});
 
     if (!success) throw error;
 
@@ -250,7 +252,7 @@ module.exports = class UsersController {
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
       optionsInclude: ['password', 'organizations'],
-    });
+    })({req});
 
     if (!isSuccessful) throw error;
 
@@ -264,7 +266,7 @@ module.exports = class UsersController {
     } = await UsersServices.verifyUserPassword({
       inputPassword: inputData.password,
       dbPassword: userToLogin.password,
-    });
+    })({req});
 
     if (!success) throw verificationError;
 
@@ -274,10 +276,11 @@ module.exports = class UsersController {
 
     userToLogin.password = undefined;
 
+    req.extra.flags.isLoginRequest = true;
+
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
         user: userToLogin,
-        isLoginRequest: true,
       })
     );
   }
@@ -285,11 +288,14 @@ module.exports = class UsersController {
   static async forgetPassword(req, res, next) {
     const {success, user, error} = await UsersServices.getUserByEmail({
       email: req.body.email,
-    });
+    })({req});
 
     if (!success) throw error;
 
-    if (!user) throw UsersErrorsFactory.userNotFoundErr();
+    if (!user)
+      return next(
+        UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully()
+      );
 
     const resetToken = user.generateResetToken();
     await user.save();
@@ -314,7 +320,7 @@ module.exports = class UsersController {
 
     const {isDocumentUpdated, error} = await UsersServices.resetPassword({
       resetArgs,
-    });
+    })({req});
 
     if (error) throw error;
 
@@ -348,7 +354,7 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserById({
       _id: decodedToken._id,
-    });
+    })({req});
 
     if (!isUserFound) throw error;
 
@@ -357,7 +363,7 @@ module.exports = class UsersController {
     const {error: verificationError, isDocumentUpdated} =
       await UsersServices.verifyUser({
         decodedToken,
-      });
+      })({req});
     if (verificationError) throw verificationError;
 
     if (isDocumentUpdated)
@@ -370,7 +376,7 @@ module.exports = class UsersController {
     const {success, user, error} = await UsersServices.getUserByEmail({
       email,
       optionsInclude: ['verificationToken'],
-    });
+    })({req});
 
     if (!success) throw error;
 
@@ -390,8 +396,8 @@ module.exports = class UsersController {
     const {doc, error} = await GeneralServices.findByIdAndDelete({
       model: UsersModel,
       _id: userId,
-      options: createOptions({extraQueries: req.extraQueries}),
-    });
+      options: {},
+    })({req});
     if (error) throw error;
     if (doc)
       next(
@@ -411,7 +417,7 @@ module.exports = class UsersController {
 
     const {success, error} = await UsersServices.updateUserLanguage({
       updateArgs,
-    });
+    })({req});
 
     if (!success) throw error;
 

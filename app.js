@@ -5,6 +5,7 @@ const bodyParser = require('body-parser');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const express = require('express');
+const swaggerUi = require('swagger-ui-express');
 
 const v1 = require('./apiVersions/v1');
 
@@ -14,7 +15,9 @@ const {
   errorMiddleware,
   ddosProtectionMiddleware,
 } = require('./middleware');
-const swagger = require('./swagger');
+const maintenanceMiddleware = require('./middleware/maintenanceMiddleware');
+
+const loadSwaggerDocs = require('./swagger');
 const {corsOrigins} = require('./utils');
 
 const app = express();
@@ -27,10 +30,19 @@ app.use(cookieParser());
 app.use(bodyParser.urlencoded({extended: true}));
 app.use(cors({origin: corsOrigins, credentials: true}));
 
+app.use(maintenanceMiddleware);
+app.use((req, res, next) => {
+  req.extra = req.extra || {};
+  req.extra.flags = req.extra.flags || {};
+  req.extra.entities = req.extra.entities || {};
+  next();
+});
+
 app.use(ddosProtectionMiddleware);
 v1.prepareV1Routes({app});
 
-swagger({app});
+const swagger = loadSwaggerDocs();
+app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(swagger));
 
 app.get('/awake', (req, res) => {
   res.json();

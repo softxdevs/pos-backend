@@ -1,7 +1,7 @@
-const usersRoute = require(`./usersRoute`);
-const publicRoute = require(`./publicRoute`);
-const privateRoute = require(`./privateRoute.js`);
-const entitiesRoute = require(`./entitiesRoute.js`);
+const usersRoute = require(`./users`);
+const publicRoute = require(`./publics`);
+const privateRoute = require(`./privates`);
+const entitiesRoute = require(`./entities`);
 
 module.exports = {
   usersRoute,

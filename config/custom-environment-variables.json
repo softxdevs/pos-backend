@@ -11,4 +11,8 @@
   "awsBucket": "AWS_BUCKET",
   "awsBucketRegion": "AWS_BUCKET_REGION",
   "resendAPIKey": "RESEND_API_KEY"
+  "maintenanceMode": {
+    "__name": "MAINTENANCE_MODE",
+    "__format": "json"
+  }
 }
