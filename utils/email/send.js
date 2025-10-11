@@ -1,17 +1,22 @@
 const config = require('config');
 const {Resend} = require('resend');
 
-const {getFromContentForSendingEmail} = require('./utils');
+const {
+  getFromContentForSendingEmail,
+  renderModularTemplate,
+} = require('./utils');
 
 const {logger} = require('../../middleware');
 
 const resendAPIKey = config.get('resendAPIKey');
 const resend = new Resend(resendAPIKey);
 
-module.exports = async ({to, subject, html, attachments = []}) => {
+module.exports = async ({to, subject, config, attachments = []}) => {
   //  This will be uncommented in the case of having auto reminders to prevent wasting balances on unncessary emails
   //  Currently we don't send auto emails, so sending emails is necessary for testing and development purposes
   // if (config.get('env') !== config.get('envVariables.prod')) return;
+
+  const html = renderModularTemplate(config);
 
   const msg = {to, from: getFromContentForSendingEmail(), subject, html};
 
