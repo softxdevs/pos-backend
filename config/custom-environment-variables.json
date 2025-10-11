@@ -10,7 +10,7 @@
   "awsSecretAccessKey": "AWS_SECRET_ACCESS_KEY",
   "awsBucket": "AWS_BUCKET",
   "awsBucketRegion": "AWS_BUCKET_REGION",
-  "resendAPIKey": "RESEND_API_KEY"
+  "resendAPIKey": "RESEND_API_KEY",
   "maintenanceMode": {
     "__name": "MAINTENANCE_MODE",
     "__format": "json"
