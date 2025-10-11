@@ -3,3 +3,10 @@
   Hi
   <strong>{{name}}</strong>, Please click below to verify your account
 </p>
+
+{{#if actionButton}}
+  <a
+    href='{{actionButton.url}}'
+    style='{{buttonStyle}}'
+  >{{actionButton.label}}</a>
+{{/if}}

@@ -33,8 +33,7 @@ module.exports.renderTemplate = ({templateName, data = {}}) => {
 module.exports.renderModularTemplate = ({
   templateName,
   data = {},
-  hasLink = false,
-  link = null,
+  actionButton = null,
   title = '',
 }) => {
   // Load the specific template content
@@ -52,10 +51,11 @@ module.exports.renderModularTemplate = ({
   const specificContent = specificCompiled({
     ...data,
     ...styleMapping,
+    actionButton,
   });
 
-  // Choose body template based on hasLink
-  const bodyTemplateName = hasLink ? 'bodyWithLink' : 'bodyWithoutLink';
+  // Choose body template based on actionButton
+  const bodyTemplateName = actionButton ? 'bodyWithLink' : 'bodyWithoutLink';
 
   const bodyTemplatePath = path.join(
     __dirname,
@@ -70,7 +70,7 @@ module.exports.renderModularTemplate = ({
   // Render body template
   const bodyContent = bodyCompiled({
     content: specificContent,
-    link: link,
+    link: actionButton, // Keep as 'link' for backward compatibility with body templates
     linkStyle: emailStyles.link,
   });
 

@@ -6,10 +6,9 @@ module.exports = async ({user, url}) => {
   const config = {
     templateName: 'inviteUser', // template file name in specific folder
     data: {},
-    hasLink: true,
-    link: {
+    actionButton: {
       url: url,
-      label: url,
+      label: 'Accept Invitation',
     },
     title: 'User Invitation',
   };

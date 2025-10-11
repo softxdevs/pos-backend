@@ -7,10 +7,9 @@ module.exports = async ({user, verifyUrl}) => {
   const config = {
     templateName: 'verifyUser', // template file name in specific folder
     data: {name},
-    hasLink: true,
-    link: {
+    actionButton: {
       url: verifyUrl,
-      label: verifyUrl,
+      label: 'Verify Account',
     },
     title: 'User Verification',
   };

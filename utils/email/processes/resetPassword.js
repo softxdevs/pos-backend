@@ -7,10 +7,9 @@ module.exports = async ({user, resetUrl}) => {
   const config = {
     templateName: 'resetPassword', // template file name in specific folder
     data: {name},
-    hasLink: true,
-    link: {
+    actionButton: {
       url: resetUrl,
-      label: resetUrl,
+      label: 'Reset Password',
     },
     title: 'Reset Password',
   };
