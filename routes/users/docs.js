@@ -1300,6 +1300,179 @@ module.exports = {
       },
     },
   },
+  '/api/v1/users/language': {
+    patch: {
+      tags: ['Users'],
+      summary: 'Update user language',
+      description: 'Updates the language preference for the authenticated user',
+      security: [
+        {
+          cookieAuth: [],
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                language: {
+                  type: 'string',
+                  description:
+                    "Language code for the user's preferred language",
+                  example: 'en',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Language updated successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Language updated successfully',
+                  },
+                  body: {
+                    type: 'object',
+                    properties: {
+                      user: {
+                        type: 'object',
+                        properties: {
+                          _id: {
+                            type: 'string',
+                            example: '687e2ed39bed636f04602a20',
+                          },
+                          firstName: {
+                            type: 'string',
+                            example: 'Ahmad',
+                          },
+                          lastName: {
+                            type: 'string',
+                            example: 'Zahid',
+                          },
+                          email: {
+                            type: 'string',
+                            example: 'ahmadzahid2256@gmail.com',
+                          },
+                          isVerified: {
+                            type: 'boolean',
+                            example: true,
+                          },
+                          deletedAt: {
+                            type: 'string',
+                            nullable: true,
+                            example: null,
+                          },
+                          verificationToken: {
+                            type: 'string',
+                            example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+                          },
+                          language: {
+                            type: 'string',
+                            example: 'en',
+                          },
+                          organizationId: {
+                            type: 'string',
+                            nullable: true,
+                            example: null,
+                          },
+                        },
+                      },
+                      type: {
+                        type: 'string',
+                        example: 'LANGUAGE_UPDATED_SUCCESSFULLY',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Language is required or invalid request',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 400,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Language is required',
+                  },
+                  error: {
+                    type: 'object',
+                    properties: {
+                      type: {
+                        type: 'string',
+                        example: 'BAD_REQUEST',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        401: {
+          description: 'Unauthorized - User not authenticated',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 401,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Unauthorized access',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
   '/api/v1/users/{id}': {
     delete: {
       tags: ['Users'],
@@ -1507,179 +1680,6 @@ module.exports = {
                 properties: {
                   statusCode: {type: 'integer', example: 500},
                   message: {type: 'string', example: 'Internal server error'},
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  },
-  '/api/v1/users/language': {
-    patch: {
-      tags: ['Users'],
-      summary: 'Update user language',
-      description: 'Updates the language preference for the authenticated user',
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
-      requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                language: {
-                  type: 'string',
-                  description:
-                    "Language code for the user's preferred language",
-                  example: 'en',
-                },
-              },
-            },
-          },
-        },
-      },
-      responses: {
-        200: {
-          description: 'Language updated successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 200,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Language updated successfully',
-                  },
-                  body: {
-                    type: 'object',
-                    properties: {
-                      user: {
-                        type: 'object',
-                        properties: {
-                          _id: {
-                            type: 'string',
-                            example: '687e2ed39bed636f04602a20',
-                          },
-                          firstName: {
-                            type: 'string',
-                            example: 'Ahmad',
-                          },
-                          lastName: {
-                            type: 'string',
-                            example: 'Zahid',
-                          },
-                          email: {
-                            type: 'string',
-                            example: 'ahmadzahid2256@gmail.com',
-                          },
-                          isVerified: {
-                            type: 'boolean',
-                            example: true,
-                          },
-                          deletedAt: {
-                            type: 'string',
-                            nullable: true,
-                            example: null,
-                          },
-                          verificationToken: {
-                            type: 'string',
-                            example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-                          },
-                          language: {
-                            type: 'string',
-                            example: 'en',
-                          },
-                          organizationId: {
-                            type: 'string',
-                            nullable: true,
-                            example: null,
-                          },
-                        },
-                      },
-                      type: {
-                        type: 'string',
-                        example: 'LANGUAGE_UPDATED_SUCCESSFULLY',
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        400: {
-          description: 'Bad Request - Language is required or invalid request',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 400,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Language is required',
-                  },
-                  error: {
-                    type: 'object',
-                    properties: {
-                      type: {
-                        type: 'string',
-                        example: 'BAD_REQUEST',
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        401: {
-          description: 'Unauthorized - User not authenticated',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 401,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Unauthorized access',
-                  },
-                },
-              },
-            },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 500,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Internal server error',
-                  },
                 },
               },
             },
