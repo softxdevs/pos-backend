@@ -98,8 +98,11 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
         return;
       }
 
-      // Convert field list into index object, e.g. { email: 1, organizationId: 1 }
-      const indexObj = Object.fromEntries(fields.map((f) => [f, 1]));
+      // Build index object using forEach instead of Object.fromEntries
+      const indexObj = {};
+      fields.forEach((f) => {
+        indexObj[f] = 1;
+      });
 
       // Generate a clean index name (MongoDB has a 128-char limit)
       const indexName = `${fields.join('_')}_unique_index`.slice(0, 120);
