@@ -98,7 +98,6 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
         return;
       }
 
-      // Build index object using forEach instead of Object.fromEntries
       const indexObj = {};
       fields.forEach((f) => {
         indexObj[f] = 1;
@@ -117,7 +116,7 @@ const softDeleteWithIndexesPlugin = (schema, options = {}) => {
         unique: true,
         name: indexName,
         partialFilterExpression: {deletedAt: {$eq: null}},
-        ...(item.options || {}), // Optional: extend default options with user-defined ones
+        ...item.options, // Optional: extend default options with user-defined ones
       });
     });
   }
