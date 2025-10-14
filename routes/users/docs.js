@@ -632,352 +632,7 @@ module.exports = {
       },
     },
   },
-  '/api/v1/users/verify/refresh': {
-    post: {
-      tags: ['Users'],
-      summary: 'Request new verification email',
-      description: 'Requests a new email verification token for the user',
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
-      requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                email: {
-                  type: 'string',
-                  description:
-                    'Email of the user requesting a new verification token',
-                  example: 'awais.tahir@desolint.com',
-                },
-              },
-            },
-          },
-        },
-      },
-      responses: {
-        200: {
-          description: 'Verification email sent successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 200,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Verification email resent successfully',
-                  },
-                },
-              },
-            },
-          },
-        },
-        400: {
-          description: 'Bad Request - Invalid request or user already verified',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 400,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Invalid request or user is already verified',
-                  },
-                },
-              },
-            },
-          },
-        },
-        404: {
-          description: 'User not found',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 404,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User not found',
-                  },
-                },
-              },
-            },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 500,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Internal server error',
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  },
-  '/api/v1/users/verify/{token}': {
-    post: {
-      tags: ['Users'],
-      summary: 'Verify invited user',
-      description:
-        'Verifies an invited user using the invitation token, sets their password, first name, and last name.',
-      parameters: [
-        {
-          in: 'path',
-          name: 'token',
-          required: true,
-          schema: {
-            type: 'string',
-          },
-          description: 'Invitation token provided to the user',
-        },
-      ],
-      requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                password: {
-                  type: 'string',
-                  description: 'Password for the new user account',
-                  example: 'StrongP@ssw0rd!',
-                },
-                firstName: {
-                  type: 'string',
-                  description: 'First name of the user',
-                  example: 'New',
-                },
-                lastName: {
-                  type: 'string',
-                  description: 'Last name of the user',
-                  example: 'User',
-                },
-              },
-            },
-          },
-        },
-      },
-      responses: {
-        200: {
-          description: 'User verified successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 200,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User verified successfully',
-                  },
-                  body: {
-                    type: 'object',
-                    properties: {
-                      type: {
-                        type: 'string',
-                        example: 'userVerifiedSuccessfully',
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-        404: {
-          description: 'Invitation token not found or already used',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 404,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User is already registered',
-                  },
-                },
-              },
-            },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 500,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Internal server error',
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  },
-  '/api/v1/users/reset/{token}': {
-    patch: {
-      tags: ['Users'],
-      summary: 'Reset user password',
-      description: "Resets the user's password using a reset token",
-      parameters: [
-        {
-          in: 'path',
-          name: 'token',
-          required: true,
-          schema: {
-            type: 'string',
-          },
-          description: 'Password reset token',
-        },
-      ],
-      requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                password: {
-                  type: 'string',
-                  description: 'New password for the user',
-                  example: 'newpassword123',
-                },
-              },
-            },
-          },
-        },
-      },
-      responses: {
-        200: {
-          description: 'Password reset successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 200,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Password reset successfully',
-                  },
-                },
-              },
-            },
-          },
-        },
-        400: {
-          description: 'Bad Request - Invalid token or password format',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 400,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Invalid reset token',
-                  },
-                },
-              },
-            },
-          },
-        },
-        404: {
-          description: 'User not found',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 404,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User not found for this reset token',
-                  },
-                },
-              },
-            },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 500,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Internal server error',
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  },
+
   '/api/v1/users/logout': {
     post: {
       tags: ['Users'],
@@ -1052,126 +707,7 @@ module.exports = {
       },
     },
   },
-  '/api/v1/users/verify/new/{token}': {
-    post: {
-      tags: ['Users'],
-      summary: 'Verify user email',
-      description: "Verifies a user's email with a verification token",
-      parameters: [
-        {
-          in: 'path',
-          name: 'token',
-          required: true,
-          schema: {
-            type: 'string',
-          },
-          description: 'Verification token for email verification',
-        },
-      ],
-      responses: {
-        200: {
-          description: 'User verified successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 200,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User verified successfully',
-                  },
-                },
-              },
-            },
-          },
-        },
-        400: {
-          description: 'Bad Request - Invalid or expired token',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 400,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Invalid or expired verification token',
-                  },
-                },
-              },
-            },
-          },
-        },
-        409: {
-          description: 'Conflict - User already verified',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 409,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User is already verified',
-                  },
-                },
-              },
-            },
-          },
-        },
-        404: {
-          description: 'User not found',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 404,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User not found',
-                  },
-                },
-              },
-            },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 500,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'Internal server error',
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  },
+
   '/api/v1/users': {
     get: {
       tags: ['Users'],
@@ -1444,6 +980,475 @@ module.exports = {
                   message: {
                     type: 'string',
                     example: 'Unauthorized access',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+
+  '/api/v1/users/verify/refresh': {
+    post: {
+      tags: ['Users'],
+      summary: 'Request new verification email',
+      description: 'Requests a new email verification token for the user',
+      security: [
+        {
+          cookieAuth: [],
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                email: {
+                  type: 'string',
+                  description:
+                    'Email of the user requesting a new verification token',
+                  example: 'awais.tahir@desolint.com',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Verification email sent successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Verification email resent successfully',
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid request or user already verified',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 400,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Invalid request or user is already verified',
+                  },
+                },
+              },
+            },
+          },
+        },
+        404: {
+          description: 'User not found',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 404,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User not found',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  '/api/v1/users/verify/{token}': {
+    post: {
+      tags: ['Users'],
+      summary: 'Verify invited user',
+      description:
+        'Verifies an invited user using the invitation token, sets their password, first name, and last name.',
+      parameters: [
+        {
+          in: 'path',
+          name: 'token',
+          required: true,
+          schema: {
+            type: 'string',
+          },
+          description: 'Invitation token provided to the user',
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                password: {
+                  type: 'string',
+                  description: 'Password for the new user account',
+                  example: 'StrongP@ssw0rd!',
+                },
+                firstName: {
+                  type: 'string',
+                  description: 'First name of the user',
+                  example: 'New',
+                },
+                lastName: {
+                  type: 'string',
+                  description: 'Last name of the user',
+                  example: 'User',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'User verified successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User verified successfully',
+                  },
+                  body: {
+                    type: 'object',
+                    properties: {
+                      type: {
+                        type: 'string',
+                        example: 'userVerifiedSuccessfully',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        404: {
+          description: 'Invitation token not found or already used',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 404,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User is already registered',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+
+  '/api/v1/users/verify/new/{token}': {
+    post: {
+      tags: ['Users'],
+      summary: 'Verify user email',
+      description: "Verifies a user's email with a verification token",
+      parameters: [
+        {
+          in: 'path',
+          name: 'token',
+          required: true,
+          schema: {
+            type: 'string',
+          },
+          description: 'Verification token for email verification',
+        },
+      ],
+      responses: {
+        200: {
+          description: 'User verified successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User verified successfully',
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid or expired token',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 400,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Invalid or expired verification token',
+                  },
+                },
+              },
+            },
+          },
+        },
+        409: {
+          description: 'Conflict - User already verified',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 409,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User is already verified',
+                  },
+                },
+              },
+            },
+          },
+        },
+        404: {
+          description: 'User not found',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 404,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User not found',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+
+  '/api/v1/users/reset/{token}': {
+    patch: {
+      tags: ['Users'],
+      summary: 'Reset user password',
+      description: "Resets the user's password using a reset token",
+      parameters: [
+        {
+          in: 'path',
+          name: 'token',
+          required: true,
+          schema: {
+            type: 'string',
+          },
+          description: 'Password reset token',
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                password: {
+                  type: 'string',
+                  description: 'New password for the user',
+                  example: 'newpassword123',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Password reset successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Password reset successfully',
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid token or password format',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 400,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Invalid reset token',
+                  },
+                },
+              },
+            },
+          },
+        },
+        404: {
+          description: 'User not found',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 404,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User not found for this reset token',
                   },
                 },
               },

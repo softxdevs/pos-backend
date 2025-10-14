@@ -63,6 +63,33 @@ router.post(
   catchAsync(UsersController.inviteUser)
 );
 
+router.post('/logout', catchAsync(UsersController.logout));
+
+router.get(
+  '/',
+  authMiddleware,
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'view',
+  }),
+  catchAsync((req, res, next) =>
+    GeneralController.findAll({
+      model: UsersModel,
+      key: 'Users',
+    })(req, res, next)
+  )
+);
+
+router.patch(
+  '/language',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateLanguage,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.updateUserLanguage)
+);
+
 router.post(
   '/verify/refresh',
   validatorMiddleware({
@@ -81,6 +108,8 @@ router.post(
   catchAsync(UsersController.verifyInvitedUser)
 );
 
+router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
+
 router.patch(
   '/reset/:token',
   validatorMiddleware({
@@ -88,25 +117,6 @@ router.patch(
     reqProperty: 'body',
   }),
   catchAsync(UsersController.resetPassword)
-);
-
-router.post('/logout', catchAsync(UsersController.logout));
-
-router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
-
-router.get(
-  '/',
-  authMiddleware,
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'view',
-  }),
-  catchAsync((req, res, next) =>
-    GeneralController.findAll({
-      model: UsersModel,
-      key: 'Users',
-    })(req, res, next)
-  )
 );
 
 router.delete(
@@ -121,16 +131,6 @@ router.delete(
     permissionKey: 'remove',
   }),
   catchAsync(UsersController.deleteUser)
-);
-
-router.patch(
-  '/language',
-  authMiddleware,
-  validatorMiddleware({
-    validateFunction: usersSchema.validateLanguage,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.updateUserLanguage)
 );
 
 router.patch(
