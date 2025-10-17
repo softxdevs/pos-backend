@@ -22,8 +22,6 @@ const {corsOrigins} = require('./utils');
 
 const app = express();
 
-Sentry.setupExpressErrorHandler(app);
-
 app.use(express.json());
 
 app.use(cookieParser());
@@ -55,6 +53,9 @@ app.use((req, res, next) => {
 });
 
 app.use(refreshTokenMiddleware);
+
+// sentry error handler after all other routes and middlewares but before other error handlers
+Sentry.setupExpressErrorHandler(app);
 
 app.use(errorMiddleware);
 app.use(finalResponseMiddleware);
