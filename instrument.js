@@ -7,7 +7,6 @@ Sentry.init({
   integrations: [nodeProfilingIntegration(), Sentry.httpIntegration()],
   tracesSampleRate: 1.0,
   profilesSampleRate: 1.0,
-  environment: config.get('env'),
   beforeSend(event) {
     return !event?.extra?.isKnown || event?.extra?.submitToSentry
       ? event
