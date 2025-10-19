@@ -6,7 +6,7 @@ const {commonSchema} = require('./commonSchema');
 const commonFieldsSchema = commonSchema();
 
 const commonEntitySchema = {
-  title: commonFieldsSchema.text({fieldName: 'Title'}),
+  title: commonFieldsSchema.text({fieldName: 'Title'}).required(),
 };
 
 const validateCreateEntityBody = ({data: entity}) => {
