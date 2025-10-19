@@ -21,12 +21,6 @@ const commonSchema = () => ({
       )
       .matches(/[A-Z]/, `Password must contain at least 1 uppercase letter`),
 
-  // 🔐 Confirm Password
-  confirmPassword: () =>
-    Yup.string()
-      .oneOf([Yup.ref('password'), undefined], 'Passwords must match')
-      .required(`Confirm Password is required`),
-
   // 🧑 Name fields
   name: ({fieldName = 'Name', limit = 255} = {}) =>
     Yup.string()

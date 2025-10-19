@@ -46,7 +46,6 @@ module.exports.validateEmail = ({data}) => {
 module.exports.validateResetPasswordRequest = ({data}) => {
   const resetSchema = Yup.object().shape({
     password: commonFieldsSchema.password(),
-    confirmPassword: commonFieldsSchema.confirmPassword(),
   });
 
   return validatorUtils.validate({schema: resetSchema, data});
