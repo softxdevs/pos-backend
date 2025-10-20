@@ -8,15 +8,19 @@ const commonFieldsSchema = commonSchema();
 
 // 🧩 Common reusable fields
 const nameFieldsSchema = {
-  firstName: commonFieldsSchema.name({fieldName: 'First Name'}),
-  lastName: commonFieldsSchema.name({fieldName: 'Last Name'}),
+  firstName: commonFieldsSchema
+    .name({fieldName: 'First Name'})
+    .required('First Name is required'),
+  lastName: commonFieldsSchema
+    .name({fieldName: 'Last Name'})
+    .required('Last Name is required'),
 };
 
 // 🧾 Create User
 module.exports.validateCreateRequest = ({data: user}) => {
   const userSchema = Yup.object().shape({
-    email: commonFieldsSchema.email(),
-    password: commonFieldsSchema.password(),
+    email: commonFieldsSchema.email().required('Email is required'),
+    password: commonFieldsSchema.password().required('Password is required'),
     ...nameFieldsSchema,
   });
 
@@ -26,8 +30,8 @@ module.exports.validateCreateRequest = ({data: user}) => {
 // 🔐 Login
 module.exports.validateLoginRequest = ({data: user}) => {
   const loginSchema = Yup.object().shape({
-    email: commonFieldsSchema.email(),
-    password: commonFieldsSchema.password(),
+    email: commonFieldsSchema.email().required('Email is required'),
+    password: commonFieldsSchema.password().required('Password is required'),
   });
 
   return validatorUtils.validate({schema: loginSchema, data: user});
@@ -36,7 +40,7 @@ module.exports.validateLoginRequest = ({data: user}) => {
 // 📧 Send Reset Link
 module.exports.validateEmail = ({data}) => {
   const emailSchema = Yup.object().shape({
-    email: commonFieldsSchema.email(),
+    email: commonFieldsSchema.email().required('Email is required'),
   });
 
   return validatorUtils.validate({schema: emailSchema, data});
@@ -45,7 +49,7 @@ module.exports.validateEmail = ({data}) => {
 // 🔁 Reset Password
 module.exports.validateResetPasswordRequest = ({data}) => {
   const resetSchema = Yup.object().shape({
-    password: commonFieldsSchema.password(),
+    password: commonFieldsSchema.password().required('Password is required'),
   });
 
   return validatorUtils.validate({schema: resetSchema, data});
