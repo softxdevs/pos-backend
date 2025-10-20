@@ -22,7 +22,7 @@ const commonSchema = () => ({
       ),
 
   // 🧑 Name fields
-  name: ({fieldName = 'Name', limit = 255} = {}) =>
+  name: ({fieldName = 'Name', limit = 20} = {}) =>
     Yup.string()
       .min(1, `${fieldName} must have at least 1 character`)
       .max(limit, `${fieldName} must not exceed ${limit} characters`)
