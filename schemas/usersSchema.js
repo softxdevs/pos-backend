@@ -67,7 +67,7 @@ module.exports.validateUserIdParams = ({data}) => {
 // ✉️ Invite User
 module.exports.validateInviteUserRequest = ({data}) => {
   const inviteSchema = Yup.object().shape({
-    email: commonFieldsSchema.email(),
+    email: commonFieldsSchema.email().required('Email is required'),
     role: commonFieldsSchema
       .singleSelect({
         options: usersConstants.SYSTEM_ROLES_VALUES,
