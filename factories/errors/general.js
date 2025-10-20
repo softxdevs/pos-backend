@@ -75,4 +75,18 @@ module.exports = class GeneralErrorsFactory {
       error: {type: GENERAL_ERROR_TYPES.fileNotFound.value},
     });
   }
+
+  static duplicateRecordErr({error}) {
+    const duplicatedFields = Object.keys(error?.keyPattern || {});
+
+    const fieldsList = duplicatedFields.join(', ');
+
+    return new AppError({
+      message: `Duplicate record found. Fields [${fieldsList}] must be unique.`,
+      statusCode: 409,
+      error: {
+        type: GENERAL_ERROR_TYPES.duplicateRecord.value,
+      },
+    });
+  }
 };

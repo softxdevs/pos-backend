@@ -12,5 +12,6 @@
   "awakeJobFrequencyInMinutes": "10",
   "windowSizeInMinutes": 1,
   "maxRequestsAllowed": 30,
-  "socket": "socketIo"
+  "socket": "socketIo",
+  "maintenanceMode": false
 }

@@ -1,9 +1,12 @@
 const Yup = require('yup');
 
 const {validatorUtils} = require('../utils');
+const {commonSchema} = require('./commonSchema');
+
+const commonFieldsSchema = commonSchema();
 
 const commonEntitySchema = {
-  title: Yup.string().required(),
+  title: commonFieldsSchema.text({fieldName: 'Title'}).required(),
 };
 
 const validateCreateEntityBody = ({data: entity}) => {
