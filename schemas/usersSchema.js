@@ -64,10 +64,12 @@ module.exports.validateUserIdParams = ({data}) => {
 module.exports.validateInviteUserRequest = ({data}) => {
   const inviteSchema = Yup.object().shape({
     email: commonFieldsSchema.email(),
-    role: commonFieldsSchema.singleSelect({
-      options: usersConstants.SYSTEM_ROLES_VALUES,
-      fieldName: 'Role',
-    }),
+    role: commonFieldsSchema
+      .singleSelect({
+        options: usersConstants.SYSTEM_ROLES_VALUES,
+        fieldName: 'Role',
+      })
+      .required(),
   });
 
   return validatorUtils.validate({schema: inviteSchema, data});
@@ -95,10 +97,12 @@ module.exports.validateUpdateUserRequest = ({data}) => {
 // 🌐 Update Language
 module.exports.validateLanguage = ({data}) => {
   const languageSchema = Yup.object().shape({
-    language: commonFieldsSchema.singleSelect({
-      options: usersConstants.LANGUAGES_VALUES,
-      fieldName: 'Language',
-    }),
+    language: commonFieldsSchema
+      .singleSelect({
+        options: usersConstants.LANGUAGES_VALUES,
+        fieldName: 'Language',
+      })
+      .required(),
   });
 
   return validatorUtils.validate({schema: languageSchema, data});

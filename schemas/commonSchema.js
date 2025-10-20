@@ -26,7 +26,8 @@ const commonSchema = () => ({
     Yup.string()
       .min(1, `${fieldName} must have at least 1 character`)
       .max(limit, `${fieldName} must not exceed ${limit} characters`)
-      .required(`${fieldName} is required`),
+      .required(`${fieldName} is required`)
+      .trim(),
 
   // ✍️ General text field
   text: ({fieldName = 'Text', limit = 255} = {}) =>
@@ -45,15 +46,13 @@ const commonSchema = () => ({
 
   // 🔘 Single select
   singleSelect: ({options = [], fieldName = 'Value'} = {}) =>
-    Yup.mixed()
-      .oneOf(options, `${fieldName} must be a valid option`)
-      .required(`${fieldName} is required`),
+    Yup.mixed().oneOf(options, `${fieldName} must be a valid option`),
 
   // 🟦 Multi select
   multiSelect: ({options = [], fieldName = 'Values'} = {}) =>
-    Yup.array()
-      .of(Yup.mixed().oneOf(options, `${fieldName} must be a valid option`))
-      .required(`${fieldName} is required`),
+    Yup.array().of(
+      Yup.mixed().oneOf(options, `${fieldName} must be a valid option`)
+    ),
 });
 
 module.exports = {commonSchema};
