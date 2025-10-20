@@ -1,29 +1,36 @@
-const sgMail = require('@sendgrid/mail');
+const config = require('config');
+const {Resend} = require('resend');
+
+const {
+  getFromContentForSendingEmail,
+  renderModularTemplate,
+} = require('./utils');
 
 const {logger} = require('../../middleware');
 
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+const resendAPIKey = config.get('resendAPIKey');
+const resend = new Resend(resendAPIKey);
 
-module.exports = async ({
-  to,
-  from,
-  templateId,
-  dynamic_template_data,
-  attachments = [],
-}) => {
+module.exports = async ({to, subject, templateConfig, attachments = []}) => {
   //  This will be uncommented in the case of having auto reminders to prevent wasting balances on unncessary emails
   //  Currently we don't send auto emails, so sending emails is necessary for testing and development purposes
   // if (config.get('env') !== config.get('envVariables.prod')) return;
 
-  const msg = {to, from, templateId, dynamic_template_data};
+  const html = renderModularTemplate(templateConfig);
+
+  const msg = {to, from: getFromContentForSendingEmail(), subject, html};
 
   if (attachments.length > 0) {
     msg.attachments = attachments;
   }
 
   try {
-    await sgMail.send(msg);
+    const response = await resend.emails.send(msg);
+
+    if (response.error) {
+      throw new Error(response.error.message || response.error.error);
+    }
   } catch (error) {
-    if (error.response) logger.error(error.response);
+    logger.error(error);
   }
 };

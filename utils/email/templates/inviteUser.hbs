@@ -1,0 +1,12 @@
+<h1 style='{{h1Style}}'>User Invitation</h1>
+<p style='{{p1Style}}'>
+  Hi, Please accept the invite and finalize your account by clicking on the
+  following button
+</p>
+
+{{#if actionButton}}
+  <a
+    href='{{actionButton.url}}'
+    style='{{buttonStyle}}'
+  >{{actionButton.label}}</a>
+{{/if}}
