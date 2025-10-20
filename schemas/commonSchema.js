@@ -15,6 +15,7 @@ const commonSchema = () => ({
   password: () =>
     Yup.string()
       .required('Password is required')
+      .max(64, 'Password must not exceed 64 characters')
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()[\]{}\-_+=~`|:;"'<>,.?/\\]).{12,}$/,
         'Password must be at least 12 characters long and include uppercase, lowercase, number, and special character.'
