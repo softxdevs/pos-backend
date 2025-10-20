@@ -82,7 +82,7 @@ module.exports.validateInviteUserRequest = ({data}) => {
 // ✅ Verify Invited User
 module.exports.validateVerifyInvitedUserRequest = ({data}) => {
   const verifySchema = Yup.object().shape({
-    password: commonFieldsSchema.password(),
+    password: commonFieldsSchema.password().required('Password is required'),
     ...nameFieldsSchema,
   });
 
