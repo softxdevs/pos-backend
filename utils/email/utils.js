@@ -17,8 +17,16 @@ const styleMapping = Object.keys(emailStyles).reduce((styleObj, key) => {
 }, {});
 
 // Utility function to load and compile handlebars templates
-const loadAndCompileTemplate = ({templatePath}) => {
-  const templateSource = fs.readFileSync(templatePath, 'utf8');
+const loadAndCompileTemplate = ({templateName, subFolder = ''}) => {
+  // Build path from templateName and optional subFolder
+  const pathSegments = [__dirname, './', 'templates'];
+  if (subFolder) {
+    pathSegments.push(subFolder);
+  }
+  pathSegments.push(`${templateName}.hbs`);
+  const fullPath = path.join(...pathSegments);
+
+  const templateSource = fs.readFileSync(fullPath, 'utf8');
 
   return handlebars.compile(templateSource);
 };
@@ -44,15 +52,8 @@ module.exports.renderModularTemplate = ({
   title = '',
 }) => {
   // Load the specific template content
-  const specificTemplatePath = path.join(
-    __dirname,
-    './',
-    'templates',
-    `${templateName}.hbs`
-  );
-
   const specificCompiled = loadAndCompileTemplate({
-    templatePath: specificTemplatePath,
+    templateName,
   });
 
   // Automatically include all styles from emailStyles
@@ -66,16 +67,9 @@ module.exports.renderModularTemplate = ({
   // Choose body template based on actionButton
   const bodyTemplateName = actionButton ? 'bodyWithLink' : 'bodyWithoutLink';
 
-  const bodyTemplatePath = path.join(
-    __dirname,
-    './',
-    'templates',
-    'components',
-    `${bodyTemplateName}.hbs`
-  );
-
   const bodyCompiled = loadAndCompileTemplate({
-    templatePath: bodyTemplatePath,
+    templateName: bodyTemplateName,
+    subFolder: 'components',
   });
 
   // Render body template
@@ -86,16 +80,9 @@ module.exports.renderModularTemplate = ({
   });
 
   // Load main container template
-  const mainContainerPath = path.join(
-    __dirname,
-    './',
-    'templates',
-    'components',
-    'mainContainer.hbs'
-  );
-
   const mainContainerCompiled = loadAndCompileTemplate({
-    templatePath: mainContainerPath,
+    templateName: 'mainContainer',
+    subFolder: 'components',
   });
 
   // Render final email
