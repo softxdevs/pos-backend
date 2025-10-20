@@ -79,8 +79,17 @@ usersSchema.plugin(showFieldsPlugin, {
   fieldsToShow: ['firstName', 'lastName', 'email', 'isVerified', 'language'], // only these will be shown by default
 }); // Whenever you need to get the currentActiveOrganization to show, then you just need to make sure that the organizations is included in the include fields options. Organizations are not selected by default, so that affect the currentActiveOrganization and they show or hide together
 
-// Use the soft delete plugin
-usersSchema.plugin(softDeleteWithIndexesPlugin, {uniqueFields: ['email']});
+// Apply soft delete plugin with scoped unique index
+// Ensures `email` is unique per organization.
+// - `fields`: main unique field
+// - `scopedTo`: scope for uniqueness (e.g., organizationId)
+// - `options`: optional MongoDB index options (e.g., { sparse: true })
+//
+// Example:
+// unique: [{ fields: ['email'], scopedTo: ['orgId'], options: { sparse: true } }]
+usersSchema.plugin(softDeleteWithIndexesPlugin, {
+  unique: [{fields: ['email'], scopedTo: ['organizations.organizationId']}],
+});
 
 // This plugin will hash the password before saving the user
 usersSchema.plugin(hashPasswordPlugin);

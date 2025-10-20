@@ -124,6 +124,16 @@ router.delete(
 );
 
 router.patch(
+  '/language',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateLanguage,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.updateUserLanguage)
+);
+
+router.patch(
   '/:_id',
   authMiddleware,
   validatorMiddleware({
@@ -146,16 +156,6 @@ router.patch(
       data: req.body,
     })(req, res, next)
   )
-);
-
-router.patch(
-  '/language',
-  authMiddleware,
-  validatorMiddleware({
-    validateFunction: usersSchema.validateLanguage,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.updateUserLanguage)
 );
 
 module.exports = router;

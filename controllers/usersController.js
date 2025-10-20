@@ -16,6 +16,7 @@ const {
   jwtUtils,
   getLocaleFromCookie,
   isDocumentDuplicationError,
+  isEnvProd,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -335,8 +336,8 @@ module.exports = class UsersController {
     const cookieName = getTokenHeaderName();
 
     res.clearCookie(cookieName, {
-      domain: cookieDomain,
       path: '/',
+      ...(isEnvProd && {domain: cookieDomain}),
     });
 
     next(UsersResponsesFactory.logoutSuccessfully());
