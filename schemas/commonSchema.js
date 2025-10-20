@@ -14,12 +14,11 @@ const commonSchema = () => ({
   // 🔑 Password
   password: () =>
     Yup.string()
-      .required(`Password is required`)
-      .min(
-        8,
-        `Password must contain at least 8 characters and 1 uppercase letter`
-      )
-      .matches(/[A-Z]/, `Password must contain at least 1 uppercase letter`),
+      .required('Password is required')
+      .matches(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()[\]{}\-_+=~`|:;"'<>,.?/\\]).{12,}$/,
+        'Password must be at least 12 characters long and include uppercase, lowercase, number, and special character.'
+      ),
 
   // 🧑 Name fields
   name: ({fieldName = 'Name', limit = 255} = {}) =>
