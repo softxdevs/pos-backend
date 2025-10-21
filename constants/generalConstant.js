@@ -5,3 +5,5 @@ module.exports = {
   accountVerificationTokenExpiry: '1h', // 1 hour
   userInvitationTokenExpiry: '1d',
 };
+
+module.exports.OTP_EXPIRE_TIME_IN_MINUTES = 5;
