@@ -31,7 +31,7 @@ module.exports.validateCreateRequest = ({data: user}) => {
 module.exports.validateLoginRequest = ({data: user}) => {
   const loginSchema = Yup.object().shape({
     email: commonFieldsSchema.email().required('Email is required'),
-    password: commonFieldsSchema.password().required('Password is required'),
+    password: commonFieldsSchema.text().required('Password is required'),
   });
 
   return validatorUtils.validate({schema: loginSchema, data: user});
