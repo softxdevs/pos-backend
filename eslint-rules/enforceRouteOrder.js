@@ -37,14 +37,31 @@ module.exports = {
   },
 
   create(context) {
-    // Track routes in order of appearance
-    const routeStack = [];
+    const routerIdentifiers = new Set();
+    const routeStacksByRouter = new Map();
+
+    function isExpressRouterDeclaration({node}) {
+      // Matches: const router = express.Router()
+      // or: const userRouter = express.Router()
+      return (
+        node.type === 'VariableDeclarator' &&
+        node.init &&
+        node.init.type === 'CallExpression' &&
+        node.init.callee &&
+        node.init.callee.object &&
+        node.init.callee.object.name === 'express' &&
+        node.init.callee.property &&
+        node.init.callee.property.name === 'Router'
+      );
+    }
 
     function isExpressRoute({node}) {
+      if (!node.callee || !node.callee.object) return false;
+
+      const routerName = node.callee.object.name;
+
       return (
-        node.callee &&
-        node.callee.object &&
-        node.callee.object.name === 'router' &&
+        routerIdentifiers.has(routerName) &&
         node.arguments &&
         node.arguments[0] &&
         node.arguments[0].type === 'Literal'
@@ -56,13 +73,23 @@ module.exports = {
     }
 
     return {
+      VariableDeclarator(node) {
+        if (isExpressRouterDeclaration({node}) && node.id && node.id.name) {
+          const routerName = node.id.name;
+          routerIdentifiers.add(routerName);
+          routeStacksByRouter.set(routerName, []);
+        }
+      },
+
       CallExpression(node) {
         if (!isExpressRoute({node})) return;
 
+        const routerName = node.callee.object.name;
         const routePath = node.arguments[0].value;
         if (typeof routePath !== 'string') return;
 
-        routeStack.push({
+        const stack = routeStacksByRouter.get(routerName);
+        stack.push({
           node,
           route: routePath,
           isDynamic: isDynamicRoute({routePath}),
@@ -71,53 +98,51 @@ module.exports = {
       },
 
       'Program:exit'() {
-        // For each dynamic route, find ALL static routes that come after it
-        for (let i = 0; i < routeStack.length; i++) {
-          const current = routeStack[i];
+        // Check each router's routes independently
+        for (const [, routeStack] of routeStacksByRouter) {
+          for (let i = 0; i < routeStack.length; i++) {
+            const current = routeStack[i];
 
-          if (!current.isDynamic) continue;
+            if (!current.isDynamic) continue;
 
-          // Find the last static route that comes after this dynamic route
-          let lastStaticAfter = null;
-          for (let j = i + 1; j < routeStack.length; j++) {
-            if (!routeStack[j].isDynamic) {
-              lastStaticAfter = routeStack[j];
+            // Find the last static route that comes after this dynamic route
+            let lastStaticAfter = null;
+            for (let j = i + 1; j < routeStack.length; j++) {
+              if (!routeStack[j].isDynamic) {
+                lastStaticAfter = routeStack[j];
+              }
             }
-          }
 
-          // If we found static routes after this dynamic one, report the error
-          // pointing to the last static route (the correct position)
-          if (lastStaticAfter) {
-            context.report({
-              node: current.node,
-              messageId: 'dynamicBeforeStatic',
-              data: {
-                route: current.route,
-                staticRoute: lastStaticAfter.route,
-                staticLine: lastStaticAfter.line,
-              },
-              fix(fixer) {
-                const sourceCode = context.getSourceCode();
-                const currentText = sourceCode.getText(current.node.parent);
+            if (lastStaticAfter) {
+              context.report({
+                node: current.node,
+                messageId: 'dynamicBeforeStatic',
+                data: {
+                  route: current.route,
+                  staticRoute: lastStaticAfter.route,
+                  staticLine: lastStaticAfter.line,
+                },
+                fix(fixer) {
+                  const sourceCode = context.getSourceCode();
+                  const currentText = sourceCode.getText(current.node.parent);
 
-                // Remove the current route from its position
-                const removeRange = [
-                  current.node.parent.range[0],
-                  current.node.parent.range[1] + 1, // Include the semicolon/newline
-                ];
+                  const removeRange = [
+                    current.node.parent.range[0],
+                    current.node.parent.range[1] + 1,
+                  ];
 
-                // Find position after the last static route
-                const insertAfter = lastStaticAfter.node.parent;
+                  const insertAfter = lastStaticAfter.node.parent;
 
-                return [
-                  fixer.removeRange(removeRange),
-                  fixer.insertTextAfterRange(
-                    insertAfter.range,
-                    '\n' + currentText
-                  ),
-                ];
-              },
-            });
+                  return [
+                    fixer.removeRange(removeRange),
+                    fixer.insertTextAfterRange(
+                      insertAfter.range,
+                      '\n' + currentText
+                    ),
+                  ];
+                },
+              });
+            }
           }
         }
       },
