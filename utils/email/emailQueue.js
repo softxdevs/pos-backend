@@ -41,8 +41,6 @@ class EmailQueue {
     while (!this.getIsQueueEmpty()) {
       const item = this.getNextEmail();
 
-      if (!item) continue;
-
       const {emailData, resolve, reject} = item;
 
       try {
@@ -93,7 +91,7 @@ class EmailQueue {
   };
 
   /**
-   * Get is process is in busy state
+   * Get if process is in busy state
    * @returns {Boolean} value - True if processing, false otherwise
    */
   isBusy = () => {
