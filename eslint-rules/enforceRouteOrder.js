@@ -27,10 +27,12 @@ module.exports = {
         'Ensure static Express routes are defined before dynamic ones (/:param) → Desol Int. internal rule',
       recommended: false,
     },
+
+    fixable: 'code',
     schema: [],
     messages: {
       dynamicBeforeStatic:
-        'Dynamic route "{{route}}" is declared before static route "{{nextRoute}}". Static routes must come first. → Desol Int. internal rule',
+        'Dynamic route "{{route}}" should be placed after static route "{{staticRoute}}" (line {{staticLine}}). Static routes must come first. → Desol Int. internal rule',
     },
   },
 
@@ -49,6 +51,10 @@ module.exports = {
       );
     }
 
+    function isDynamicRoute({routePath}) {
+      return typeof routePath === 'string' && routePath.includes('/:');
+    }
+
     return {
       CallExpression(node) {
         if (!isExpressRoute({node})) return;
@@ -56,26 +62,60 @@ module.exports = {
         const routePath = node.arguments[0].value;
         if (typeof routePath !== 'string') return;
 
-        // Save the route
-        routeStack.push({node, route: routePath});
+        routeStack.push({
+          node,
+          route: routePath,
+          isDynamic: isDynamicRoute({routePath}),
+          line: node.loc.start.line,
+        });
       },
 
       'Program:exit'() {
-        // Compare each route against those following it
-        for (let i = 0; i < routeStack.length - 1; i++) {
+        // For each dynamic route, find ALL static routes that come after it
+        for (let i = 0; i < routeStack.length; i++) {
           const current = routeStack[i];
-          const next = routeStack[i + 1];
 
-          const isCurrentDynamic = current.route.includes('/:');
-          const isNextStatic = !next.route.includes('/:');
+          if (!current.isDynamic) continue;
 
-          if (isCurrentDynamic && isNextStatic) {
+          // Find the last static route that comes after this dynamic route
+          let lastStaticAfter = null;
+          for (let j = i + 1; j < routeStack.length; j++) {
+            if (!routeStack[j].isDynamic) {
+              lastStaticAfter = routeStack[j];
+            }
+          }
+
+          // If we found static routes after this dynamic one, report the error
+          // pointing to the last static route (the correct position)
+          if (lastStaticAfter) {
             context.report({
               node: current.node,
               messageId: 'dynamicBeforeStatic',
               data: {
                 route: current.route,
-                nextRoute: next.route,
+                staticRoute: lastStaticAfter.route,
+                staticLine: lastStaticAfter.line,
+              },
+              fix(fixer) {
+                const sourceCode = context.getSourceCode();
+                const currentText = sourceCode.getText(current.node.parent);
+
+                // Remove the current route from its position
+                const removeRange = [
+                  current.node.parent.range[0],
+                  current.node.parent.range[1] + 1, // Include the semicolon/newline
+                ];
+
+                // Find position after the last static route
+                const insertAfter = lastStaticAfter.node.parent;
+
+                return [
+                  fixer.removeRange(removeRange),
+                  fixer.insertTextAfterRange(
+                    insertAfter.range,
+                    '\n' + currentText
+                  ),
+                ];
               },
             });
           }
