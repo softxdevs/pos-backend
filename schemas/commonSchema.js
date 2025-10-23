@@ -24,8 +24,7 @@ const commonSchema = () => ({
       .max(64, 'Password must not exceed 64 characters'),
 
   // 🔐 Password Without Validation . This is used for login where we don't need to validate the password complexity
-  passwordWithOutValidation: () =>
-    Yup.string().trim().required('Password is required'),
+  passwordWithOutValidation: () => Yup.string().trim(),
 
   // 🧑 Name fields
   name: ({fieldName = 'Name', limit = 20} = {}) =>
