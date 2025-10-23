@@ -64,6 +64,15 @@ const options = {
 
 // *: "Options marked with * above are configured for specific operations only. Refer to the MongoFactory file for exact details. You can extend these options as needed."
 
+router.get(
+  '/',
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'view',
+  }),
+  catchAsync(EntitiesController.getAllEntities)
+);
+
 router.post(
   '/',
   aclAccessMiddleware({
@@ -77,15 +86,6 @@ router.post(
   catchAsync(EntitiesController.create)
 );
 
-router.get(
-  '/',
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.entities.value,
-    permissionKey: 'view',
-  }),
-  catchAsync(EntitiesController.getAllEntities)
-);
-
 router.patch(
   '/',
   validatorMiddleware({
@@ -97,6 +97,31 @@ router.patch(
     resourcesIdsValueORFunction: ({req}) => req.body.ids,
   }),
   catchAsync(EntitiesController.updateManyEntities)
+);
+
+router.patch(
+  '/:_id',
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateEntityIdParams,
+    reqProperty: 'params',
+  }),
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateUpdateEntityBody,
+    reqProperty: 'body',
+  }),
+
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'update',
+  }),
+  catchAsync((req, res, next) =>
+    GeneralController.updateById({
+      model: EntitiesModel,
+      _id: req.params._id,
+      key: SINGULAR_KEY,
+      data: req.body,
+    })(req, res, next)
+  )
 );
 
 router.delete(
@@ -128,31 +153,6 @@ router.delete(
       _id: req.params._id,
       key: SINGULAR_KEY,
       options: {hardDelete: true},
-    })(req, res, next)
-  )
-);
-
-router.patch(
-  '/:_id',
-  validatorMiddleware({
-    validateFunction: entitiesSchema.validateEntityIdParams,
-    reqProperty: 'params',
-  }),
-  validatorMiddleware({
-    validateFunction: entitiesSchema.validateUpdateEntityBody,
-    reqProperty: 'body',
-  }),
-
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.entities.value,
-    permissionKey: 'update',
-  }),
-  catchAsync((req, res, next) =>
-    GeneralController.updateById({
-      model: EntitiesModel,
-      _id: req.params._id,
-      key: SINGULAR_KEY,
-      data: req.body,
     })(req, res, next)
   )
 );
