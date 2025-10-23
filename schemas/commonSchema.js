@@ -12,16 +12,20 @@ const commonSchema = () => ({
         `${fieldName} is not valid`
       ),
 
-  // 🔑 Password
-  password: () =>
+  // 🔑 Password With Validation . This is only used for user creation (sign up) and update (change) password
+  passwordWithValidation: () =>
     Yup.string()
       .trim()
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()[\]{}\-_+=~`|:;"'<>,.?/\\])/,
         'Password must include at least one uppercase letter, one lowercase letter, one number, and one special character.'
       )
-      .min(12, 'Password must be at least 12 characters long')
+      .min(8, 'Password must be at least 8 characters long')
       .max(64, 'Password must not exceed 64 characters'),
+
+  // 🔐 Password Without Validation . This is used for login where we don't need to validate the password complexity
+  passwordWithOutValidation: () =>
+    Yup.string().trim().required('Password is required'),
 
   // 🧑 Name fields
   name: ({fieldName = 'Name', limit = 20} = {}) =>
