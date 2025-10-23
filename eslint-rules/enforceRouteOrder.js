@@ -53,11 +53,11 @@ module.exports = {
       CallExpression(node) {
         if (!isExpressRoute({node})) return;
 
-        const route = node.arguments[0].value;
-        if (typeof route !== 'string') return;
+        const routePath = node.arguments[0].value;
+        if (typeof routePath !== 'string') return;
 
         // Save the route
-        routeStack.push({node, route});
+        routeStack.push({node, route: routePath});
       },
 
       'Program:exit'() {
