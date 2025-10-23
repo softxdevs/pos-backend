@@ -5,3 +5,7 @@ module.exports = {
   accountVerificationTokenExpiry: '1h', // 1 hour
   userInvitationTokenExpiry: '1d',
 };
+
+module.exports.QUEUE_RATE_LIMIT_DELAY = 1000; // 1 second delay between queue items processing
+
+module.exports.EMAIL_RATE_LIMIT_DELAY = 1000; // 1 seconds delay between sending emails
