@@ -61,6 +61,12 @@ const usersSchema = new Schema(
     verificationToken: {type: String},
     invitationToken: {type: String},
     loginResetToken: {type: String},
+    secretKeys: {
+      auth: {
+        type: String,
+        select: false,
+      },
+    },
     deletedAt: {
       type: Date,
       default: null,

@@ -2,6 +2,7 @@ const config = require('config');
 const mongoose = require('mongoose');
 
 const {usersConstants, accessConstants} = require('../constants');
+const {secretKeyLength} = require('../constants/generalConstant');
 
 const {
   UsersErrorsFactory,
@@ -17,6 +18,7 @@ const {
   getLocaleFromCookie,
   isDocumentDuplicationError,
   isEnvProd,
+  generateRandomString,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -230,6 +232,11 @@ module.exports = class UsersController {
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
       _id: req.jwtToken.user._id,
+      options: {
+        fieldsInclusion: {
+          include: ['secretKeys.auth'],
+        },
+      },
     })({req});
 
     if (!success) throw error;
@@ -252,7 +259,7 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
-      optionsInclude: ['password', 'organizations'],
+      optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
     })({req});
 
     if (!isSuccessful) throw error;
@@ -274,6 +281,15 @@ module.exports = class UsersController {
     if (!isPasswordVerified) throw UsersErrorsFactory.wrongEmailOrPasswordErr();
 
     if (!userToLogin.isVerified) throw UsersErrorsFactory.userNotVerifiedErr();
+
+    userToLogin.secretKeys = {
+      ...userToLogin.secretKeys,
+      auth:
+        userToLogin.secretKeys?.auth ??
+        generateRandomString({length: secretKeyLength}),
+    };
+
+    await userToLogin.save();
 
     userToLogin.password = undefined;
 
