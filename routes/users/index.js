@@ -17,6 +17,20 @@ const {catchAsync} = require('../../utils');
 const router = express.Router();
 
 router.get(
+  '/',
+  authMiddleware,
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'view',
+  }),
+  catchAsync((req, res, next) =>
+    GeneralController.findAll({
+      model: UsersModel,
+      key: 'Users',
+    })(req, res, next)
+  )
+);
+router.get(
   '/me',
   authMiddleware,
   catchAsync(UsersController.getLoggedInUserInformation)
@@ -63,6 +77,8 @@ router.post(
   catchAsync(UsersController.inviteUser)
 );
 
+router.post('/logout', catchAsync(UsersController.logout));
+
 router.post(
   '/verify/refresh',
   validatorMiddleware({
@@ -81,47 +97,7 @@ router.post(
   catchAsync(UsersController.verifyInvitedUser)
 );
 
-router.patch(
-  '/reset/:token',
-  validatorMiddleware({
-    validateFunction: usersSchema.validateResetPasswordRequest,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.resetPassword)
-);
-
-router.post('/logout', catchAsync(UsersController.logout));
-
 router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
-
-router.get(
-  '/',
-  authMiddleware,
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'view',
-  }),
-  catchAsync((req, res, next) =>
-    GeneralController.findAll({
-      model: UsersModel,
-      key: 'Users',
-    })(req, res, next)
-  )
-);
-
-router.delete(
-  '/:_id',
-  authMiddleware,
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUserIdParams,
-    reqProperty: 'params',
-  }),
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'remove',
-  }),
-  catchAsync(UsersController.deleteUser)
-);
 
 router.patch(
   '/language',
@@ -156,6 +132,29 @@ router.patch(
       data: req.body,
     })(req, res, next)
   )
+);
+
+router.patch(
+  '/reset/:token',
+  validatorMiddleware({
+    validateFunction: usersSchema.validateResetPasswordRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.resetPassword)
+);
+
+router.delete(
+  '/:_id',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateUserIdParams,
+    reqProperty: 'params',
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'remove',
+  }),
+  catchAsync(UsersController.deleteUser)
 );
 
 module.exports = router;
