@@ -6,4 +6,4 @@ module.exports = {
   userInvitationTokenExpiry: '1d',
 };
 
-module.exports.OTP_EXPIRE_TIME_IN_MINUTES = 5;
+module.exports.OTP_EXPIRE_TIME_IN_SECONDS = 300;

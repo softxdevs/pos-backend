@@ -82,3 +82,7 @@ module.exports.getLocaleFromCookie = ({req}) => {
 module.exports.isDocumentDuplicationError = ({error}) => {
   return error?.code === errorsConstants.MONGODB_DUPLICATION_ERROR_CODE;
 };
+
+module.exports.convertSecondsToMinutes = ({seconds}) => {
+  return Math.floor(seconds / 60);
+};
