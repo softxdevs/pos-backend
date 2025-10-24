@@ -13,5 +13,8 @@
   "windowSizeInMinutes": 1,
   "maxRequestsAllowed": 30,
   "socket": "socketIo",
-  "maintenanceMode": false
+  "maintenanceMode": false,
+  "twilioAccountSid": "AC1234567890abcdef1234567890abcdef",
+  "twilioAuthToken": "1234567890abcdef1234567890abcdef",
+  "twilioPhoneNumber": "+123456789012"
 }
