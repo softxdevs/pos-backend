@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 
 const {errorsConstants} = require('../constants');
 const {DEFAULT_LANGUAGE} = require('../constants/usersConstants');
-const AppError = require('../factories/errors/AppError');
+const AppError = require('../factories/errors/app');
 
 module.exports.isEnvProd =
   config.get('env') === config.get('envVariables.prod');

@@ -1,6 +1,6 @@
-const AppError = require('./AppError');
+const AppError = require('./app');
 
-module.exports = class AuthErrorsFactory {
+module.exports = class AuthErrorsFactories {
   static unauthorized() {
     return new AppError({
       message: "You're not allowed for this action",

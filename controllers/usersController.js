@@ -5,10 +5,10 @@ const {usersConstants, accessConstants} = require('../constants');
 const {secretKeyLength} = require('../constants/generalConstant');
 
 const {
-  UsersErrorsFactory,
-  GeneralErrorsFactory,
-  UsersResponsesFactory,
-  GeneralResponsesFactory,
+  UsersErrorsFactories,
+  GeneralErrorsFactories,
+  UsersResponsesFactories,
+  GeneralResponsesFactories,
 } = require('../factories');
 const {PermissionsModel, UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
@@ -42,7 +42,7 @@ module.exports = class UsersController {
           optionsInclude: ['organizations'],
         })({req});
       if (isDocumentDuplicationError({error: userCreationError})) {
-        throw UsersErrorsFactory.userAlreadyRegisteredErr();
+        throw UsersErrorsFactories.userAlreadyRegisteredErr();
       }
 
       if (userCreationError) throw userCreationError;
@@ -101,7 +101,7 @@ module.exports = class UsersController {
 
       await session.commitTransaction();
 
-      next(UsersResponsesFactory.userRegisteredSuccessfully());
+      next(UsersResponsesFactories.userRegisteredSuccessfully());
     } catch (error) {
       if (session) await session.abortTransaction();
       throw error;
@@ -132,7 +132,7 @@ module.exports = class UsersController {
 
       // If the user exists and is already part of the organization, return an error
       if (isUserPartOfCurrentOrganization)
-        throw UsersErrorsFactory.userAlreadyRegisteredErr();
+        throw UsersErrorsFactories.userAlreadyRegisteredErr();
 
       session = await mongoose.startSession();
       session.startTransaction();
@@ -195,7 +195,7 @@ module.exports = class UsersController {
 
       await session.commitTransaction(); // Commit the transaction
 
-      return next(UsersResponsesFactory.userInvitedSuccessfully());
+      return next(UsersResponsesFactories.userInvitedSuccessfully());
     } catch (error) {
       if (session) await session.abortTransaction(); // Rollback the transaction on error
 
@@ -210,14 +210,14 @@ module.exports = class UsersController {
     const token = req.params.token;
 
     const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
+    if (!decodedToken) throw UsersErrorsFactories.loginResetTokenErr();
 
     const {doc: user} = await GeneralServices.findOne({
       query: {invitationToken: token},
       model: UsersModel,
     })({req});
 
-    if (!user) throw UsersErrorsFactory.loginResetTokenErr();
+    if (!user) throw UsersErrorsFactories.loginResetTokenErr();
 
     user.password = password;
     user.firstName = firstName;
@@ -227,7 +227,7 @@ module.exports = class UsersController {
 
     await user.save();
 
-    return next(UsersResponsesFactory.userVerifiedSuccessfully());
+    return next(UsersResponsesFactories.userVerifiedSuccessfully());
   }
 
   static async getLoggedInUserInformation(req, res, next) {
@@ -242,12 +242,12 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user) throw UsersErrorsFactory.userNotFoundErr();
+    if (!user) throw UsersErrorsFactories.userNotFoundErr();
 
     req.extra.entities.user = user;
 
     return next(
-      UsersResponsesFactory.singleUserInfoRetrievedRes({
+      UsersResponsesFactories.singleUserInfoRetrievedRes({
         user: userUtils.sanitizeUser({user: user}),
       })
     );
@@ -268,7 +268,7 @@ module.exports = class UsersController {
     if (!isSuccessful) throw error;
 
     if (!userToLogin || !userToLogin.password)
-      throw UsersErrorsFactory.wrongEmailOrPasswordErr();
+      throw UsersErrorsFactories.wrongEmailOrPasswordErr();
 
     const {
       success,
@@ -281,9 +281,11 @@ module.exports = class UsersController {
 
     if (!success) throw verificationError;
 
-    if (!isPasswordVerified) throw UsersErrorsFactory.wrongEmailOrPasswordErr();
+    if (!isPasswordVerified)
+      throw UsersErrorsFactories.wrongEmailOrPasswordErr();
 
-    if (!userToLogin.isVerified) throw UsersErrorsFactory.userNotVerifiedErr();
+    if (!userToLogin.isVerified)
+      throw UsersErrorsFactories.userNotVerifiedErr();
 
     userToLogin.secretKeys = {
       ...userToLogin.secretKeys,
@@ -300,7 +302,7 @@ module.exports = class UsersController {
     };
 
     return next(
-      UsersResponsesFactory.userLoggedInSuccessfully({
+      UsersResponsesFactories.userLoggedInSuccessfully({
         user: userUtils.sanitizeUser({user: userToLogin}),
       })
     );
@@ -315,7 +317,7 @@ module.exports = class UsersController {
 
     if (!user)
       return next(
-        UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully()
+        UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully()
       );
 
     const resetToken = user.generateResetToken();
@@ -327,7 +329,7 @@ module.exports = class UsersController {
       locale: getLocaleFromCookie({req}),
     });
 
-    next(UsersResponsesFactory.resetPasswordLinkGeneratedSuccessfully());
+    next(UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully());
   }
 
   static async resetPassword(req, res, next) {
@@ -335,7 +337,7 @@ module.exports = class UsersController {
     const token = req.params.token;
 
     const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
+    if (!decodedToken) throw UsersErrorsFactories.loginResetTokenErr();
 
     const resetArgs = {email: decodedToken.email, newPassword, token};
 
@@ -345,9 +347,9 @@ module.exports = class UsersController {
 
     if (error) throw error;
 
-    if (!isDocumentUpdated) throw UsersErrorsFactory.loginResetTokenUserErr();
+    if (!isDocumentUpdated) throw UsersErrorsFactories.loginResetTokenUserErr();
 
-    next(UsersResponsesFactory.passwordResetSuccessfully());
+    next(UsersResponsesFactories.passwordResetSuccessfully());
   }
 
   static async logout(req, res, next) {
@@ -360,14 +362,14 @@ module.exports = class UsersController {
       ...(isEnvProd && {domain: cookieDomain}),
     });
 
-    next(UsersResponsesFactory.logoutSuccessfully());
+    next(UsersResponsesFactories.logoutSuccessfully());
   }
 
   static async verifyUser(req, res, next) {
     const {token} = req.params;
 
     const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) throw UsersErrorsFactory.loginResetTokenErr();
+    if (!decodedToken) throw UsersErrorsFactories.loginResetTokenErr();
 
     const {
       success: isUserFound,
@@ -379,7 +381,7 @@ module.exports = class UsersController {
 
     if (!isUserFound) throw error;
 
-    if (user.isVerified) throw UsersErrorsFactory.userAlreadyVerifiedErr();
+    if (user.isVerified) throw UsersErrorsFactories.userAlreadyVerifiedErr();
 
     const {error: verificationError, isDocumentUpdated} =
       await UsersServices.verifyUser({
@@ -388,7 +390,7 @@ module.exports = class UsersController {
     if (verificationError) throw verificationError;
 
     if (isDocumentUpdated)
-      return next(UsersResponsesFactory.userVerifiedSuccessfully());
+      return next(UsersResponsesFactories.userVerifiedSuccessfully());
   }
 
   static async regenerateVerifyToken(req, res, next) {
@@ -401,14 +403,14 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user?.verificationToken) throw GeneralErrorsFactory.badRequestErr();
+    if (!user?.verificationToken) throw GeneralErrorsFactories.badRequestErr();
 
     user.generateVerificationToken();
     await user.save();
 
     await actions.users.verifyUser({user});
 
-    next(UsersResponsesFactory.resendVerificationEmail());
+    next(UsersResponsesFactories.resendVerificationEmail());
   }
 
   static async deleteUser(req, res, next) {
@@ -422,12 +424,12 @@ module.exports = class UsersController {
     if (error) throw error;
     if (doc)
       next(
-        GeneralResponsesFactory.dataDeletedSuccessfully({
+        GeneralResponsesFactories.dataDeletedSuccessfully({
           data: doc,
           key: 'user',
         })
       );
-    else throw UsersErrorsFactory.userNotFoundErr();
+    else throw UsersErrorsFactories.userNotFoundErr();
   }
 
   static async updateUserLanguage(req, res, next) {
@@ -442,6 +444,6 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    next(UsersResponsesFactory.languageUpdatedSuccessfully());
+    next(UsersResponsesFactories.languageUpdatedSuccessfully());
   }
 };

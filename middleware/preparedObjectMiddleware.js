@@ -1,4 +1,4 @@
-const {GeneralErrorsFactory} = require('../factories');
+const {GeneralErrorsFactories} = require('../factories');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
 module.exports.setPreparedObject =
@@ -9,11 +9,11 @@ module.exports.setPreparedObject =
     });
 
     if (error) {
-      return next(GeneralErrorsFactory.badRequestErr());
+      return next(GeneralErrorsFactories.badRequestErr());
     }
 
     if (!response) {
-      return next(GeneralErrorsFactory.notFoundErr());
+      return next(GeneralErrorsFactories.notFoundErr());
     }
 
     req.preparedObj = {

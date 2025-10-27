@@ -1,10 +1,10 @@
-const AppError = require('./AppError');
+const AppError = require('./app');
 
 const {
   IDEMPOTENCY_ERROR_TYPES,
 } = require('../../constants/responses/errors/idempotency');
 
-module.exports = class IdempotencyErrors {
+module.exports = class IdempotencyErrorsFactories {
   static idempotencyKeyAlreadyProcessing() {
     return new AppError({
       message: 'Duplicate request detected. Please try again after 2 minutes.',

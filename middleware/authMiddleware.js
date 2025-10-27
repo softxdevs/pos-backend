@@ -1,5 +1,4 @@
-const {GeneralErrorsFactory} = require('../factories');
-const UsersServices = require('../services/usersServices');
+const {GeneralErrorsFactories} = require('../factories');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const jwtUtils = require('../utils/jwtUtils');
 
@@ -38,6 +37,6 @@ module.exports = async (req, res, next) => {
     req.extra.jwtToken = token;
     next();
   } else {
-    next(GeneralErrorsFactory.invalidTokenErr());
+    next(GeneralErrorsFactories.invalidTokenErr());
   }
 };

@@ -1,11 +1,11 @@
-const {GeneralErrorsFactory} = require('../../../factories');
+const {GeneralErrorsFactories} = require('../../../factories');
 
 /* eslint-disable local-rules/enforce-single-object-param */
 function wrapServiceFn({fn}) {
   return (params) => {
     return async ({req}) => {
       if (!req) {
-        throw GeneralErrorsFactory.badRequestErr({
+        throw GeneralErrorsFactories.badRequestErr({
           customMessage: 'Missing req in service call',
         });
       }

@@ -1,8 +1,8 @@
-const AppError = require('./AppError');
+const AppError = require('./app');
 
 const {USER_ERRORS_TYPES} = require('../../constants/responses/errors/users');
 
-module.exports = class UsersErrorsFactory {
+module.exports = class UsersErrorsFactories {
   static userAlreadyRegisteredErr() {
     return new AppError({
       message: 'user already registered',
