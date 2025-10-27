@@ -17,7 +17,7 @@ const sortObject = ({obj}) => {
 
 // Generate idempotency key from request signature
 const generateIdempotencyKey = ({req}) => {
-  const userId = req.jwtToken.user._id;
+  const userId = req.extra.jwtToken.user._id;
   const params = JSON.stringify(sortObject({obj: req.params || {}}));
   const query = JSON.stringify(sortObject({obj: req.query || {}}));
   const body = JSON.stringify(sortObject({obj: req.body || {}}));
