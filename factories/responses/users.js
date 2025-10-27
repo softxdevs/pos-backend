@@ -4,7 +4,7 @@ const {USER_SUCCESS_TYPES} = require('../../constants/responses/success/users');
 
 module.exports = class UsersResponsesFactories {
   constructor() {}
-
+  
   static userRegisteredSuccessfully() {
     return new AppResponse({
       message: 'User registered successfully',
@@ -21,21 +21,36 @@ module.exports = class UsersResponsesFactories {
     });
   }
   static userLoggedInSuccessfully({user}) {
+    const preparedUserResponse = prepareUserResponse({
+      user: user,
+    });
+
     return new AppResponse({
       message: 'User logged in successfully',
       statusCode: 200,
       body: {
-        user,
+        user: {
+          ...preparedUserResponse,
+        },
         type: USER_SUCCESS_TYPES.userLoggedInSuccessfully.value,
       },
     });
   }
 
   static singleUserInfoRetrievedRes({user} = {}) {
+    const preparedUserResponse = prepareUserResponse({
+      user: user,
+    });
+
     return new AppResponse({
       message: 'User info retrieved successfully',
       statusCode: 200,
-      body: {user, type: USER_SUCCESS_TYPES.UserInfoRetrievedRes.value},
+      body: {
+        user: {
+          ...preparedUserResponse,
+        },
+        type: USER_SUCCESS_TYPES.UserInfoRetrievedRes.value,
+      },
     });
   }
 

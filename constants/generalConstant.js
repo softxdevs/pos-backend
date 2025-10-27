@@ -4,6 +4,7 @@ module.exports = {
   passwordResetTokenExpiry: '1h', // 1 hour
   accountVerificationTokenExpiry: '1h', // 1 hour
   userInvitationTokenExpiry: '1d',
+  secretKeyLength: 64,
 };
 
 module.exports.QUEUE_RATE_LIMIT_DELAY = 1000; // 1 second delay between queue items processing

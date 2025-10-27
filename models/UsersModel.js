@@ -61,6 +61,12 @@ const usersSchema = new Schema(
     verificationToken: {type: String},
     invitationToken: {type: String},
     loginResetToken: {type: String},
+    secretKeys: {
+      auth: {
+        type: String,
+        select: false,
+      },
+    },
     deletedAt: {
       type: Date,
       default: null,
@@ -102,7 +108,7 @@ usersSchema.methods = {
   generateResetToken: function () {
     const payload = {email: this.email};
     const expiry = generalConstant.passwordResetTokenExpiry;
-    const resetToken = jwtUtils.generateToken({payload, expiry});
+    const {token: resetToken} = jwtUtils.generateToken({payload, expiry});
 
     this.loginResetToken = resetToken;
 
@@ -111,7 +117,11 @@ usersSchema.methods = {
   generateVerificationToken: function () {
     const payload = {_id: this._id, email: this.email};
     const expiry = generalConstant.accountVerificationTokenExpiry;
-    const verificationToken = jwtUtils.generateToken({payload, expiry});
+
+    const {token: verificationToken} = jwtUtils.generateToken({
+      payload,
+      expiry,
+    });
 
     this.verificationToken = verificationToken;
 
@@ -121,7 +131,7 @@ usersSchema.methods = {
     const payload = {_id: this._id, email: this.email};
     const expiry = generalConstant.userInvitationTokenExpiry;
 
-    const invitationToken = jwtUtils.generateToken({
+    const {token: invitationToken} = jwtUtils.generateToken({
       payload,
       expiry,
     });

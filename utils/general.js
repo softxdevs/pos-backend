@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+
 const config = require('config');
 const mongoose = require('mongoose');
 
@@ -86,4 +88,13 @@ module.exports.isDocumentDuplicationError = ({error}) => {
 module.exports.sleep = async ({time}) => {
   // eslint-disable-next-line local-rules/enforce-single-object-param
   return new Promise((resolve) => setTimeout(resolve, time));
+};
+
+exports.generateRandomString = ({length = 8} = {}) => {
+  const chars =
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+
+  return Array.from(crypto.randomBytes(length))
+    .map((byte) => chars[byte % chars.length])
+    .join('');
 };

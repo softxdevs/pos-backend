@@ -2,6 +2,7 @@ const config = require('config');
 const mongoose = require('mongoose');
 
 const {usersConstants, accessConstants} = require('../constants');
+const {secretKeyLength} = require('../constants/generalConstant');
 
 const {
   UsersErrorsFactories,
@@ -17,6 +18,8 @@ const {
   getLocaleFromCookie,
   isDocumentDuplicationError,
   isEnvProd,
+  generateRandomString,
+  userUtils,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -109,7 +112,7 @@ module.exports = class UsersController {
 
   static async inviteUser(req, res, next) {
     const {email, role} = req.body;
-    const token = req.jwtToken;
+    const token = req.extra.jwtToken;
 
     const organizationId = token.user.currentActiveOrganization.organizationId;
 
@@ -229,16 +232,23 @@ module.exports = class UsersController {
 
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
-      _id: req.jwtToken.user._id,
+      _id: req.extra.jwtToken.user._id,
+      options: {
+        fieldsInclusion: {
+          include: ['secretKeys.auth'],
+        },
+      },
     })({req});
 
     if (!success) throw error;
 
     if (!user) throw UsersErrorsFactories.userNotFoundErr();
 
+    req.extra.entities.user = user;
+
     return next(
       UsersResponsesFactories.singleUserInfoRetrievedRes({
-        user,
+        user: userUtils.sanitizeUser({user: user}),
       })
     );
   }
@@ -252,7 +262,7 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
-      optionsInclude: ['password', 'organizations'],
+      optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
     })({req});
 
     if (!isSuccessful) throw error;
@@ -277,13 +287,23 @@ module.exports = class UsersController {
     if (!userToLogin.isVerified)
       throw UsersErrorsFactories.userNotVerifiedErr();
 
-    userToLogin.password = undefined;
+    userToLogin.secretKeys = {
+      ...userToLogin.secretKeys,
+      auth:
+        userToLogin.secretKeys?.auth ??
+        generateRandomString({length: secretKeyLength}),
+    };
 
-    req.extra.flags.isLoginRequest = true;
+    await userToLogin.save();
+
+    req.extra.entities.user = {
+      ...userToLogin,
+      password: undefined,
+    };
 
     return next(
       UsersResponsesFactories.userLoggedInSuccessfully({
-        user: userToLogin,
+        user: userUtils.sanitizeUser({user: userToLogin}),
       })
     );
   }
@@ -413,7 +433,7 @@ module.exports = class UsersController {
   }
 
   static async updateUserLanguage(req, res, next) {
-    const userId = req.jwtToken.user._id;
+    const userId = req.extra.jwtToken.user._id;
     const {language} = req.body;
 
     const updateArgs = {userId, language};
