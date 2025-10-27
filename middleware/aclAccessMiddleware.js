@@ -12,10 +12,10 @@ module.exports =
         req,
       });
 
-      const userId = req.jwtToken.user._id;
+      const userId = req.extra.jwtToken.user._id;
 
       const {role, organizationId} =
-        req.jwtToken.user.currentActiveOrganization;
+        req.extra.jwtToken.user.currentActiveOrganization;
 
       req.extra.queries = aclUtils.buildOrganizationQuery({
         entityToCheck,

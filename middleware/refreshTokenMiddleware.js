@@ -1,7 +1,7 @@
 const config = require('config');
 
 const {generalConstant} = require('../constants');
-const {jwtUtils, checkErrorType} = require('../utils');
+const {jwtUtils, checkErrorType, extraReqUtils} = require('../utils');
 const {isEnvProd} = require('../utils/general');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const {getCookieDomain} = require('../utils/urlUtils');
@@ -11,16 +11,17 @@ module.exports = (data, req, res, next) => {
 
   if (isError || isAppError) return next(data);
 
-  const jwtData = req.jwtToken;
+  const {user, dbSecretKey} = extraReqUtils.extractReqData({req});
 
-  // If there is no jwt token and is not login requested
-  if (!jwtData && !req.extra.flags.isLoginRequest) return next(data);
+  if (!user) return next(data);
 
-  // Prepare the jwt token
-  const payload = {
-    user: jwtData ? jwtData.user : data.body.user,
-  };
-  const token = jwtUtils.generateToken({payload});
+  const jwtTokenPayload = extraReqUtils.generateJWTTokenPayload({req});
+
+  const {token} = jwtUtils.generateToken({
+    payload: jwtTokenPayload,
+    tokenSecret: dbSecretKey,
+  });
+
   const BASE_URL = config.get('frontendURL');
   const cookieDomain = getCookieDomain({url: BASE_URL});
 

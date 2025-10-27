@@ -24,7 +24,7 @@ module.exports = class UsersServices {
     return {success, user, error};
   }
 
-  static async getUserById({_id, extra}) {
+  static async getUserById({_id, options, extra}) {
     const query = {_id};
 
     const {
@@ -34,6 +34,7 @@ module.exports = class UsersServices {
     } = await MongosFactory.findOne({
       model: UsersModel,
       query,
+      options,
     })({extra});
 
     return {success, user, error};
