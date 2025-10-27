@@ -16,8 +16,6 @@ module.exports = (data, req, res, next) => {
   // If there is no jwt token and is not login requested
   if (!jwtData && !req.extra.flags.isLoginRequest) return next(data);
 
-  let userObj = jwtData ? jwtData.user : data.body.user;
-
   // Prepare the jwt token
   const payload = {
     user: jwtData ? jwtData.user : data.body.user,
@@ -26,7 +24,7 @@ module.exports = (data, req, res, next) => {
   let dbSecretKey;
 
   if (jwtData) dbSecretKey = req.options.entities.user.secretKeys.auth;
-  else dbSecretKey = userObj.secretKeys?.auth;
+  else dbSecretKey = req.extra.secretKeys?.auth;
 
   const {token} = jwtUtils.generateToken({
     payload,
@@ -45,8 +43,6 @@ module.exports = (data, req, res, next) => {
     ...(isEnvProd && {domain: cookieDomain}),
   };
   res.cookie(getTokenHeaderName(), token, cookiesOpts);
-
-  delete data.body.user?.secretKeys; // This is only used for creating jwt, no need to send it to the client
 
   return next(data);
 };

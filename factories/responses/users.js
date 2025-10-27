@@ -41,7 +41,6 @@ module.exports = class UsersResponsesFactory {
       body: {
         user: {
           ...preparedUserResponse,
-          secretKeys: user.secretKeys, //This will be removed in refresh token middleware
         },
         type: USER_SUCCESS_TYPES.userLoggedInSuccessfully.value,
       },

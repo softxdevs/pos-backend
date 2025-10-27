@@ -294,6 +294,7 @@ module.exports = class UsersController {
     userToLogin.password = undefined;
 
     req.extra.flags.isLoginRequest = true;
+    req.extra.secretKeys = userToLogin.secretKeys;
 
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
