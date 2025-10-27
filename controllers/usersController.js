@@ -19,6 +19,7 @@ const {
   isDocumentDuplicationError,
   isEnvProd,
   generateRandomString,
+  userUtils,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -111,7 +112,7 @@ module.exports = class UsersController {
 
   static async inviteUser(req, res, next) {
     const {email, role} = req.body;
-    const token = req.jwtToken;
+    const token = req.extra.jwtToken;
 
     const organizationId = token.user.currentActiveOrganization.organizationId;
 
@@ -231,7 +232,7 @@ module.exports = class UsersController {
 
   static async getLoggedInUserInformation(req, res, next) {
     const {success, user, error} = await UsersServices.getUserById({
-      _id: req.jwtToken.user._id,
+      _id: req.extra.jwtToken.user._id,
       options: {
         fieldsInclusion: {
           include: ['secretKeys.auth'],
@@ -247,10 +248,7 @@ module.exports = class UsersController {
 
     return next(
       UsersResponsesFactory.singleUserInfoRetrievedRes({
-        user: {
-          ...user,
-          secretKeys: undefined,
-        },
+        user: userUtils.sanitizeUser({user: user}),
       })
     );
   }
@@ -296,7 +294,6 @@ module.exports = class UsersController {
 
     await userToLogin.save();
 
-    req.extra.flags.isLoginRequest = true;
     req.extra.entities.user = {
       ...userToLogin,
       password: undefined,
@@ -304,11 +301,7 @@ module.exports = class UsersController {
 
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
-        user: {
-          ...userToLogin,
-          password: undefined,
-          secretKeys: undefined,
-        },
+        user: userUtils.sanitizeUser({user: userToLogin}),
       })
     );
   }
@@ -438,7 +431,7 @@ module.exports = class UsersController {
   }
 
   static async updateUserLanguage(req, res, next) {
-    const userId = req.jwtToken.user._id;
+    const userId = req.extra.jwtToken.user._id;
     const {language} = req.body;
 
     const updateArgs = {userId, language};

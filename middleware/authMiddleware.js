@@ -35,7 +35,7 @@ module.exports = async (req, res, next) => {
   const token = jwtUtils.verifyToken({token: cookie, dbSecretKey});
 
   if (token) {
-    req.jwtToken = token;
+    req.extra.jwtToken = token;
     next();
   } else {
     next(GeneralErrorsFactory.invalidTokenErr());
