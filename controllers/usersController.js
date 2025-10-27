@@ -243,9 +243,14 @@ module.exports = class UsersController {
 
     if (!user) throw UsersErrorsFactory.userNotFoundErr();
 
+    req.extra.entities.user = user;
+
     return next(
       UsersResponsesFactory.singleUserInfoRetrievedRes({
-        user,
+        user: {
+          ...user,
+          secretKeys: undefined,
+        },
       })
     );
   }
@@ -294,11 +299,14 @@ module.exports = class UsersController {
     userToLogin.password = undefined;
 
     req.extra.flags.isLoginRequest = true;
-    req.extra.secretKeys = userToLogin.secretKeys;
+    req.extra.entities.user = userToLogin;
 
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
-        user: userToLogin,
+        user: {
+          ...userToLogin,
+          secretKeys: undefined,
+        },
       })
     );
   }

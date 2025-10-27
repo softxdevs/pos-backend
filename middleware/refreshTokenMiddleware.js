@@ -14,17 +14,14 @@ module.exports = (data, req, res, next) => {
   const jwtData = req.jwtToken;
 
   // If there is no jwt token and is not login requested
-  if (!jwtData && !req.extra.flags.isLoginRequest) return next(data);
+  if (!jwtData && !req.extra.flags?.isLoginRequest) return next(data);
 
   // Prepare the jwt token
   const payload = {
-    user: jwtData ? jwtData.user : data.body.user,
+    user: jwtData ? jwtData.user : req.extra.entities.user,
   };
 
-  let dbSecretKey;
-
-  if (jwtData) dbSecretKey = req.options.entities.user.secretKeys.auth;
-  else dbSecretKey = req.extra.secretKeys?.auth;
+  const dbSecretKey = req.extra.entities.user.secretKeys.auth;
 
   const {token} = jwtUtils.generateToken({
     payload,

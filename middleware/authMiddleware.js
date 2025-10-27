@@ -29,9 +29,7 @@ module.exports = async (req, res, next) => {
 
     dbSecretKey = user.secretKeys?.auth;
 
-    req.options = {
-      entities: {user},
-    };
+    req.extra.entities.user = user;
   }
 
   const token = jwtUtils.verifyToken({token: cookie, dbSecretKey});
