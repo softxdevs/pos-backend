@@ -15,7 +15,7 @@ const checkIsRoleAdmin = ({role}) => role === SYSTEM_ROLES.admin.value;
 
 module.exports = class EntitiesController {
   static async create(req, res, next) {
-    const {user} = req.jwtToken;
+    const {user} = req.extra.jwtToken;
     const {permissions, role, organizationId} = user.currentActiveOrganization;
 
     const isAdmin = checkIsRoleAdmin({role});
