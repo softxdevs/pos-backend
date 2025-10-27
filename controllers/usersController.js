@@ -296,15 +296,17 @@ module.exports = class UsersController {
 
     await userToLogin.save();
 
-    userToLogin.password = undefined;
-
     req.extra.flags.isLoginRequest = true;
-    req.extra.entities.user = userToLogin;
+    req.extra.entities.user = {
+      ...userToLogin,
+      password: undefined,
+    };
 
     return next(
       UsersResponsesFactory.userLoggedInSuccessfully({
         user: {
           ...userToLogin,
+          password: undefined,
           secretKeys: undefined,
         },
       })
