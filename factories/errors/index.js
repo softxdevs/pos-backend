@@ -2,7 +2,7 @@ const AppError = require('./app');
 const AuthErrorsFactories = require('./auth');
 const GeneralErrorsFactories = require('./general');
 
-const UsersErrorsFactories = require('../errors/users');
+const UsersErrorsFactories = require('./users');
 
 module.exports = {
   AppError,
