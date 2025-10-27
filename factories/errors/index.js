@@ -1,12 +1,12 @@
-const AppError = require('./AppError');
-const AuthErrors = require('./AuthErrors');
-const GeneralErrorsFactory = require('./general');
+const AppError = require('./app');
+const AuthErrorsFactories = require('./auth');
+const GeneralErrorsFactories = require('./general');
 
-const UsersErrorsFactory = require('../errors/users');
+const UsersErrorsFactories = require('../errors/users');
 
 module.exports = {
   AppError,
-  GeneralErrorsFactory,
-  UsersErrorsFactory,
-  AuthErrors,
+  GeneralErrorsFactories,
+  UsersErrorsFactories,
+  AuthErrorsFactories,
 };

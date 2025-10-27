@@ -1,4 +1,4 @@
-const {GeneralErrorsFactory} = require('../../../factories/errors');
+const {GeneralErrorsFactories} = require('../../../factories/errors');
 
 /* eslint-disable local-rules/enforce-single-object-param */
 function wrapFactoryFn({factoryFn}) {
@@ -7,7 +7,7 @@ function wrapFactoryFn({factoryFn}) {
     // Second function receives {req}
     return async ({extra}) => {
       if (!extra) {
-        throw GeneralErrorsFactory.badRequestErr({
+        throw GeneralErrorsFactories.badRequestErr({
           customMessage: 'Missing extra in factory call',
         });
       }

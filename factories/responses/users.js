@@ -1,8 +1,8 @@
-const AppResponse = require('./AppResponse');
+const AppResponse = require('./app');
 
 const {USER_SUCCESS_TYPES} = require('../../constants/responses/success/users');
 
-module.exports = class UsersResponsesFactory {
+module.exports = class UsersResponsesFactories {
   constructor() {}
 
   static userRegisteredSuccessfully() {

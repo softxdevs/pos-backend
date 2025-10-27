@@ -1,10 +1,10 @@
-const AppResponse = require('./AppResponse');
+const AppResponse = require('./app');
 
 const {
   GENERAL_SUCCESS_TYPES,
 } = require('../../constants/responses/success/general');
 
-module.exports = class GeneralResponsesFactory {
+module.exports = class GeneralResponsesFactories {
   static successResponse({message, statusCode, data, key, type}) {
     return new AppResponse({
       message: message,

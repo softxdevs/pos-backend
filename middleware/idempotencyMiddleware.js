@@ -1,5 +1,5 @@
 const {IDEMPOTENCY_STATUSES} = require('../constants/idempotencyConstants');
-const IdempotencyErrors = require('../factories/errors/IdempotencyErrors');
+const IdempotencyErrors = require('../factories/errors/idempotency');
 const IdempotencyModel = require('../models/IdempotencyModel');
 
 const {GeneralServices} = require('../services');
