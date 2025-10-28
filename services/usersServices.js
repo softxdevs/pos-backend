@@ -73,12 +73,12 @@ module.exports = class UsersServices {
     return {success, isPasswordVerified: response, error};
   }
 
-  static async resetPassword({resetArgs: {email, newPassword}, extra}) {
+  static async resetPassword({resetArgs: {_id, newPassword}, extra}) {
     const {response: password} = await asyncTryCatch({
       fn: async () => passwordsUtils.saltHashPassword({password: newPassword}),
     });
 
-    const query = {email};
+    const query = {_id};
     const update = {password, $unset: {'secretKeys.loginReset': 1}};
 
     const {success, error, isDocumentUpdated, responseObj} =

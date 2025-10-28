@@ -374,7 +374,7 @@ module.exports = class UsersController {
     });
 
     const resetArgs = {
-      email: verifiedTokenData.email,
+      _id: verifiedTokenData._id,
       newPassword,
     };
 
