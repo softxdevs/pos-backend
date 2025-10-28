@@ -434,7 +434,8 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    if (!user?.verificationToken) throw GeneralErrorsFactories.badRequestErr();
+    if (!user?.secretKeys?.verification)
+      throw GeneralErrorsFactories.badRequestErr();
 
     const generatedToken = user.generateVerificationToken();
     await user.save();
