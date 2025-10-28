@@ -1,4 +1,5 @@
 const {GeneralErrorsFactories} = require('../factories');
+const UsersServices = require('../services/usersServices');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const jwtUtils = require('../utils/jwtUtils');
 
@@ -24,7 +25,7 @@ module.exports = async (req, res, next) => {
 
     if (!isSuccessful) throw error;
 
-    if (!user) return next(GeneralErrorsFactory.invalidTokenErr());
+    if (!user) return next(GeneralErrorsFactories.invalidTokenErr());
 
     dbSecretKey = user.secretKeys?.auth;
 
