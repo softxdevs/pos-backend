@@ -73,13 +73,16 @@ module.exports = class UsersServices {
     return {success, isPasswordVerified: response, error};
   }
 
-  static async resetPassword({resetArgs: {email, newPassword, token}, extra}) {
+  static async resetPassword({
+    resetArgs: {email, newPassword, loginResetSecretKey},
+    extra,
+  }) {
     const {response: password} = await asyncTryCatch({
       fn: async () => passwordsUtils.saltHashPassword({password: newPassword}),
     });
 
-    const query = {email, loginResetToken: token};
-    const update = {password, $unset: {loginResetToken: 1}};
+    const query = {email, 'secretKeys.loginReset': loginResetSecretKey};
+    const update = {password, $unset: {'secretKeys.loginReset': 1}};
 
     const {success, error, isDocumentUpdated, responseObj} =
       await MongosFactory.updateOne({
@@ -135,9 +138,9 @@ module.exports = class UsersServices {
     return {success, error, areDocumentsUpdated, responseObj};
   }
 
-  static async verifyUser({decodedToken, extra}) {
-    const query = {_id: decodedToken._id};
-    const update = {isVerified: true, $unset: {verificationToken: 1}};
+  static async verifyUser({_id, extra}) {
+    const query = {_id: _id};
+    const update = {isVerified: true, $unset: {'secretKeys.verification': 1}};
 
     const {error, isDocumentUpdated, responseObj, success} =
       await MongosFactory.updateOne({
