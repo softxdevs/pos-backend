@@ -10,3 +10,18 @@ module.exports = {
 module.exports.QUEUE_RATE_LIMIT_DELAY = 1000; // 1 second delay between queue items processing
 
 module.exports.EMAIL_RATE_LIMIT_DELAY = 1000; // 1 seconds delay between sending emails
+
+module.exports.PLATFORMS = {
+  web: {
+    value: 'web',
+  },
+  mobile: {
+    value: 'mobile',
+  },
+};
+
+module.exports.SWAGGER_PLATFORM_HEADER_REF = {
+  $ref: '#/components/parameters/platformHeader',
+};
+
+module.exports.SWAGGER_SECURITY_SCHEMES = [{cookieAuth: []}, {bearerAuth: []}];

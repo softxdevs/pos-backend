@@ -13,5 +13,6 @@
   "windowSizeInMinutes": 1,
   "maxRequestsAllowed": 30,
   "socket": "socketIo",
-  "maintenanceMode": false
+  "maintenanceMode": false,
+  "platformHeader": "x-platform"
 }
