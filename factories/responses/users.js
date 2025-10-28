@@ -2,9 +2,20 @@ const AppResponse = require('./app');
 
 const {USER_SUCCESS_TYPES} = require('../../constants/responses/success/users');
 
+const prepareUserResponse = ({user}) => {
+  return {
+    _id: user._id,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    language: user?.language,
+    currentActiveOrganization: user.currentActiveOrganization,
+  };
+};
+
 module.exports = class UsersResponsesFactories {
   constructor() {}
-  
+
   static userRegisteredSuccessfully() {
     return new AppResponse({
       message: 'User registered successfully',
