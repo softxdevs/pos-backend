@@ -14,6 +14,7 @@ const {
   finalResponseMiddleware,
   errorMiddleware,
   ddosProtectionMiddleware,
+  setPlatformMiddleware,
 } = require('./middleware');
 const maintenanceMiddleware = require('./middleware/maintenanceMiddleware');
 
@@ -35,6 +36,9 @@ app.use((req, res, next) => {
   req.extra.entities = req.extra.entities || {};
   next();
 });
+
+// set platform early so routes and downstream middleware can use it
+app.use(setPlatformMiddleware);
 
 app.use(ddosProtectionMiddleware);
 v1.prepareV1Routes({app});
