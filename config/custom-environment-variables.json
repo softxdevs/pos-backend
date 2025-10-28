@@ -14,5 +14,8 @@
   "maintenanceMode": {
     "__name": "MAINTENANCE_MODE",
     "__format": "json"
-  }
+  },
+  "twilioAccountSid": "TWILIO_ACCOUNT_SID",
+  "twilioAuthToken": "TWILIO_AUTH_TOKEN",
+  "twilioPhoneNumber": "TWILIO_PHONE_NUMBER"
 }
