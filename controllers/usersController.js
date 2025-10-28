@@ -245,7 +245,7 @@ module.exports = class UsersController {
     const {user} = await decodeAndVerifyTokenAction({
       token,
       secretKey: 'invitation',
-      tokenCanNotBeVerifiedErr: UsersErrorsFactories.loginResetTokenErr(),
+      tokenCanNotBeVerifiedErr: UsersErrorsFactories.invalidTokenErr(),
       req,
     });
 
@@ -369,7 +369,7 @@ module.exports = class UsersController {
     const {verifiedTokenData} = await decodeAndVerifyTokenAction({
       token,
       secretKey: 'loginReset',
-      tokenCanNotBeVerifiedErr: UsersErrorsFactories.loginResetTokenErr(),
+      tokenCanNotBeVerifiedErr: UsersErrorsFactories.invalidTokenErr(),
       req,
     });
 
@@ -408,7 +408,7 @@ module.exports = class UsersController {
     const {user, verifiedTokenData} = await decodeAndVerifyTokenAction({
       token,
       secretKey: 'verification',
-      tokenCanNotBeVerifiedErr: UsersErrorsFactories.loginResetTokenErr(),
+      tokenCanNotBeVerifiedErr: UsersErrorsFactories.invalidTokenErr(),
       req,
     });
 
