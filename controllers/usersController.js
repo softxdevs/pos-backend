@@ -366,7 +366,7 @@ module.exports = class UsersController {
     const newPassword = req.body.password;
     const token = req.params.token;
 
-    const {user, verifiedTokenData} = await decodeAndVerifyTokenAction({
+    const {verifiedTokenData} = await decodeAndVerifyTokenAction({
       token,
       secretKey: 'loginReset',
       tokenCanNotBeVerifiedErr: UsersErrorsFactories.loginResetTokenErr(),
@@ -376,7 +376,6 @@ module.exports = class UsersController {
     const resetArgs = {
       email: verifiedTokenData.email,
       newPassword,
-      loginResetSecretKey: user.secretKeys?.loginReset,
     };
 
     const {isDocumentUpdated, error} = await UsersServices.resetPassword({
