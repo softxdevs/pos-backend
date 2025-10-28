@@ -10,6 +10,7 @@ const idempotencyMiddleware = require('./idempotencyMiddleware');
 const loggerMiddleware = require('./loggerMiddleware');
 const preparedObjectMiddleware = require('./preparedObjectMiddleware');
 const refreshTokenMiddleware = require('./refreshTokenMiddleware');
+const setPlatformMiddleware = require('./setPlatformMiddleware');
 const socketJWTMiddleware = require('./socketJWTMiddleware');
 
 module.exports = {
@@ -26,4 +27,5 @@ module.exports = {
   socketJWTMiddleware,
   aclAccessMiddleware,
   idempotencyMiddleware,
+  setPlatformMiddleware,
 };

@@ -1,8 +1,13 @@
+const {
+  SWAGGER_PLATFORM_HEADER_REF,
+} = require('../../constants/generalConstant');
+
 module.exports = {
   '/api/v1/entities': {
     patch: {
       tags: ['Entities'],
       description: 'Updates multiple entities at once by their IDs',
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {

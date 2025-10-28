@@ -2,9 +2,12 @@ const config = require('config');
 
 const {generalConstant} = require('../constants');
 const {jwtUtils, checkErrorType, extraReqUtils} = require('../utils');
+const {getPlatformsFlags} = require('../utils/extraReqUtils');
 const {isEnvProd} = require('../utils/general');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const {getCookieDomain} = require('../utils/urlUtils');
+
+const BASE_URL = config.get('frontendURL');
 
 module.exports = (data, req, res, next) => {
   const {isAppError, isError} = checkErrorType({error: data});
@@ -22,18 +25,24 @@ module.exports = (data, req, res, next) => {
     tokenSecret: dbSecretKey,
   });
 
-  const BASE_URL = config.get('frontendURL');
-  const cookieDomain = getCookieDomain({url: BASE_URL});
+  const {isWebsite} = getPlatformsFlags({flags: req.extra.flags});
 
-  // Setting cookies
-  const cookiesOpts = {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'None',
-    maxAge: generalConstant.cookieExpirationTime,
-    ...(isEnvProd && {domain: cookieDomain}),
-  };
-  res.cookie(getTokenHeaderName(), token, cookiesOpts);
+  if (isWebsite) {
+    const cookieDomain = getCookieDomain({url: BASE_URL});
+
+    // Setting cookies
+    const cookiesOpts = {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'None',
+      maxAge: generalConstant.cookieExpirationTime,
+      ...(isEnvProd && {domain: cookieDomain}),
+    };
+    res.cookie(getTokenHeaderName(), token, cookiesOpts);
+  } else {
+    // For mobile, send the token in response body
+    data.loginToken = token;
+  }
 
   return next(data);
 };
