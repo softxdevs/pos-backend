@@ -27,12 +27,12 @@ module.exports = class UsersErrorsFactories {
     });
   }
 
-  static loginResetTokenErr() {
+  static invalidTokenErr() {
     return new AppError({
       message:
         'Token is either expired or is invalid. Please create a new token and try again',
       statusCode: 401,
-      error: {type: USER_ERRORS_TYPES.invalidResetToken.value},
+      error: {type: USER_ERRORS_TYPES.invalidToken.value},
     });
   }
 

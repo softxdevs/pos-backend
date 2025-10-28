@@ -16,7 +16,7 @@ const options = {
   // --> Find Options or Find and Update Options
   // --------> Find One or Find Many Options
   fieldsInclusion: {
-    exclude: [''], // Array of field names to exclude from the response. Example: ['verificationToken'] . no need to add fields that are marked as `select: false` in the schema as they are excluded by default.
+    exclude: [''], // Array of field names to exclude from the response. Example: ['secretKeys.verification'] . no need to add fields that are marked as `select: false` in the schema as they are excluded by default.
     include: [''], // Array of fields that are marked as `select: false` in the schema but should be included in the response. Example: ['password', 'createdAt', 'updatedAt'].
     includeSpecificFields: [''], // If provided, only these specific fields will be included in the response, ignoring `exclude` and `include` options. Example: ['_id', 'name', 'email'].
   },

@@ -25,6 +25,37 @@ const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
 const {getCookieDomain} = require('../utils/urlUtils');
 
+const decodeAndVerifyTokenAction = async ({
+  token,
+  secretKey = 'loginReset',
+  tokenCanNotBeVerifiedErr = GeneralErrorsFactories.invalidTokenErr(),
+  req,
+}) => {
+  const decodedToken = jwtUtils.decodeToken({token});
+
+  if (!decodedToken) throw tokenCanNotBeVerifiedErr;
+
+  const {user} = await UsersServices.getUserById({
+    _id: decodedToken._id,
+    options: {
+      fieldsInclusion: {
+        include: [`secretKeys.${secretKey}`],
+      },
+    },
+  })({req});
+
+  if (!user || !user?.secretKeys?.[secretKey]) throw tokenCanNotBeVerifiedErr;
+
+  const verifiedTokenData = jwtUtils.verifyToken({
+    token,
+    dbSecretKey: user.secretKeys[secretKey],
+  });
+
+  if (!verifiedTokenData) throw tokenCanNotBeVerifiedErr;
+
+  return {user, verifiedTokenData};
+};
+
 module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
@@ -46,8 +77,6 @@ module.exports = class UsersController {
       }
 
       if (userCreationError) throw userCreationError;
-
-      createdUser.generateVerificationToken();
 
       const {error: organizationError, organization} =
         await UsersServices.createUserOrganization({
@@ -92,11 +121,14 @@ module.exports = class UsersController {
         isActive: true,
       });
 
+      const generatedToken = createdUser.generateVerificationToken();
+
       await createdUser.save({session});
 
       await actions.users.verifyUser({
         user: createdUser,
         locale: getLocaleFromCookie({req}),
+        token: generatedToken,
       });
 
       await session.commitTransaction();
@@ -153,8 +185,6 @@ module.exports = class UsersController {
         })({req});
 
         if (error) throw error;
-
-        doc.generateInvitationToken();
         invitedUser = doc;
       }
 
@@ -186,11 +216,14 @@ module.exports = class UsersController {
         isActive: !existingUser,
       });
 
+      const generatedToken = invitedUser.generateInvitationToken();
+
       await invitedUser.save({session}); // Save user within the session
 
       await actions.users.inviteUser({
         user: invitedUser,
         locale: getLocaleFromCookie({req}),
+        token: generatedToken,
       });
 
       await session.commitTransaction(); // Commit the transaction
@@ -209,21 +242,18 @@ module.exports = class UsersController {
     const {password, firstName, lastName} = req.body;
     const token = req.params.token;
 
-    const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) throw UsersErrorsFactories.loginResetTokenErr();
-
-    const {doc: user} = await GeneralServices.findOne({
-      query: {invitationToken: token},
-      model: UsersModel,
-    })({req});
-
-    if (!user) throw UsersErrorsFactories.loginResetTokenErr();
+    const {user} = await decodeAndVerifyTokenAction({
+      token,
+      secretKey: 'invitation',
+      tokenCanNotBeVerifiedErr: UsersErrorsFactories.invalidTokenErr(),
+      req,
+    });
 
     user.password = password;
     user.firstName = firstName;
     user.lastName = lastName;
     user.isVerified = true;
-    user.invitationToken = undefined;
+    user.secretKeys.invitation = undefined;
 
     await user.save();
 
@@ -336,10 +366,17 @@ module.exports = class UsersController {
     const newPassword = req.body.password;
     const token = req.params.token;
 
-    const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) throw UsersErrorsFactories.loginResetTokenErr();
+    const {verifiedTokenData} = await decodeAndVerifyTokenAction({
+      token,
+      secretKey: 'loginReset',
+      tokenCanNotBeVerifiedErr: UsersErrorsFactories.invalidTokenErr(),
+      req,
+    });
 
-    const resetArgs = {email: decodedToken.email, newPassword, token};
+    const resetArgs = {
+      _id: verifiedTokenData._id,
+      newPassword,
+    };
 
     const {isDocumentUpdated, error} = await UsersServices.resetPassword({
       resetArgs,
@@ -368,24 +405,18 @@ module.exports = class UsersController {
   static async verifyUser(req, res, next) {
     const {token} = req.params;
 
-    const decodedToken = jwtUtils.verifyToken({token});
-    if (!decodedToken) throw UsersErrorsFactories.loginResetTokenErr();
-
-    const {
-      success: isUserFound,
-      user,
-      error,
-    } = await UsersServices.getUserById({
-      _id: decodedToken._id,
-    })({req});
-
-    if (!isUserFound) throw error;
+    const {user, verifiedTokenData} = await decodeAndVerifyTokenAction({
+      token,
+      secretKey: 'verification',
+      tokenCanNotBeVerifiedErr: UsersErrorsFactories.invalidTokenErr(),
+      req,
+    });
 
     if (user.isVerified) throw UsersErrorsFactories.userAlreadyVerifiedErr();
 
     const {error: verificationError, isDocumentUpdated} =
       await UsersServices.verifyUser({
-        decodedToken,
+        _id: verifiedTokenData._id,
       })({req});
     if (verificationError) throw verificationError;
 
@@ -398,17 +429,18 @@ module.exports = class UsersController {
 
     const {success, user, error} = await UsersServices.getUserByEmail({
       email,
-      optionsInclude: ['verificationToken'],
+      optionsInclude: ['secretKeys.verification'],
     })({req});
 
     if (!success) throw error;
 
-    if (!user?.verificationToken) throw GeneralErrorsFactories.badRequestErr();
+    if (!user?.secretKeys?.verification)
+      throw GeneralErrorsFactories.badRequestErr();
 
-    user.generateVerificationToken();
+    const generatedToken = user.generateVerificationToken();
     await user.save();
 
-    await actions.users.verifyUser({user});
+    await actions.users.verifyUser({user, token: generatedToken});
 
     next(UsersResponsesFactories.resendVerificationEmail());
   }
