@@ -1,8 +1,8 @@
-const AppError = require('./AppError');
+const AppError = require('./app');
 
 const {USER_ERRORS_TYPES} = require('../../constants/responses/errors/users');
 
-module.exports = class UsersErrorsFactory {
+module.exports = class UsersErrorsFactories {
   static userAlreadyRegisteredErr() {
     return new AppError({
       message: 'user already registered',
@@ -27,12 +27,12 @@ module.exports = class UsersErrorsFactory {
     });
   }
 
-  static loginResetTokenErr() {
+  static invalidTokenErr() {
     return new AppError({
       message:
         'Token is either expired or is invalid. Please create a new token and try again',
       statusCode: 401,
-      error: {type: USER_ERRORS_TYPES.invalidResetToken.value},
+      error: {type: USER_ERRORS_TYPES.invalidToken.value},
     });
   }
 

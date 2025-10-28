@@ -58,9 +58,24 @@ const usersSchema = new Schema(
       default: usersConstants.DEFAULT_LANGUAGE,
     },
     isVerified: {type: Boolean, default: false},
-    verificationToken: {type: String},
-    invitationToken: {type: String},
-    loginResetToken: {type: String},
+    secretKeys: {
+      auth: {
+        type: String,
+        select: false,
+      },
+      verification: {
+        type: String,
+        select: false,
+      },
+      invitation: {
+        type: String,
+        select: false,
+      },
+      loginReset: {
+        type: String,
+        select: false,
+      },
+    },
     deletedAt: {
       type: Date,
       default: null,
@@ -100,20 +115,28 @@ usersSchema.virtual('currentActiveOrganization').get(function () {
 
 usersSchema.methods = {
   generateResetToken: function () {
-    const payload = {email: this.email};
+    const payload = {_id: this._id, email: this.email};
     const expiry = generalConstant.passwordResetTokenExpiry;
-    const resetToken = jwtUtils.generateToken({payload, expiry});
 
-    this.loginResetToken = resetToken;
+    const {token: resetToken, secretKey: generatedSecretKey} =
+      jwtUtils.generateToken({payload, expiry, isRandomSecretKeyNeeded: true});
+
+    this.secretKeys.loginReset = generatedSecretKey;
 
     return resetToken;
   },
   generateVerificationToken: function () {
     const payload = {_id: this._id, email: this.email};
     const expiry = generalConstant.accountVerificationTokenExpiry;
-    const verificationToken = jwtUtils.generateToken({payload, expiry});
 
-    this.verificationToken = verificationToken;
+    const {token: verificationToken, secretKey: generatedSecretKey} =
+      jwtUtils.generateToken({
+        payload,
+        expiry,
+        isRandomSecretKeyNeeded: true,
+      });
+
+    this.secretKeys.verification = generatedSecretKey;
 
     return verificationToken;
   },
@@ -121,12 +144,14 @@ usersSchema.methods = {
     const payload = {_id: this._id, email: this.email};
     const expiry = generalConstant.userInvitationTokenExpiry;
 
-    const invitationToken = jwtUtils.generateToken({
-      payload,
-      expiry,
-    });
+    const {token: invitationToken, secretKey: generatedSecretKey} =
+      jwtUtils.generateToken({
+        payload,
+        expiry,
+        isRandomSecretKeyNeeded: true,
+      });
 
-    this.invitationToken = invitationToken;
+    this.secretKeys.invitation = generatedSecretKey;
 
     return invitationToken;
   },

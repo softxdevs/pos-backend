@@ -1,4 +1,4 @@
-const {GeneralErrorsFactory} = require('../factories');
+const {GeneralErrorsFactories} = require('../factories');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
 module.exports =
@@ -20,7 +20,7 @@ module.exports =
 
     if (validationResult?.errors) {
       return next(
-        GeneralErrorsFactory.badRequestErr({
+        GeneralErrorsFactories.badRequestErr({
           customMessage: validationResult.errors,
         })
       );

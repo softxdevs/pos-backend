@@ -1,6 +1,6 @@
 const logger = require('./loggerMiddleware');
 
-const {GeneralErrorsFactory} = require('../factories');
+const {GeneralErrorsFactories} = require('../factories');
 const {checkErrorType} = require('../utils/general');
 
 module.exports = (data, req, res, next) => {
@@ -10,7 +10,7 @@ module.exports = (data, req, res, next) => {
 
   logger.error(data);
 
-  if (isError && !isAppError) data = GeneralErrorsFactory.internalErr();
+  if (isError && !isAppError) data = GeneralErrorsFactories.internalErr();
 
   data.statusCode = data.statusCode || 500;
   data.status = data.status ?? 'error';

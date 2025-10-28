@@ -16,7 +16,7 @@ const options = {
   // --> Find Options or Find and Update Options
   // --------> Find One or Find Many Options
   fieldsInclusion: {
-    exclude: [''], // Array of field names to exclude from the response. Example: ['verificationToken'] . no need to add fields that are marked as `select: false` in the schema as they are excluded by default.
+    exclude: [''], // Array of field names to exclude from the response. Example: ['secretKeys.verification'] . no need to add fields that are marked as `select: false` in the schema as they are excluded by default.
     include: [''], // Array of fields that are marked as `select: false` in the schema but should be included in the response. Example: ['password', 'createdAt', 'updatedAt'].
     includeSpecificFields: [''], // If provided, only these specific fields will be included in the response, ignoring `exclude` and `include` options. Example: ['_id', 'name', 'email'].
   },
@@ -34,14 +34,14 @@ const options = {
   This flag is intentionally introduced to handle edge cases (like user invitation or creation flows).
   Normally, the request’s `extra.queries` (derived from middleware) are automatically merged into
   the options object to enforce organization-level access and maintain consistent security layers.
-  
+
   However, in certain cases , such as when an admin is creating or inviting a new user , the `extra.queries`
   belong to the *logged-in admin*, not the *new user being created*. Merging those queries would lead to
   incorrect or empty matches since the new user doesn’t yet have permissions or organization linkage.
-  
+
   Setting `bypassExtraQueries: true` ensures that the wrapper skips merging `req.extra.queries`
   for that specific operation while still enforcing all other validation and wrapper logic.
-  
+
   Example usage:
   --------------
   In `UsersController.inviteUser`, this flag is used when creating the invited user record:
@@ -56,13 +56,22 @@ const options = {
     },
   })({req});
   ```
-  
+
   bypassExtraQueries: false, // Default is false
 
   };
 */
 
 // *: "Options marked with * above are configured for specific operations only. Refer to the MongoFactory file for exact details. You can extend these options as needed."
+
+router.get(
+  '/',
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'view',
+  }),
+  catchAsync(EntitiesController.getAllEntities)
+);
 
 router.post(
   '/',
@@ -77,33 +86,17 @@ router.post(
   catchAsync(EntitiesController.create)
 );
 
-router.get(
+router.patch(
   '/',
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.entities.value,
-    permissionKey: 'view',
-  }),
-  catchAsync(EntitiesController.getAllEntities)
-);
-
-router.delete(
-  '/:_id',
   validatorMiddleware({
-    validateFunction: entitiesSchema.validateEntityIdParams,
-    reqProperty: 'params',
+    validateFunction: entitiesSchema.validateUpdateManyEntitiesBody,
   }),
   aclAccessMiddleware({
     entityToCheck: SYSTEM_ENTITIES.entities.value,
-    permissionKey: 'remove',
+    permissionKey: 'update',
+    resourcesIdsValueORFunction: ({req}) => req.body.ids,
   }),
-  catchAsync((req, res, next) =>
-    GeneralController.deleteById({
-      model: EntitiesModel,
-      _id: req.params._id,
-      key: SINGULAR_KEY,
-      options: {hardDelete: true},
-    })(req, res, next)
-  )
+  catchAsync(EntitiesController.updateManyEntities)
 );
 
 router.patch(
@@ -131,19 +124,6 @@ router.patch(
   )
 );
 
-router.patch(
-  '/',
-  validatorMiddleware({
-    validateFunction: entitiesSchema.validateUpdateManyEntitiesBody,
-  }),
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.entities.value,
-    permissionKey: 'update',
-    resourcesIdsValueORFunction: ({req}) => req.body.ids,
-  }),
-  catchAsync(EntitiesController.updateManyEntities)
-);
-
 router.delete(
   '/',
   validatorMiddleware({
@@ -155,6 +135,26 @@ router.delete(
     resourcesIdsValueORFunction: ({req}) => req.body.ids,
   }),
   catchAsync(EntitiesController.deleteManyEntities)
+);
+
+router.delete(
+  '/:_id',
+  validatorMiddleware({
+    validateFunction: entitiesSchema.validateEntityIdParams,
+    reqProperty: 'params',
+  }),
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.entities.value,
+    permissionKey: 'remove',
+  }),
+  catchAsync((req, res, next) =>
+    GeneralController.deleteById({
+      model: EntitiesModel,
+      _id: req.params._id,
+      key: SINGULAR_KEY,
+      options: {hardDelete: true},
+    })(req, res, next)
+  )
 );
 
 module.exports = router;

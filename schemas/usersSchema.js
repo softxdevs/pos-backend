@@ -20,7 +20,9 @@ const nameFieldsSchema = {
 module.exports.validateCreateRequest = ({data: user}) => {
   const userSchema = Yup.object().shape({
     email: commonFieldsSchema.email().required('Email is required'),
-    password: commonFieldsSchema.password().required('Password is required'),
+    password: commonFieldsSchema
+      .passwordWithValidation()
+      .required('Password is required'),
     ...nameFieldsSchema,
   });
 
@@ -31,7 +33,9 @@ module.exports.validateCreateRequest = ({data: user}) => {
 module.exports.validateLoginRequest = ({data: user}) => {
   const loginSchema = Yup.object().shape({
     email: commonFieldsSchema.email().required('Email is required'),
-    password: commonFieldsSchema.password().required('Password is required'),
+    password: commonFieldsSchema
+      .passwordWithOutValidation()
+      .required('Password is required'),
   });
 
   return validatorUtils.validate({schema: loginSchema, data: user});
@@ -49,7 +53,9 @@ module.exports.validateEmail = ({data}) => {
 // 🔁 Reset Password
 module.exports.validateResetPasswordRequest = ({data}) => {
   const resetSchema = Yup.object().shape({
-    password: commonFieldsSchema.password().required('Password is required'),
+    password: commonFieldsSchema
+      .passwordWithValidation()
+      .required('Password is required'),
   });
 
   return validatorUtils.validate({schema: resetSchema, data});
@@ -82,7 +88,9 @@ module.exports.validateInviteUserRequest = ({data}) => {
 // ✅ Verify Invited User
 module.exports.validateVerifyInvitedUserRequest = ({data}) => {
   const verifySchema = Yup.object().shape({
-    password: commonFieldsSchema.password().required('Password is required'),
+    password: commonFieldsSchema
+      .passwordWithValidation()
+      .required('Password is required'),
     ...nameFieldsSchema,
   });
 
