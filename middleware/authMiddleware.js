@@ -1,63 +1,43 @@
 const {GeneralErrorsFactories} = require('../factories');
 const UsersServices = require('../services/usersServices');
-const {getPlatformsFlags} = require('../utils/extraReqUtils');
-const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
+const {extractTokenFromReqBasedOnPlatform} = require('../utils/extraReqUtils');
 const jwtUtils = require('../utils/jwtUtils');
 
 module.exports = async (req, res, next) => {
-  let dbSecretKey;
-  let token = null;
+  try {
+    // 1. Extract token (header for mobile, cookie for web)
+    const token = extractTokenFromReqBasedOnPlatform({req});
 
-  const {isMobile} = getPlatformsFlags({flags: req.extra.flags});
+    if (!token) return next(GeneralErrorsFactories.invalidTokenErr());
 
-  // if mobile platform then read token from Authorization header
-  if (isMobile) {
-    const authHeader = req.headers['authorization'];
+    // 2. Decode token to get user ID
+    const decodedToken = jwtUtils.decodeToken({token});
+    const userId = decodedToken?.user?._id;
 
-    if (!authHeader || !authHeader.startsWith('Bearer '))
-      return next(GeneralErrorsFactories.invalidTokenErr());
+    if (!userId) return next(GeneralErrorsFactories.invalidTokenErr());
 
-    const tokenFromHeader = authHeader.split(' ')[1];
-
-    if (!tokenFromHeader) return next(GeneralErrorsFactories.invalidTokenErr());
-
-    token = tokenFromHeader;
-  } else {
-    // if platform is website then read token from cookies
-    token = req.cookies[getTokenHeaderName()];
-  }
-
-  const decodedToken = jwtUtils.decodeToken({token});
-
-  if (decodedToken?.user) {
-    const {
-      success: isSuccessful,
-      user,
-      error,
-    } = await UsersServices.getUserById({
-      _id: decodedToken?.user._id,
-      options: {
-        fieldsInclusion: {
-          include: ['secretKeys.auth'],
-        },
-      },
+    // 3. Get user's secret key
+    const {success, user, error} = await UsersServices.getUserById({
+      _id: userId,
+      options: {fieldsInclusion: {include: ['secretKeys.auth']}},
     })({req});
 
-    if (!isSuccessful) throw error;
+    if (!success || !user) throw error;
 
-    if (!user) return next(GeneralErrorsFactories.invalidTokenErr());
+    // 4. Verify token
+    const verifiedToken = jwtUtils.verifyToken({
+      token,
+      dbSecretKey: user.secretKeys?.auth,
+    });
 
-    dbSecretKey = user.secretKeys?.auth;
+    if (!verifiedToken) return next(GeneralErrorsFactories.invalidTokenErr());
 
+    // 5. Attach user + token to req
     req.extra.entities.user = user;
-  }
-
-  const verifiedToken = jwtUtils.verifyToken({token, dbSecretKey});
-
-  if (verifiedToken) {
     req.extra.jwtToken = verifiedToken;
+
     next();
-  } else {
+  } catch (err) {
     next(GeneralErrorsFactories.invalidTokenErr());
   }
 };
