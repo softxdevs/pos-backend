@@ -74,12 +74,12 @@ module.exports = class UsersServices {
   }
 
   static async resetPassword({resetArgs: {_id, newPassword}, extra}) {
-    const {response: password} = await asyncTryCatch({
-      fn: async () => passwordsUtils.saltHashPassword({password: newPassword}),
-    });
-
     const query = {_id};
-    const update = {password, $unset: {'secretKeys.loginReset': 1}};
+
+    const update = {
+      password: newPassword,
+      $unset: {'secretKeys.loginReset': 1},
+    };
 
     const {success, error, isDocumentUpdated, responseObj} =
       await MongosFactory.updateOne({
