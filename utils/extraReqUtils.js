@@ -62,6 +62,12 @@ module.exports.getPlatformsFlags = ({flags}) => {
   return platformFlag;
 };
 
+/**
+ *
+ * @param {Object} param - The request object.
+ * @param {Object} param.req - The request object.
+ * @returns {string|null} The extracted token or null if not found.
+ */
 module.exports.extractTokenFromReqBasedOnPlatform = ({req}) => {
   const {isMobile} = this.getPlatformsFlags({flags: req.extra.flags});
 
