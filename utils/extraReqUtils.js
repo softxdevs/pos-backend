@@ -1,3 +1,4 @@
+const {getTokenHeaderName} = require('./getTokenHeaderUtils');
 const {PLATFORMS} = require('../constants/generalConstant');
 
 module.exports.extractReqData = ({req}) => {
@@ -59,4 +60,20 @@ module.exports.getPlatformsFlags = ({flags}) => {
   const platformFlag = flags.platforms;
 
   return platformFlag;
+};
+
+/**
+ *
+ * @param {Object} param - The request object.
+ * @param {Object} param.req - The request object.
+ * @returns {string|null} The extracted token or null if not found.
+ */
+module.exports.extractTokenFromReqBasedOnPlatform = ({req}) => {
+  const {isMobile} = this.getPlatformsFlags({flags: req.extra.flags});
+
+  const token = isMobile
+    ? req.headers['authorization']?.split(' ')[1]
+    : req.cookies[getTokenHeaderName()];
+
+  return token;
 };
