@@ -438,6 +438,93 @@ module.exports = class UsersController {
     );
   }
 
+  static async regenerateOtp(req, res, next) {
+    const inputData = req.body;
+
+    const decodedToken = jwtUtils.decodeToken({token: inputData.token});
+
+    if (!decodedToken) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
+
+    const {isOtpRegenerationAllowed} = otpUtils.verifyRegenerateOtpToken({
+      decodedToken,
+    });
+
+    if (!isOtpRegenerationAllowed)
+      return next(UsersErrorsFactories.otpRegenerateTooSoonErr());
+
+    const {
+      success: isSuccessful,
+      user: retrievedUser,
+      error,
+    } = await UsersServices.getUserById({
+      model: UsersModel,
+      _id: decodedToken._id,
+      options: {
+        fieldsInclusion: {
+          include: [
+            'OTPs.email',
+            'OTPs.phone',
+            'secretKeys.otp',
+            'secretKeys.auth',
+          ],
+        },
+      },
+    })({req});
+
+    if (!isSuccessful) throw error;
+
+    if (!retrievedUser) throw UsersErrorsFactories.userNotFoundErr();
+
+    const {
+      plainOtpForEmail,
+      otpJwtTokenForEmail,
+      plainOtpForPhone,
+      otpJwtTokenForPhone,
+      dbSecretKey,
+    } = await otpUtils.createOTPs({
+      neededOTPs: {
+        email: decodedToken?.isOtpForEmail,
+        phone: decodedToken?.isOtpForPhone,
+      },
+    });
+
+    retrievedUser.secretKeys = {
+      ...retrievedUser.secretKeys,
+      otp: dbSecretKey,
+    };
+
+    retrievedUser.OTPs = {
+      ...retrievedUser.OTPs,
+      email: otpJwtTokenForEmail,
+      phone: otpJwtTokenForPhone,
+    };
+
+    await retrievedUser.save();
+
+    await actions.users.sendOtp.multiple({
+      user: retrievedUser,
+      OTPs: {
+        ...(decodedToken?.isOtpForEmail ? {email: plainOtpForEmail} : {}),
+        ...(decodedToken?.isOtpForPhone ? {phone: plainOtpForPhone} : {}),
+      },
+    });
+
+    const {token} = otpUtils.generateOtpJwtToken({
+      payload: {
+        _id: retrievedUser._id,
+        ...(decodedToken?.isOtpForEmail ? {isOtpForEmail: true} : {}), // This token is used to send the OTP to the user's email
+        ...(decodedToken?.isOtpForPhone ? {isOtpForPhone: true} : {}), // This token is used to send the OTP to the user's phone
+      },
+      isRegenerateAllowTimeNeeded: true,
+    });
+
+    return next(
+      UsersResponsesFactories.otpResentSuccessfully({
+        token,
+      })
+    );
+  }
+
   static async forgetPassword(req, res, next) {
     const {success, user, error} = await UsersServices.getUserByEmail({
       email: req.body.email,
