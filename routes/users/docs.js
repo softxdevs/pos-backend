@@ -391,16 +391,16 @@ module.exports = {
               schema: {
                 type: 'object',
                 properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 200,
-                  },
                   message: {
                     type: 'string',
                     description:
                       'A message describing the result of the operation',
                     example: 'Otp regenerated successfully',
+                  },
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 200,
                   },
                   body: {
                     type: 'object',
@@ -424,60 +424,12 @@ module.exports = {
             'application/json': {
               schema: {
                 type: 'object',
+
                 properties: {
                   statusCode: {
                     type: 'integer',
                     description: 'HTTP status code of the response',
                     example: 400,
-                  },
-                  message: {
-                    type: 'string',
-                    description: 'Error message',
-                    example: 'Invalid email or password format',
-                  },
-                },
-              },
-            },
-          },
-        },
-        401: {
-          description: 'Unauthorized - Wrong email or password',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 401,
-                  },
-                  message: {
-                    type: 'string',
-                    description: 'Error message',
-                    example: 'Wrong email or password',
-                  },
-                },
-              },
-            },
-          },
-        },
-        403: {
-          description: 'Forbidden - User not verified',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 403,
-                  },
-                  message: {
-                    type: 'string',
-                    description: 'Error message',
-                    example: 'User is not verified',
                   },
                 },
               },
