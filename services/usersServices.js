@@ -78,7 +78,11 @@ module.exports = class UsersServices {
 
     const update = {
       password: newPassword,
-      $unset: {'secretKeys.loginReset': 1},
+      $unset: {
+        'secretKeys.loginReset': 1,
+        'secretKeys.auth': 1, // For logout user from all devices
+        'secretKeys.otp': 1,
+      },
     };
 
     const {success, error, isDocumentUpdated, responseObj} =
