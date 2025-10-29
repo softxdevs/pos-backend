@@ -32,4 +32,7 @@ module.exports.USER_SUCCESS_TYPES = {
   otpRequired: {
     value: 'OTP_REQUIRED',
   },
+  otpResentSuccessfully: {
+    value: 'OTP_RESENT_SUCCESSFULLY',
+  },
 };

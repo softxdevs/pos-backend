@@ -360,6 +360,155 @@ module.exports = {
       },
     },
   },
+  '/api/v1/users/otp/regenerate': {
+    post: {
+      tags: ['Users'],
+      summary: 'Regenerate OTP',
+      description: 'Regenerates the OTP for the user',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                token: {
+                  type: 'string',
+                  description: "User's login token",
+                  example: 'yourtoken123',
+                },
+              },
+              required: ['token'],
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Otp regenerated successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    description:
+                      'A message describing the result of the operation',
+                    example: 'Otp regenerated successfully',
+                  },
+                  body: {
+                    type: 'object',
+                    description: 'The main content of the response',
+                    properties: {
+                      type: {
+                        type: 'string',
+                        description: 'Type of response',
+                        example: 'OTP_RESENT_SUCCESSFULLY',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid email or password format',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 400,
+                  },
+                  message: {
+                    type: 'string',
+                    description: 'Error message',
+                    example: 'Invalid email or password format',
+                  },
+                },
+              },
+            },
+          },
+        },
+        401: {
+          description: 'Unauthorized - Wrong email or password',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 401,
+                  },
+                  message: {
+                    type: 'string',
+                    description: 'Error message',
+                    example: 'Wrong email or password',
+                  },
+                },
+              },
+            },
+          },
+        },
+        403: {
+          description: 'Forbidden - User not verified',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 403,
+                  },
+                  message: {
+                    type: 'string',
+                    description: 'Error message',
+                    example: 'User is not verified',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    description: 'Error message',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
   '/api/v1/users/signup': {
     post: {
       tags: ['Users'],
