@@ -154,8 +154,7 @@ exports.verifyOTPs = async ({user, neededVerificationForOTPs, inputData}) => {
 
     if (!success) return {...finalResponse, error: verificationError};
 
-    if (!isOtpVerified)
-      return {...finalResponse, isPhoneOtpInvalidOrExpired: true};
+    if (!isOtpVerified) return {...finalResponse, isOTPsInvalidOrExpired: true};
   }
 
   return {

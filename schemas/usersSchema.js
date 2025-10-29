@@ -38,8 +38,8 @@ module.exports.validateLoginRequest = ({data: user}) => {
       .passwordWithOutValidation()
       .required('Password is required'),
     token: Yup.string(),
-    emailOtp: Yup.string(),
-    phoneOtp: Yup.string(),
+    emailOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
+    phoneOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
   });
 
   return validatorUtils.validate({schema: loginSchema, data: user});
