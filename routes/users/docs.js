@@ -367,7 +367,7 @@ module.exports = {
       },
     },
   },
-  '/api/v1/users/otp/regenerate': {
+  '/api/v1/users/otp/regenerate/public': {
     post: {
       tags: ['Users'],
       summary: 'Regenerate OTP',
