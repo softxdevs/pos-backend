@@ -31,7 +31,7 @@ module.exports = async (req, res, next) => {
         default:
           // Block all processing/completed requests
           // User must wait for MongoDB TTL to clean up (max 2 minutes)
-          return next(IdempotencyErrors.idempotencyKeyAlreadyProcessing());
+          throw IdempotencyErrors.idempotencyKeyAlreadyProcessing();
       }
     } else {
       // No existing record - create new one
@@ -46,7 +46,7 @@ module.exports = async (req, res, next) => {
       } catch (createError) {
         // Handle duplicate key error (E11000) from race condition
         if (createError.code === 11000) {
-          return next(IdempotencyErrors.idempotencyKeyAlreadyProcessing());
+          throw IdempotencyErrors.idempotencyKeyAlreadyProcessing();
         } else {
           // Re-throw if it's not a duplicate key error
           throw createError;
