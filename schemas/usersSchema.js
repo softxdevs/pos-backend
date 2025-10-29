@@ -45,6 +45,14 @@ module.exports.validateLoginRequest = ({data: user}) => {
   return validatorUtils.validate({schema: loginSchema, data: user});
 };
 
+module.exports.validateRegenerateOtpRequest = ({data: user}) => {
+  const otpRegenerateSchema = Yup.object().shape({
+    token: Yup.string().required('Token is required'),
+  });
+
+  return validatorUtils.validate({schema: otpRegenerateSchema, data: user});
+};
+
 // 📧 Send Reset Link
 module.exports.validateEmail = ({data}) => {
   const emailSchema = Yup.object().shape({

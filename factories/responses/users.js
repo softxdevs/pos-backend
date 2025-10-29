@@ -126,4 +126,15 @@ module.exports = class UsersResponsesFactories {
       },
     });
   }
+
+  static otpResentSuccessfully({token}) {
+    return new AppResponse({
+      message: 'OTP resent successfully',
+      statusCode: 200,
+      body: {
+        token,
+        type: USER_SUCCESS_TYPES.otpResentSuccessfully.value,
+      },
+    });
+  }
 };
