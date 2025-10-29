@@ -20,6 +20,7 @@ const nameFieldsSchema = {
 module.exports.validateCreateRequest = ({data: user}) => {
   const userSchema = Yup.object().shape({
     email: commonFieldsSchema.email().required('Email is required'),
+    phoneNo: commonFieldsSchema.phoneNo().required('Phone number is required'),
     password: commonFieldsSchema
       .passwordWithValidation()
       .required('Password is required'),
@@ -36,6 +37,9 @@ module.exports.validateLoginRequest = ({data: user}) => {
     password: commonFieldsSchema
       .passwordWithOutValidation()
       .required('Password is required'),
+    token: Yup.string(),
+    emailOtp: Yup.string(),
+    phoneOtp: Yup.string(),
   });
 
   return validatorUtils.validate({schema: loginSchema, data: user});

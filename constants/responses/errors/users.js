@@ -20,4 +20,7 @@ module.exports.USER_ERRORS_TYPES = {
   userAlreadyVerified: {
     value: 'USER_ALREADY_VERIFIED',
   },
+  otpInvalidOrExpired: {
+    value: 'OTP_INVALID_OR_EXPIRED',
+  },
 };

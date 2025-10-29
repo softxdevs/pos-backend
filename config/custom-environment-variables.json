@@ -17,5 +17,6 @@
   },
   "twilioAccountSid": "TWILIO_ACCOUNT_SID",
   "twilioAuthToken": "TWILIO_AUTH_TOKEN",
-  "twilioPhoneNumber": "TWILIO_PHONE_NUMBER"
+  "twilioPhoneNumber": "TWILIO_PHONE_NUMBER",
+  "defaultDevOtp": "DEFAULT_DEV_OTP"
 }
