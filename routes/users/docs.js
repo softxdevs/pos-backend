@@ -392,7 +392,7 @@ module.exports = {
       },
       responses: {
         200: {
-          description: 'Otp regenerated successfully',
+          description: 'OTP regenerated successfully',
           content: {
             'application/json': {
               schema: {
@@ -402,7 +402,7 @@ module.exports = {
                     type: 'string',
                     description:
                       'A message describing the result of the operation',
-                    example: 'Otp regenerated successfully',
+                    example: 'OTP regenerated successfully',
                   },
                   statusCode: {
                     type: 'integer',
@@ -426,7 +426,7 @@ module.exports = {
           },
         },
         400: {
-          description: 'Bad Request - Invalid email or password format',
+          description: 'Bad Request - Invalid or malformed token',
           content: {
             'application/json': {
               schema: {
