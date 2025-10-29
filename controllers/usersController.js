@@ -452,7 +452,6 @@ module.exports = class UsersController {
       user: retrievedUser,
       error,
     } = await UsersServices.getUserById({
-      model: UsersModel,
       _id: decodedToken._id,
       options: {
         fieldsInclusion: {
