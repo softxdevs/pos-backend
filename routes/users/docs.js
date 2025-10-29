@@ -443,6 +443,26 @@ module.exports = {
             },
           },
         },
+        403: {
+          description: 'Forbidden - OTP regeneration attempted too soon',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 403,
+                  },
+                  message: {
+                    example: 'Please wait before requesting another OTP',
+                  },
+                },
+              },
+            },
+          },
+        },
         500: {
           description: 'Internal Server Error - An unexpected error occurred',
           content: {
