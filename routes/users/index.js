@@ -76,7 +76,7 @@ router.post(
 );
 
 router.post(
-  '/otp/regenerate',
+  '/otp/regenerate/public',
   validatorMiddleware({
     validateFunction: usersSchema.validateRegenerateOtpRequest,
     reqProperty: 'body',
