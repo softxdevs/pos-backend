@@ -399,7 +399,7 @@ module.exports = {
                 phoneNo: {
                   type: 'string',
                   description: "User's phone number",
-                  example: '123-456-7890',
+                  example: '+15551234567',
                 },
                 password: {
                   type: 'string',
@@ -407,7 +407,13 @@ module.exports = {
                   example: 'yourpassword123',
                 },
               },
-              required: ['firstName', 'lastName', 'email', 'password'],
+              required: [
+                'firstName',
+                'lastName',
+                'email',
+                'phoneNo',
+                'password',
+              ],
             },
           },
         },
