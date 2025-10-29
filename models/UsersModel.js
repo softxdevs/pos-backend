@@ -6,7 +6,7 @@ const {
   showFieldsPlugin,
 } = require('./plugins');
 
-const {generalConstant, usersConstants} = require('../constants');
+const {usersConstants} = require('../constants');
 const {jwtUtils} = require('../utils');
 
 const {Schema} = mongoose;
@@ -114,46 +114,14 @@ usersSchema.virtual('currentActiveOrganization').get(function () {
 });
 
 usersSchema.methods = {
-  generateResetToken: function () {
-    const payload = {_id: this._id, email: this.email};
-    const expiry = generalConstant.passwordResetTokenExpiry;
-
-    const {token: resetToken, secretKey: generatedSecretKey} =
-      jwtUtils.generateToken({payload, expiry, isRandomSecretKeyNeeded: true});
-
-    this.secretKeys.loginReset = generatedSecretKey;
-
-    return resetToken;
-  },
-  generateVerificationToken: function () {
-    const payload = {_id: this._id, email: this.email};
-    const expiry = generalConstant.accountVerificationTokenExpiry;
-
-    const {token: verificationToken, secretKey: generatedSecretKey} =
-      jwtUtils.generateToken({
-        payload,
-        expiry,
-        isRandomSecretKeyNeeded: true,
-      });
-
-    this.secretKeys.verification = generatedSecretKey;
-
-    return verificationToken;
-  },
-  generateInvitationToken: function () {
-    const payload = {_id: this._id, email: this.email};
-    const expiry = generalConstant.userInvitationTokenExpiry;
-
-    const {token: invitationToken, secretKey: generatedSecretKey} =
-      jwtUtils.generateToken({
-        payload,
-        expiry,
-        isRandomSecretKeyNeeded: true,
-      });
-
-    this.secretKeys.invitation = generatedSecretKey;
-
-    return invitationToken;
+  /**
+   * Unified token generator for reset, verification, or invitation.
+   * @param {'loginReset'|'verification'|'invitation'} type - Type of token to generate
+   * @param {Object} [payload] - Optional custom payload
+   * @returns {String} token
+   */
+  generateToken({type, payload}) {
+    return jwtUtils.generateUserToken({user: this, type, payload});
   },
 };
 

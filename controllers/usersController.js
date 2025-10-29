@@ -2,7 +2,7 @@ const config = require('config');
 const mongoose = require('mongoose');
 
 const {usersConstants, accessConstants} = require('../constants');
-const {secretKeyLength} = require('../constants/generalConstant');
+const {secretKeyLength, TOKEN_TYPES} = require('../constants/generalConstant');
 
 const {
   UsersErrorsFactories,
@@ -121,7 +121,9 @@ module.exports = class UsersController {
         isActive: true,
       });
 
-      const generatedToken = createdUser.generateVerificationToken();
+      const generatedToken = createdUser.generateToken({
+        type: TOKEN_TYPES.verification.value,
+      });
 
       await createdUser.save({session});
 
@@ -216,7 +218,9 @@ module.exports = class UsersController {
         isActive: !existingUser,
       });
 
-      const generatedToken = invitedUser.generateInvitationToken();
+      const generatedToken = invitedUser.generateToken({
+        type: TOKEN_TYPES.invitation.value,
+      });
 
       await invitedUser.save({session}); // Save user within the session
 
@@ -350,7 +354,7 @@ module.exports = class UsersController {
         UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully()
       );
 
-    const resetToken = user.generateResetToken();
+    const resetToken = user.generateToken({type: TOKEN_TYPES.loginReset.value});
     await user.save();
 
     await actions.users.resetPassword({
@@ -437,7 +441,10 @@ module.exports = class UsersController {
     if (!user?.secretKeys?.verification)
       throw GeneralErrorsFactories.badRequestErr();
 
-    const generatedToken = user.generateVerificationToken();
+    const generatedToken = user.generateToken({
+      type: TOKEN_TYPES.verification.value,
+    });
+
     await user.save();
 
     await actions.users.verifyUser({user, token: generatedToken});
