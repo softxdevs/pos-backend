@@ -8,13 +8,13 @@ module.exports = async (req, res, next) => {
     // 1. Extract token (header for mobile, cookie for web)
     const token = extractTokenFromReqBasedOnPlatform({req});
 
-    if (!token) return next(GeneralErrorsFactories.invalidTokenErr());
+    if (!token) throw GeneralErrorsFactories.invalidTokenErr();
 
     // 2. Decode token to get user ID
     const decodedToken = jwtUtils.decodeToken({token});
     const userId = decodedToken?.user?._id;
 
-    if (!userId) return next(GeneralErrorsFactories.invalidTokenErr());
+    if (!userId) throw GeneralErrorsFactories.invalidTokenErr();
 
     // 3. Get user's secret key
     const {success, user, error} = await UsersServices.getUserById({
@@ -30,7 +30,7 @@ module.exports = async (req, res, next) => {
       dbSecretKey: user.secretKeys?.auth,
     });
 
-    if (!verifiedToken) return next(GeneralErrorsFactories.invalidTokenErr());
+    if (!verifiedToken) throw GeneralErrorsFactories.invalidTokenErr();
 
     // 5. Attach user + token to req
     req.extra.entities.user = user;
