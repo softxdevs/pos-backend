@@ -445,12 +445,14 @@ module.exports = class UsersController {
 
     if (!decodedToken) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
 
-    const {isOtpRegenerationAllowed} = otpUtils.verifyRegenerateOtpToken({
-      decodedToken,
-    });
+    const {isOtpRegenerationAllowed} = otpUtils.verifyRegenerateOtpTokenAllowed(
+      {
+        decodedToken,
+      }
+    );
 
     if (!isOtpRegenerationAllowed)
-      return next(UsersErrorsFactories.otpRegenerateTooSoonErr());
+      throw UsersErrorsFactories.otpRegenerateTooSoonErr();
 
     const {
       success: isSuccessful,
@@ -460,12 +462,7 @@ module.exports = class UsersController {
       _id: decodedToken._id,
       options: {
         fieldsInclusion: {
-          include: [
-            'OTPs.email',
-            'OTPs.phone',
-            'secretKeys.otp',
-            'secretKeys.auth',
-          ],
+          include: ['secretKeys.otp', 'secretKeys.auth'],
         },
       },
     })({req});
