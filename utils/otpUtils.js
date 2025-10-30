@@ -102,22 +102,26 @@ exports.createOTPs = async ({neededOTPs}) => {
   return {...finalResponse, dbSecretKey: generatedDbOTPSecretKey};
 };
 
-exports.verifyOTPs = async ({user, neededVerificationForOTPs, inputData}) => {
+exports.verifyOTPs = async ({
+  OTPs,
+  secretKeys,
+  neededVerificationForOTPs,
+  inputData,
+}) => {
   const finalResponse = {
     isOTPsInvalidOrExpired: false,
     isOTPsVerified: false,
     error: null,
   };
   if (neededVerificationForOTPs?.email) {
-    if (!user?.OTPs?.email)
-      return {...finalResponse, isOTPsInvalidOrExpired: true};
+    if (!OTPs?.email) return {...finalResponse, isOTPsInvalidOrExpired: true};
 
-    const decodedToken = verifyToken({
-      token: user.OTPs.email,
-      dbSecretKey: user.secretKeys?.otp,
+    const verifiedToken = verifyToken({
+      token: OTPs.email,
+      dbSecretKey: secretKeys?.otp,
     });
 
-    if (!decodedToken) return {...finalResponse, isOTPsInvalidOrExpired: true};
+    if (!verifiedToken) return {...finalResponse, isOTPsInvalidOrExpired: true};
 
     const {
       success,
@@ -125,7 +129,7 @@ exports.verifyOTPs = async ({user, neededVerificationForOTPs, inputData}) => {
       error: verificationError,
     } = await this.verifyOtp({
       inputOtp: inputData.emailOtp,
-      hashedOtp: decodedToken.otp,
+      hashedOtp: verifiedToken.otp,
     });
 
     if (!success) return {...finalResponse, error: verificationError};
@@ -133,15 +137,14 @@ exports.verifyOTPs = async ({user, neededVerificationForOTPs, inputData}) => {
     if (!isOtpVerified) return {...finalResponse, isOTPsInvalidOrExpired: true};
   }
   if (neededVerificationForOTPs?.phone) {
-    if (!user?.OTPs?.phone)
-      return {...finalResponse, isOTPsInvalidOrExpired: true};
+    if (!OTPs?.phone) return {...finalResponse, isOTPsInvalidOrExpired: true};
 
-    const decodedToken = verifyToken({
-      token: user.OTPs.phone,
-      dbSecretKey: user.secretKeys?.otp,
+    const verifiedToken = verifyToken({
+      token: OTPs.phone,
+      dbSecretKey: secretKeys?.otp,
     });
 
-    if (!decodedToken) return {...finalResponse, isOTPsInvalidOrExpired: true};
+    if (!verifiedToken) return {...finalResponse, isOTPsInvalidOrExpired: true};
 
     const {
       success,
@@ -149,7 +152,7 @@ exports.verifyOTPs = async ({user, neededVerificationForOTPs, inputData}) => {
       error: verificationError,
     } = await this.verifyOtp({
       inputOtp: inputData.phoneOtp,
-      hashedOtp: decodedToken.otp,
+      hashedOtp: verifiedToken.otp,
     });
 
     if (!success) return {...finalResponse, error: verificationError};
