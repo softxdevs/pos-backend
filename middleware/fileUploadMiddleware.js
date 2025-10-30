@@ -58,15 +58,15 @@ module.exports = ({
     uploadFn(req, res, (err) => {
       if (err) {
         // If an error occurs during file upload, pass it to the error handler
-        return next(err);
+        throw err;
       }
       if (multiple) {
         if ((!req.files || req.files.length === 0) && require)
-          return next(GeneralErrorsFactories.fileNotFoundErr());
+          throw GeneralErrorsFactories.fileNotFoundErr();
       }
 
       if (!multiple && !req.file && require)
-        return next(GeneralErrorsFactories.fileNotFoundErr());
+        throw GeneralErrorsFactories.fileNotFoundErr();
 
       // Proceed to the next middleware or controller if the file upload is successful
       next();

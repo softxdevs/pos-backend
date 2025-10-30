@@ -33,13 +33,11 @@ module.exports =
       }); // Check if the user has static access to the entity (check permissions from the ACL constants)
 
       if (entityPermissionDoesNotExists)
-        return next(
-          GeneralErrorsFactories.badRequestErr({
-            customMessage: 'Permission does not exist',
-          })
-        );
+        throw GeneralErrorsFactories.badRequestErr({
+          customMessage: 'Permission does not exist',
+        });
 
-      if (!hasStaticAccess) return next(AuthErrorsFactories.unauthorized());
+      if (!hasStaticAccess) throw AuthErrorsFactories.unauthorized();
 
       if (!isCustomPermissions) {
         // If is not custom permission, then the user have access by default, but if they provide resourcesIds, then we need to restrict their action to only those provided ids.
@@ -59,7 +57,8 @@ module.exports =
       })({req});
 
       if (error) throw error;
-      if (!permissions) return next(AuthErrorsFactories.unauthorized());
+
+      if (!permissions) throw AuthErrorsFactories.unauthorized();
 
       const {hasDynamicAccess, restrictedEntitiesIds} =
         aclUtils.checkDynamicPermissions({
@@ -69,7 +68,7 @@ module.exports =
           resourcesIds,
         }); // Check if the user has dynamic access to the entity (check permissions from the permissions model)
 
-      if (!hasDynamicAccess) return next(AuthErrorsFactories.unauthorized());
+      if (!hasDynamicAccess) throw AuthErrorsFactories.unauthorized();
 
       // Add IDs to request for controller filtering
       if (restrictedEntitiesIds)
@@ -80,6 +79,6 @@ module.exports =
 
       next();
     } catch (error) {
-      return next(GeneralErrorsFactories.internalErr());
+      throw GeneralErrorsFactories.internalErr();
     }
   };
