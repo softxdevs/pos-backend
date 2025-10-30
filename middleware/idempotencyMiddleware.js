@@ -69,6 +69,6 @@ module.exports = async (req, res, next) => {
     });
     next();
   } catch (err) {
-    next(IdempotencyErrors.idempotencyCheckFailed());
+    throw IdempotencyErrors.idempotencyCheckFailed();
   }
 };
