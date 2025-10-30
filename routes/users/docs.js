@@ -171,7 +171,7 @@ module.exports = {
                   description: "User's login token",
                   example: 'yourtoken123',
                 },
-                emailOTP: {
+                emailOtp: {
                   type: 'string',
                   description: "User's email OTP",
                   example: '11111111',
