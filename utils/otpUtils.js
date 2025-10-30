@@ -55,7 +55,7 @@ module.exports.generateHashedOTPToken = async ({secretKey}) => {
   };
 };
 
-exports.verifyOtp = async ({inputOtp, hashedOtp}) => {
+exports.verifyHashedOtp = async ({inputOtp, hashedOtp}) => {
   const {success, response, error} = await asyncTryCatch({
     fn: async () =>
       await compareHashedString({
@@ -100,6 +100,27 @@ exports.createOTPs = async ({neededOTPs}) => {
   return {...finalResponse, dbSecretKey: generatedDbOTPSecretKey};
 };
 
+exports.verifyOtpForType = async ({OTPs, secretKeys, inputData, type}) => {
+  const otpToken = OTPs?.[type];
+  if (!otpToken) return false;
+
+  const verifiedToken = verifyToken({
+    token: otpToken,
+    dbSecretKey: secretKeys?.otp,
+  });
+
+  if (!verifiedToken) return false;
+
+  const {success, isOtpVerified, error} = await this.verifyHashedOtp({
+    inputOtp: inputData[`${type}Otp`],
+    hashedOtp: verifiedToken.otp,
+  });
+
+  if (!success) throw error;
+
+  return isOtpVerified;
+};
+
 exports.verifyOTPs = async ({
   OTPs,
   secretKeys,
@@ -112,50 +133,26 @@ exports.verifyOTPs = async ({
     error: null,
   };
   if (neededVerificationForOTPs?.email) {
-    if (!OTPs?.email) return {...finalResponse, isOTPsInvalidOrExpired: true};
-
-    const verifiedToken = verifyToken({
-      token: OTPs.email,
-      dbSecretKey: secretKeys?.otp,
+    const emailOtpVerified = await this.verifyOtpForType({
+      OTPs,
+      secretKeys,
+      inputData,
+      type: 'email',
     });
 
-    if (!verifiedToken) return {...finalResponse, isOTPsInvalidOrExpired: true};
-
-    const {
-      success,
-      isOtpVerified,
-      error: verificationError,
-    } = await this.verifyOtp({
-      inputOtp: inputData.emailOtp,
-      hashedOtp: verifiedToken.otp,
-    });
-
-    if (!success) return {...finalResponse, error: verificationError};
-
-    if (!isOtpVerified) return {...finalResponse, isOTPsInvalidOrExpired: true};
+    if (!emailOtpVerified || emailOtpVerified === false)
+      return {...finalResponse, isOTPsInvalidOrExpired: true};
   }
   if (neededVerificationForOTPs?.phone) {
-    if (!OTPs?.phone) return {...finalResponse, isOTPsInvalidOrExpired: true};
-
-    const verifiedToken = verifyToken({
-      token: OTPs.phone,
-      dbSecretKey: secretKeys?.otp,
+    const phoneOtpVerified = await this.verifyOtpForType({
+      OTPs,
+      secretKeys,
+      inputData,
+      type: 'phone',
     });
 
-    if (!verifiedToken) return {...finalResponse, isOTPsInvalidOrExpired: true};
-
-    const {
-      success,
-      isOtpVerified,
-      error: verificationError,
-    } = await this.verifyOtp({
-      inputOtp: inputData.phoneOtp,
-      hashedOtp: verifiedToken.otp,
-    });
-
-    if (!success) return {...finalResponse, error: verificationError};
-
-    if (!isOtpVerified) return {...finalResponse, isOTPsInvalidOrExpired: true};
+    if (!phoneOtpVerified || phoneOtpVerified === false)
+      return {...finalResponse, isOTPsInvalidOrExpired: true};
   }
 
   return {
