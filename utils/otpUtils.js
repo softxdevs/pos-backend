@@ -32,7 +32,7 @@ module.exports.generateOtpJwtToken = ({
   });
 };
 
-module.exports.generateOtp = async () => {
+module.exports.generateHashedOTPToken = async ({secretKey}) => {
   let generatedOtp;
 
   if (config.get('env') === config.get('envVariables.prod'))
@@ -43,9 +43,15 @@ module.exports.generateOtp = async () => {
     string: generatedOtp,
   });
 
+  const {token} = generateToken({
+    payload: {otp: hashedOtp},
+    expiry: generalConstant.OTP_EXPIRE_TIME_IN_SECONDS,
+    tokenSecret: secretKey,
+  });
+
   return {
     plainOtp: generatedOtp,
-    hashedOtp,
+    token,
   };
 };
 
@@ -74,12 +80,8 @@ exports.createOTPs = async ({neededOTPs}) => {
   });
 
   if (neededOTPs?.email) {
-    const {plainOtp, hashedOtp} = await this.generateOtp();
-
-    const {token} = generateToken({
-      payload: {otp: hashedOtp},
-      expiry: generalConstant.OTP_EXPIRE_TIME_IN_SECONDS,
-      tokenSecret: generatedDbOTPSecretKey,
+    const {plainOtp, token} = await this.generateHashedOTPToken({
+      secretKey: generatedDbOTPSecretKey,
     });
 
     finalResponse.plainOtpForEmail = plainOtp;
@@ -87,12 +89,8 @@ exports.createOTPs = async ({neededOTPs}) => {
   }
 
   if (neededOTPs?.phone) {
-    const {plainOtp, hashedOtp} = await this.generateOtp();
-
-    const {token} = generateToken({
-      payload: {otp: hashedOtp},
-      expiry: generalConstant.OTP_EXPIRE_TIME_IN_SECONDS,
-      tokenSecret: generatedDbOTPSecretKey,
+    const {plainOtp, token} = await this.generateHashedOTPToken({
+      secretKey: generatedDbOTPSecretKey,
     });
 
     finalResponse.plainOtpForPhone = plainOtp;
