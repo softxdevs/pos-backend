@@ -269,7 +269,8 @@ module.exports = class UsersController {
       _id: req.extra.jwtToken.user._id,
       options: {
         fieldsInclusion: {
-          include: ['secretKeys.auth'],
+          // Include organizations so currentActiveOrganization virtual is available
+          include: ['secretKeys.auth', 'organizations'],
         },
       },
     })({req});
@@ -278,6 +279,8 @@ module.exports = class UsersController {
 
     if (!user) throw UsersErrorsFactories.userNotFoundErr();
 
+    // Keep req user enriched to allow downstream middlewares (like refresh token)
+    // to correctly compute currentActiveOrganization
     req.extra.entities.user = user;
 
     return next(
@@ -329,11 +332,9 @@ module.exports = class UsersController {
     };
 
     await userToLogin.save();
+    userToLogin.password = undefined;
 
-    req.extra.entities.user = {
-      ...userToLogin,
-      password: undefined,
-    };
+    req.extra.entities.user = userToLogin;
 
     return next(
       UsersResponsesFactories.userLoggedInSuccessfully({

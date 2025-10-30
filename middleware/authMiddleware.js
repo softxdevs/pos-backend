@@ -19,7 +19,9 @@ module.exports = async (req, res, next) => {
     // 3. Get user's secret key
     const {success, user, error} = await UsersServices.getUserById({
       _id: userId,
-      options: {fieldsInclusion: {include: ['secretKeys.auth']}},
+      options: {
+        fieldsInclusion: {include: ['secretKeys.auth', 'organizations']},
+      },
     })({req});
 
     if (!success || !user) throw error;

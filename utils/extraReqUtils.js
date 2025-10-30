@@ -6,11 +6,6 @@ module.exports.extractReqData = ({req}) => {
 
   let user = entities.user || null;
 
-  //Convert Mongoose doc to plain object
-  if (user) {
-    user = user.toObject?.() || user._doc || user;
-  }
-
   const secretKeys = user?.secretKeys || {};
   const dbSecretKey = secretKeys.auth || null;
 
