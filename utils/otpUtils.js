@@ -161,7 +161,7 @@ exports.verifyOTPs = async ({
   };
 };
 
-module.exports.verifyRegenerateOtpToken = ({decodedToken}) => {
+module.exports.verifyRegenerateOtpTokenAllowed = ({decodedToken}) => {
   const now = getCurrentTimeInSeconds();
 
   const isOtpRegenerationAllowed =
