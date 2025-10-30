@@ -332,11 +332,9 @@ module.exports = class UsersController {
     };
 
     await userToLogin.save();
+    userToLogin.password = undefined;
 
-    req.extra.entities.user = {
-      ...userToLogin.toObject(), // Convert Mongoose document to plain object instead of converting later in refresh token middleware
-      password: undefined,
-    };
+    req.extra.entities.user = userToLogin;
 
     return next(
       UsersResponsesFactories.userLoggedInSuccessfully({
