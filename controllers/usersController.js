@@ -395,7 +395,8 @@ module.exports = class UsersController {
       isOTPsInvalidOrExpired,
       isOTPsVerified,
     } = await otpUtils.verifyOTPs({
-      user: userToLogin,
+      OTPs: userToLogin.OTPs,
+      secretKeys: userToLogin.secretKeys,
       neededVerificationForOTPs: {
         email: true,
         phone: true,
