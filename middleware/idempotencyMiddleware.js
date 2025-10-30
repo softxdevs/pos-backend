@@ -1,5 +1,5 @@
 const {IDEMPOTENCY_STATUSES} = require('../constants/idempotencyConstants');
-const IdempotencyErrors = require('../factories/errors/idempotency');
+const {IdempotencyErrorsFactories} = require('../factories');
 const IdempotencyModel = require('../models/IdempotencyModel');
 
 const {GeneralServices} = require('../services');
@@ -31,7 +31,7 @@ module.exports = async (req, res, next) => {
         default:
           // Block all processing/completed requests
           // User must wait for MongoDB TTL to clean up (max 2 minutes)
-          throw IdempotencyErrors.idempotencyKeyAlreadyProcessing();
+          throw IdempotencyErrorsFactories.idempotencyKeyAlreadyProcessing();
       }
     } else {
       // No existing record - create new one
@@ -46,7 +46,7 @@ module.exports = async (req, res, next) => {
       } catch (createError) {
         // Handle duplicate key error (E11000) from race condition
         if (createError.code === 11000) {
-          throw IdempotencyErrors.idempotencyKeyAlreadyProcessing();
+          throw IdempotencyErrorsFactories.idempotencyKeyAlreadyProcessing();
         } else {
           // Re-throw if it's not a duplicate key error
           throw createError;
@@ -69,6 +69,6 @@ module.exports = async (req, res, next) => {
     });
     next();
   } catch (err) {
-    throw IdempotencyErrors.idempotencyCheckFailed();
+    throw IdempotencyErrorsFactories.idempotencyCheckFailed();
   }
 };
