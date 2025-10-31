@@ -140,7 +140,7 @@ exports.verifyOTPs = async ({
       type: 'email',
     });
 
-    if (!emailOtpVerified || emailOtpVerified === false)
+    if (!emailOtpVerified)
       return {...finalResponse, isOTPsInvalidOrExpired: true};
   }
   if (neededVerificationForOTPs?.phone) {
@@ -151,7 +151,7 @@ exports.verifyOTPs = async ({
       type: 'phone',
     });
 
-    if (!phoneOtpVerified || phoneOtpVerified === false)
+    if (!phoneOtpVerified)
       return {...finalResponse, isOTPsInvalidOrExpired: true};
   }
 
