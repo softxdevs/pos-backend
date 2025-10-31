@@ -85,6 +85,10 @@ module.exports.isDocumentDuplicationError = ({error}) => {
   return error?.code === errorsConstants.MONGODB_DUPLICATION_ERROR_CODE;
 };
 
+module.exports.convertSecondsToMinutes = ({seconds}) => {
+  return Math.floor(seconds / 60);
+}
+
 module.exports.sleep = async ({time}) => {
   // eslint-disable-next-line local-rules/enforce-single-object-param
   return new Promise((resolve) => setTimeout(resolve, time));
