@@ -98,3 +98,7 @@ exports.generateRandomString = ({length = 8} = {}) => {
     .map((byte) => chars[byte % chars.length])
     .join('');
 };
+
+module.exports.convertSecondsToMinutes = ({seconds}) => {
+  return Math.floor(seconds / 60);
+};

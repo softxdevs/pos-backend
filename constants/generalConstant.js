@@ -11,3 +11,4 @@ module.exports.QUEUE_RATE_LIMIT_DELAY = 1000; // 1 second delay between queue it
 
 module.exports.EMAIL_RATE_LIMIT_DELAY = 1000; // 1 seconds delay between sending emails
 module.exports.OTP_EXPIRE_TIME_IN_MINUTES = 5;
+module.exports.OTP_EXPIRE_TIME_IN_SECONDS = 300;
