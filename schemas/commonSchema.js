@@ -12,6 +12,16 @@ const commonSchema = () => ({
         `${fieldName} is not valid`
       ),
 
+  phoneNo: ({fieldName = 'Phone number'} = {}) =>
+    Yup.string()
+      .trim()
+      .matches(
+        /^\+?[1-9]\d{1,14}$/,
+        `${fieldName} must be a valid phone number in E.164 format (e.g., +1234567890)`
+      )
+      .min(10, `${fieldName} must be at least 10 characters`)
+      .max(15, `${fieldName} must not exceed 15 characters`),
+
   // 🔑 Password With Validation . This is only used for user creation (sign up) and update (change) password
   passwordWithValidation: () =>
     Yup.string()

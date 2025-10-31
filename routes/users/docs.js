@@ -166,6 +166,21 @@ module.exports = {
             schema: {
               type: 'object',
               properties: {
+                token: {
+                  type: 'string',
+                  description: "User's login token",
+                  example: 'yourtoken123',
+                },
+                emailOtp: {
+                  type: 'string',
+                  description: "User's email OTP",
+                  example: '11111111',
+                },
+                phoneOtp: {
+                  type: 'string',
+                  description: "User's phone OTP",
+                  example: '11111111',
+                },
                 email: {
                   type: 'string',
                   description: "User's email",
@@ -177,6 +192,7 @@ module.exports = {
                   example: 'yourpassword123',
                 },
               },
+              required: ['email', 'password'],
             },
           },
         },
@@ -344,6 +360,127 @@ module.exports = {
       },
     },
   },
+  '/api/v1/users/otp/regenerate/public': {
+    post: {
+      tags: ['Users'],
+      summary: 'Regenerate OTP',
+      description: 'Regenerates the OTP for the user',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                token: {
+                  type: 'string',
+                  description: "User's login token",
+                  example: 'yourtoken123',
+                },
+              },
+              required: ['token'],
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'OTP regenerated successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  message: {
+                    type: 'string',
+                    description:
+                      'A message describing the result of the operation',
+                    example: 'OTP regenerated successfully',
+                  },
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 200,
+                  },
+                  body: {
+                    type: 'object',
+                    description: 'The main content of the response',
+                    properties: {
+                      type: {
+                        type: 'string',
+                        description: 'Type of response',
+                        example: 'OTP_RESENT_SUCCESSFULLY',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid or malformed token',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 400,
+                  },
+                },
+              },
+            },
+          },
+        },
+        403: {
+          description: 'Forbidden - OTP regeneration attempted too soon',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 403,
+                  },
+                  message: {
+                    example: 'Please wait before requesting another OTP',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    description: 'Error message',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
   '/api/v1/users/signup': {
     post: {
       tags: ['Users'],
@@ -372,13 +509,24 @@ module.exports = {
                   description: "User's email",
                   example: 'awais.tahir@desolint.com',
                 },
+                phoneNo: {
+                  type: 'string',
+                  description: "User's phone number",
+                  example: '+15551234567',
+                },
                 password: {
                   type: 'string',
                   description: "User's password",
                   example: 'yourpassword123',
                 },
               },
-              required: ['firstName', 'lastName', 'email', 'password'],
+              required: [
+                'firstName',
+                'lastName',
+                'email',
+                'phoneNo',
+                'password',
+              ],
             },
           },
         },

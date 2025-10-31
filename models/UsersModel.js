@@ -35,6 +35,10 @@ const usersSchema = new Schema(
     lastName: {
       type: String,
     },
+    phoneNo: {
+      type: String,
+      required: [true, 'User must have a phone number'],
+    },
     email: {
       type: String,
       required: [true, 'User must have a email'],
@@ -58,8 +62,22 @@ const usersSchema = new Schema(
       default: usersConstants.DEFAULT_LANGUAGE,
     },
     isVerified: {type: Boolean, default: false},
+    OTPs: {
+      email: {
+        type: String,
+        select: false,
+      },
+      phone: {
+        type: String,
+        select: false,
+      },
+    },
     secretKeys: {
       auth: {
+        type: String,
+        select: false,
+      },
+      otp: {
         type: String,
         select: false,
       },
@@ -91,7 +109,14 @@ const usersSchema = new Schema(
 );
 
 usersSchema.plugin(showFieldsPlugin, {
-  fieldsToShow: ['firstName', 'lastName', 'email', 'isVerified', 'language'], // only these will be shown by default
+  fieldsToShow: [
+    'firstName',
+    'lastName',
+    'email',
+    'phoneNo',
+    'isVerified',
+    'language',
+  ], // only these will be shown by default
 }); // Whenever you need to get the currentActiveOrganization to show, then you just need to make sure that the organizations is included in the include fields options. Organizations are not selected by default, so that affect the currentActiveOrganization and they show or hide together
 
 // Apply soft delete plugin with scoped unique index

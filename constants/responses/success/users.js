@@ -29,4 +29,10 @@ module.exports.USER_SUCCESS_TYPES = {
   languageUpdatedSuccessfully: {
     value: 'LANGUAGE_UPDATED_SUCCESSFULLY',
   },
+  otpRequired: {
+    value: 'OTP_REQUIRED',
+  },
+  otpResentSuccessfully: {
+    value: 'OTP_RESENT_SUCCESSFULLY',
+  },
 };

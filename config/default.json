@@ -16,5 +16,6 @@
   "maintenanceMode": false,
   "twilioAccountSid": "AC1234567890abcdef1234567890abcdef",
   "twilioAuthToken": "1234567890abcdef1234567890abcdef",
-  "twilioPhoneNumber": "+123456789012"
+  "twilioPhoneNumber": "+123456789012",
+  "defaultDevOtp": "11111111"
 }

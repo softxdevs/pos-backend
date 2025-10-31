@@ -62,4 +62,22 @@ module.exports = class UsersErrorsFactories {
       error: {type: USER_ERRORS_TYPES.userAlreadyVerified.value},
     });
   }
+
+  static otpInvalidOrExpiredErr() {
+    return new AppError({
+      message: 'OTP is invalid or has expired',
+      statusCode: 401,
+      error: {type: USER_ERRORS_TYPES.otpInvalidOrExpired.value},
+    });
+  }
+
+  static otpRegenerateTooSoonErr() {
+    return new AppError({
+      message: 'OTP regeneration attempted too soon.',
+      statusCode: 401,
+      error: {
+        type: USER_ERRORS_TYPES.otpRegenerateTooSoon.value,
+      },
+    });
+  }
 };

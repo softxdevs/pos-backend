@@ -20,6 +20,7 @@ const {
   isEnvProd,
   generateRandomString,
   userUtils,
+  otpUtils,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -292,7 +293,14 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
-      optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
+      optionsInclude: [
+        'password',
+        'organizations',
+        'secretKeys.auth',
+        'secretKeys.otp',
+        'OTPs.email',
+        'OTPs.phone',
+      ],
     })({req});
 
     if (!isSuccessful) throw error;
@@ -317,11 +325,98 @@ module.exports = class UsersController {
     if (!userToLogin.isVerified)
       throw UsersErrorsFactories.userNotVerifiedErr();
 
+    if (!inputData.emailOtp || !inputData.phoneOtp) {
+      const {
+        plainOtpForEmail,
+        otpJwtTokenForEmail,
+        plainOtpForPhone,
+        otpJwtTokenForPhone,
+        dbSecretKey,
+      } = await otpUtils.createOTPs({
+        neededOTPs: {
+          email: true,
+          phone: true,
+        },
+      });
+
+      userToLogin.OTPs = {
+        ...userToLogin.OTPs,
+        email: otpJwtTokenForEmail,
+        phone: otpJwtTokenForPhone,
+      };
+
+      userToLogin.secretKeys = {
+        ...userToLogin.secretKeys,
+        auth:
+          userToLogin.secretKeys?.auth ??
+          generateRandomString({
+            length: secretKeyLength,
+          }),
+        otp: dbSecretKey,
+      };
+
+      await userToLogin.save();
+
+      await actions.users.sendOtp.multiple({
+        user: userToLogin,
+        OTPs: {email: plainOtpForEmail, phone: plainOtpForPhone},
+      });
+
+      const {token} = otpUtils.generateOtpJwtToken({
+        payload: {
+          _id: userToLogin._id,
+          isOtpForEmail: true,
+          isOtpForPhone: true,
+        },
+        isRegenerateAllowTimeNeeded: true,
+      });
+
+      return next(
+        UsersResponsesFactories.otpRequired({
+          token,
+          OTPsRequired: {
+            email: true,
+            phone: true,
+          },
+        })
+      );
+    }
+
+    if (!inputData.token) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
+
+    const decodedInputToken = jwtUtils.verifyToken({
+      token: inputData.token,
+    });
+
+    if (!decodedInputToken) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
+
+    const {
+      error: OTPsVerificationErr,
+      isOTPsInvalidOrExpired,
+      isOTPsVerified,
+    } = await otpUtils.verifyOTPs({
+      OTPs: userToLogin.OTPs,
+      secretKeys: userToLogin.secretKeys,
+      neededVerificationForOTPs: {
+        email: true,
+        phone: true,
+      },
+      inputData,
+    });
+
+    if (OTPsVerificationErr) throw OTPsVerificationErr;
+
+    if (isOTPsInvalidOrExpired || !isOTPsVerified)
+      return next(UsersErrorsFactories.otpInvalidOrExpiredErr());
+
+    userToLogin.OTPs = undefined;
+
     userToLogin.secretKeys = {
       ...userToLogin.secretKeys,
       auth:
         userToLogin.secretKeys?.auth ??
         generateRandomString({length: secretKeyLength}),
+      otp: undefined,
     };
 
     await userToLogin.save();
@@ -334,6 +429,89 @@ module.exports = class UsersController {
     return next(
       UsersResponsesFactories.userLoggedInSuccessfully({
         user: userUtils.sanitizeUser({user: userToLogin}),
+      })
+    );
+  }
+
+  static async regenerateOtp(req, res, next) {
+    const inputData = req.body;
+
+    const decodedToken = jwtUtils.decodeToken({token: inputData.token});
+
+    if (!decodedToken) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
+
+    const {isOtpRegenerationAllowed} = otpUtils.verifyRegenerateOtpTokenAllowed(
+      {
+        decodedToken,
+      }
+    );
+
+    if (!isOtpRegenerationAllowed)
+      throw UsersErrorsFactories.otpRegenerateTooSoonErr();
+
+    const {
+      success: isSuccessful,
+      user: retrievedUser,
+      error,
+    } = await UsersServices.getUserById({
+      _id: decodedToken._id,
+      options: {
+        fieldsInclusion: {
+          include: ['secretKeys.otp', 'secretKeys.auth'],
+        },
+      },
+    })({req});
+
+    if (!isSuccessful) throw error;
+
+    if (!retrievedUser) throw UsersErrorsFactories.userNotFoundErr();
+
+    const {
+      plainOtpForEmail,
+      otpJwtTokenForEmail,
+      plainOtpForPhone,
+      otpJwtTokenForPhone,
+      dbSecretKey,
+    } = await otpUtils.createOTPs({
+      neededOTPs: {
+        email: decodedToken?.isOtpForEmail,
+        phone: decodedToken?.isOtpForPhone,
+      },
+    });
+
+    retrievedUser.secretKeys = {
+      ...retrievedUser.secretKeys,
+      otp: dbSecretKey,
+    };
+
+    retrievedUser.OTPs = {
+      ...retrievedUser.OTPs,
+      email: otpJwtTokenForEmail,
+      phone: otpJwtTokenForPhone,
+    };
+
+    await retrievedUser.save();
+
+    await actions.users.sendOtp.multiple({
+      user: retrievedUser,
+      OTPs: {
+        ...(decodedToken?.isOtpForEmail ? {email: plainOtpForEmail} : {}),
+        ...(decodedToken?.isOtpForPhone ? {phone: plainOtpForPhone} : {}),
+      },
+    });
+
+    const {token} = otpUtils.generateOtpJwtToken({
+      payload: {
+        _id: retrievedUser._id,
+        ...(decodedToken?.isOtpForEmail ? {isOtpForEmail: true} : {}), // This token is used to send the OTP to the user's email
+        ...(decodedToken?.isOtpForPhone ? {isOtpForPhone: true} : {}), // This token is used to send the OTP to the user's phone
+      },
+      isRegenerateAllowTimeNeeded: true,
+    });
+
+    return next(
+      UsersResponsesFactories.otpResentSuccessfully({
+        token,
       })
     );
   }
