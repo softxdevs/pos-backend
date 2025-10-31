@@ -23,4 +23,7 @@ module.exports.USER_ERRORS_TYPES = {
   otpInvalidOrExpired: {
     value: 'OTP_INVALID_OR_EXPIRED',
   },
+  otpRegenerateTooSoon: {
+    value: 'OTP_REGENERATE_TOO_SOON',
+  },
 };

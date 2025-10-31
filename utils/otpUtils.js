@@ -160,3 +160,12 @@ exports.verifyOTPs = async ({
     isOTPsVerified: true,
   };
 };
+
+module.exports.verifyRegenerateOtpTokenAllowed = ({decodedToken}) => {
+  const now = getCurrentTimeInSeconds();
+
+  const isOtpRegenerationAllowed =
+    now >= decodedToken.otpRegenerateAllowedAfter;
+
+  return {isOtpRegenerationAllowed};
+};
