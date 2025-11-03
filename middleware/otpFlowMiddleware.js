@@ -37,6 +37,7 @@ module.exports = async (req, res, next) => {
 
     if (!retrievedUser) throw UsersErrorsFactories.userNotFoundErr();
 
+    // Require both OTPs together; if either is missing, regenerate both
     if (!inputData.emailOtp || !inputData.phoneOtp) {
       const {
         plainOtpForEmail,
