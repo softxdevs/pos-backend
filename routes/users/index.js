@@ -9,6 +9,7 @@ const {
   validatorMiddleware,
   authMiddleware,
   aclAccessMiddleware,
+  otpFlowMiddleware,
 } = require('../../middleware');
 const {UsersModel} = require('../../models');
 const {usersSchema} = require('../../schemas');
@@ -42,7 +43,8 @@ router.post(
     validateFunction: usersSchema.validateLoginRequest,
     reqProperty: 'body',
   }),
-  catchAsync(UsersController.loginUser)
+  catchAsync(UsersController.loginUser),
+  otpFlowMiddleware
 );
 
 router.post(
