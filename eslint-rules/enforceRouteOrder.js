@@ -78,6 +78,24 @@ module.exports = {
       return routePath.includes('/:') || routePath.includes('*');
     }
 
+    // Safe trailing whitespace stripper to avoid any potential regex backtracking issues.
+    // Removes standard Unicode whitespace via trimEnd, then explicitly removes NBSP (\u00A0)
+    // and BOM/ZWNBSP (\uFEFF) from the end without using regex.
+    function stripTrailingWhitespaceSafe({text}) {
+      const s = String(text).trimEnd();
+      let end = s.length;
+      while (end > 0) {
+        const ch = s.charCodeAt(end - 1);
+        if (ch === 0x00a0 || ch === 0xfeff) {
+          end--;
+        } else {
+          break;
+        }
+      }
+
+      return end === s.length ? s : s.slice(0, end);
+    }
+
     return {
       VariableDeclarator(node) {
         if (isExpressRouterDeclaration({node}) && node.id && node.id.name) {
@@ -146,7 +164,9 @@ module.exports = {
           // Build replacement text with a single newline between each route statement (idempotent)
           const newBlock = sorted
             .map((r) =>
-              sourceCode.getText(r.node.parent).replace(/[\s\u00A0]+$/u, '')
+              stripTrailingWhitespaceSafe({
+                text: sourceCode.getText(r.node.parent),
+              })
             )
             .join('\n');
 
