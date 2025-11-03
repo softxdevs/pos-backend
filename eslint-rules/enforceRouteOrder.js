@@ -4,6 +4,8 @@
  * Ensures:
  * 1. Routes are grouped by HTTP method (GET, POST, PATCH, DELETE, etc.)
  * 2. Within each method group, static routes come BEFORE dynamic ones (/:param)
+ *    Note: We DO NOT enforce lexicographic order among static routes (or among dynamic ones).
+ *    The original relative order within static and within dynamic groups is preserved.
  *
  * Now includes autofix for misplaced HTTP methods.
  *
@@ -68,7 +70,12 @@ module.exports = {
     }
 
     function isDynamicRoute({routePath}) {
-      return typeof routePath === 'string' && routePath.includes('/:');
+      if (typeof routePath !== 'string') return false;
+
+      // Consider a route dynamic if it has param segments like ":id", wildcard "*",
+      // or express-style regex params like ":id(\\d+)".
+
+      return routePath.includes('/:') || routePath.includes('*');
     }
 
     return {
@@ -105,17 +112,23 @@ module.exports = {
         for (const [, routeStack] of routeStacksByRouter) {
           if (routeStack.length <= 1) continue;
 
-          // Sort criteria: method order asc, static before dynamic, then route path lexicographically
-          const sorted = routeStack.slice().sort((a, b) => {
-            if (a.methodOrder !== b.methodOrder) {
-              return a.methodOrder - b.methodOrder;
-            }
-            if (a.isDynamic !== b.isDynamic) {
-              return a.isDynamic ? 1 : -1; // static first
-            }
+          // Build desired order WITHOUT enforcing lexicographic sorting inside groups.
+          // For each method (in METHOD_ORDER), place all static routes first (preserving
+          // original order), then all dynamic routes (preserving their original order).
+          const byMethod = new Map();
+          for (const r of routeStack) {
+            if (!byMethod.has(r.method)) byMethod.set(r.method, []);
+            byMethod.get(r.method).push(r);
+          }
 
-            return a.route.localeCompare(b.route);
-          });
+          const sorted = [];
+          for (const method of METHOD_ORDER) {
+            const items = byMethod.get(method);
+            if (!items || items.length === 0) continue;
+            const staticOnes = items.filter((x) => !x.isDynamic);
+            const dynamicOnes = items.filter((x) => x.isDynamic);
+            sorted.push(...staticOnes, ...dynamicOnes);
+          }
 
           // Check if already in desired order
           let alreadySorted = true;
