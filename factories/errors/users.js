@@ -80,4 +80,20 @@ module.exports = class UsersErrorsFactories {
       },
     });
   }
+
+  static wrongCurrentPasswordErr() {
+    return new AppError({
+      message: 'Your current password is wrong',
+      statusCode: 400,
+      error: {type: USER_ERRORS_TYPES.wrongCurrentPasswordErr.value},
+    });
+  }
+
+  static emailAlreadyRegisteredErr() {
+    return new AppError({
+      message: 'Email already registered',
+      statusCode: 400,
+      error: {type: USER_ERRORS_TYPES.emailAlreadyRegistered.value},
+    });
+  }
 };

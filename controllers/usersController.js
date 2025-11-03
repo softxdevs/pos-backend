@@ -570,4 +570,72 @@ module.exports = class UsersController {
 
     next(UsersResponsesFactories.languageUpdatedSuccessfully());
   }
+
+  static async updateProfile(req, res, next) {
+    const loggedInUser = req.extra.jwtToken.user;
+    const data = req.body;
+
+    // Check if current password is provided
+    const hasCurrentPassword = Boolean(data.currentPassword);
+
+    // Check if the email is different from the current one
+    const isOldAndNewEmailsNotSame =
+      data.email && data.email.toLowerCase() !== loggedInUser.email;
+
+    const {
+      success: isSuccessful,
+      user: retrievedUser,
+      error: gettingUserErr,
+    } = await UsersServices.getUserById({
+      _id: loggedInUser._id,
+      options: {
+        fieldsInclusion: {
+          include: ['password'],
+        },
+      },
+    })({req});
+
+    if (!isSuccessful) throw gettingUserErr;
+
+    //Update the password
+    if (hasCurrentPassword) {
+      const {isPasswordVerified, error: verificationError} =
+        await UsersServices.verifyUserPassword({
+          inputPassword: data.currentPassword,
+          dbPassword: retrievedUser.password,
+        })({req});
+
+      if (verificationError) throw verificationError;
+
+      if (!isPasswordVerified)
+        throw UsersErrorsFactories.wrongCurrentPasswordErr();
+
+      data.password = data.newPassword;
+      data.currentPassword = undefined;
+    }
+
+    //Update the email
+    if (isOldAndNewEmailsNotSame) {
+      data.email = data.email.toLowerCase();
+
+      const {doc: duplicateUser, error: gettingUserErr} =
+        await GeneralServices.findOne({
+          query: {
+            $and: [{_id: {$ne: loggedInUser._id}}, {email: data.email}],
+          },
+          model: UsersModel,
+        })({req});
+
+      if (gettingUserErr) throw gettingUserErr;
+
+      if (duplicateUser) throw UsersErrorsFactories.emailAlreadyRegisteredErr();
+    }
+
+    Object.assign(retrievedUser, data);
+
+    // Save changes
+    await retrievedUser.save();
+
+    return next(UsersResponsesFactories.profileUpdatedSuccessfully());
+  }
 };

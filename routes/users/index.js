@@ -111,6 +111,17 @@ router.post(
 router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
 
 router.patch(
+  '/profile',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateProfileUpdateRequest,
+    reqProperty: 'body',
+  }),
+  otpFlowMiddleware,
+  catchAsync(UsersController.updateProfile)
+);
+
+router.patch(
   '/language',
   authMiddleware,
   validatorMiddleware({
