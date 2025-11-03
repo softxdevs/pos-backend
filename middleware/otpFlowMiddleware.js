@@ -69,7 +69,13 @@ module.exports = async (req, res, next) => {
       await retrievedUser.save();
 
       await actions.users.sendOtp.multiple({
-        user: retrievedUser,
+        user: {
+          ...(retrievedUser.toObject
+            ? retrievedUser.toObject()
+            : retrievedUser),
+          email: inputData?.email ?? retrievedUser.email,
+          phoneNo: inputData?.phone ?? retrievedUser.phoneNo,
+        },
         OTPs: {email: plainOtpForEmail, phone: plainOtpForPhone},
       });
 
