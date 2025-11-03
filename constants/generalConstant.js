@@ -19,3 +19,29 @@ module.exports.TIME_ZONES = {
 };
 module.exports.OTP_EXPIRE_TIME_IN_MINUTES = 5;
 module.exports.OTP_EXPIRE_TIME_IN_SECONDS = 300;
+module.exports.PLATFORMS = {
+  web: {
+    value: 'web',
+  },
+  mobile: {
+    value: 'mobile',
+  },
+};
+
+module.exports.SWAGGER_PLATFORM_HEADER_REF = {
+  $ref: '#/components/parameters/platformHeader',
+};
+
+module.exports.SWAGGER_SECURITY_SCHEMES = [{cookieAuth: []}, {bearerAuth: []}];
+
+module.exports.TOKEN_TYPES = {
+  loginReset: {
+    value: 'loginReset',
+  },
+  verification: {
+    value: 'verification',
+  },
+  invitation: {
+    value: 'invitation',
+  },
+};
