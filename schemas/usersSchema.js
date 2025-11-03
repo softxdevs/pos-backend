@@ -131,3 +131,40 @@ module.exports.validateLanguage = ({data}) => {
 
   return validatorUtils.validate({schema: languageSchema, data});
 };
+
+//Profile update
+module.exports.validateProfileUpdateRequest = ({data: user}) => {
+  const profileUpdateSchema = Yup.object().shape({
+    firstName: commonFieldsSchema.name({fieldName: 'First Name'}),
+    lastName: commonFieldsSchema.name({fieldName: 'Last Name'}),
+    email: commonFieldsSchema.email(),
+    phoneNo: commonFieldsSchema.phoneNo(),
+    currentPassword: Yup.string().nullable(),
+    newPassword: Yup.string()
+      .nullable()
+      .when('currentPassword', {
+        is: (val) => !!val, // If currentPassword is provided
+        then: (schema) =>
+          schema
+            .required('New password is required')
+            .min(
+              8,
+              'Must contain at least 8 characters and at least 1 uppercase letter'
+            )
+            .matches(
+              /[A-Z]/,
+              'Must contain at least 8 characters and at least 1 uppercase letter'
+            )
+            .notOneOf(
+              [Yup.ref('currentPassword')],
+              'New password must be different from current password'
+            ),
+        otherwise: (schema) => schema.notRequired().nullable(),
+      }),
+    token: Yup.string(),
+    emailOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
+    phoneOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
+  });
+
+  return validatorUtils.validate({schema: profileUpdateSchema, data: user});
+};

@@ -137,4 +137,14 @@ module.exports = class UsersResponsesFactories {
       },
     });
   }
+
+  static profileUpdatedSuccessfully() {
+    return new AppResponse({
+      message: 'Profile updated successfully',
+      statusCode: 200,
+      body: {
+        type: USER_SUCCESS_TYPES.profileUpdatedSuccessfully.value,
+      },
+    });
+  }
 };
