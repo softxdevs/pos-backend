@@ -8,6 +8,10 @@ const actions = require('../utils/actions');
 module.exports = async (req, res, next) => {
   try {
     const inputData = req.body;
+
+    if (!req.extra?.entities?.user?._id)
+      throw UsersErrorsFactories.userNotFoundErr();
+
     const userId = req.extra.entities.user._id;
 
     const {
