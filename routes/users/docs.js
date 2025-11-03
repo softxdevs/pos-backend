@@ -982,6 +982,179 @@ module.exports = {
       },
     },
   },
+  '/api/v1/users/profile': {
+    patch: {
+      tags: ['Users'],
+      summary: 'Update profile',
+      description:
+        'Allows a logged-in user to update their profile information. OTP verification required before saving changes.',
+      security: SWAGGER_SECURITY_SCHEMES,
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                token: {
+                  type: 'string',
+                  description: 'Token for verifying OTP-based requests',
+                  example: 'yourtoken123',
+                },
+                emailOtp: {
+                  type: 'string',
+                  description: 'OTP received on email (if required)',
+                  example: '111111',
+                },
+                phoneOtp: {
+                  type: 'string',
+                  description: 'OTP received on phone (if required)',
+                  example: '111111',
+                },
+                firstName: {
+                  type: 'string',
+                  description: "User's updated first name",
+                  example: 'Awais',
+                },
+                lastName: {
+                  type: 'string',
+                  description: "User's updated last name",
+                  example: 'Tahir',
+                },
+                email: {
+                  type: 'string',
+                  description: "User's updated email address",
+                  example: 'awais.tahir@desolint.com',
+                },
+                phoneNo: {
+                  type: 'string',
+                  description: "User's updated phone number",
+                  example: '+923001234567',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Profile updated successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    description:
+                      'A message describing the result of the operation',
+                    example: 'Profile updated successfully',
+                  },
+                  body: {
+                    type: 'object',
+                    description: 'The main content of the response',
+                    properties: {
+                      type: {
+                        type: 'string',
+                        description: 'Type of response',
+                        example: 'PROFILE_UPDATED_SUCCESSFULLY',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid input data',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 400,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Invalid input data',
+                  },
+                },
+              },
+            },
+          },
+        },
+        401: {
+          description: 'Unauthorized - Invalid or missing token',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 401,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Unauthorized - Invalid or missing token',
+                  },
+                },
+              },
+            },
+          },
+        },
+        403: {
+          description: 'Forbidden - OTP verification required or not completed',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 403,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'OTP verification required',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
   '/api/v1/users/language': {
     patch: {
       tags: ['Users'],

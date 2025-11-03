@@ -35,4 +35,7 @@ module.exports.USER_SUCCESS_TYPES = {
   otpResentSuccessfully: {
     value: 'OTP_RESENT_SUCCESSFULLY',
   },
+  profileUpdatedSuccessfully: {
+    value: 'PROFILE_UPDATED_SUCCESSFULLY',
+  },
 };
