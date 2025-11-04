@@ -333,8 +333,6 @@ module.exports = class UsersController {
 
     userToLogin.password = undefined;
 
-    req.extra.entities.user = userToLogin;
-
     req.extra.loginResponse = UsersResponsesFactories.userLoggedInSuccessfully({
       user: userUtils.sanitizeUser({user: userToLogin}),
     });
