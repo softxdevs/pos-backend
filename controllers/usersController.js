@@ -331,7 +331,6 @@ module.exports = class UsersController {
     if (!userToLogin.isVerified)
       throw UsersErrorsFactories.userNotVerifiedErr();
 
-    await userToLogin.save();
     userToLogin.password = undefined;
 
     req.extra.entities.user = userToLogin;
