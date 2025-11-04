@@ -336,7 +336,7 @@ module.exports = class UsersController {
 
     req.extra.entities.user = userToLogin;
 
-    req.extra.finalResponse = UsersResponsesFactories.userLoggedInSuccessfully({
+    req.extra.loginResponse = UsersResponsesFactories.userLoggedInSuccessfully({
       user: userUtils.sanitizeUser({user: userToLogin}),
     });
 

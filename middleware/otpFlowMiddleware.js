@@ -140,7 +140,7 @@ module.exports = async (req, res, next) => {
 
     req.extra.entities.user = retrievedUser;
 
-    if (req?.extra?.finalResponse) return next(req.extra.finalResponse);
+    if (req?.extra?.loginResponse) return next(req.extra.loginResponse);
 
     next();
   } catch (err) {
