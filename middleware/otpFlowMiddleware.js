@@ -88,6 +88,8 @@ module.exports = async (req, res, next) => {
         isRegenerateAllowTimeNeeded: true,
       });
 
+      req.extra.entities.user = undefined;
+
       return next(
         UsersResponsesFactories.otpRequired({
           token,
