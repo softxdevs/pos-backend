@@ -635,6 +635,8 @@ module.exports = {
       tags: ['Users'],
       summary: 'Regenerate OTP',
       description: 'Regenerates the OTP for the user',
+      security: SWAGGER_SECURITY_SCHEMES,
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
