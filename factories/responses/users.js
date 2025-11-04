@@ -8,6 +8,7 @@ const prepareUserResponse = ({user}) => {
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
+    phoneNo: user.phoneNo,
     language: user?.language,
     currentActiveOrganization: user.currentActiveOrganization,
   };
