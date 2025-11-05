@@ -127,28 +127,3 @@ module.exports.getValuesFromObj = ({obj = {}, key = 'value'}) => {
 module.exports.convertSecondsToMinutes = ({seconds}) => {
   return Math.floor(seconds / 60);
 };
-
-/**
- * Extracts specific property values from an object of objects.
- *
- * @param {Object} params
- * @param {Object} params.obj - The source object.
- * @param {string} [params.key='value'] - The key to extract from each inner object.
- *
- * @returns {any[]} An array of extracted values.
- *
- * @example
- * const USER_ROLES = {
- *   admin: { value: 'admin', access: { dashboard: true } },
- *   user: { value: 'user', access: { dashboard: false } },
- * };
- *
- * getValuesFromObj({ obj: USER_ROLES });
- * // => ['admin', 'user']
- *
- * getValuesFromObj({ obj: USER_ROLES, key: 'access' });
- * // => [{ dashboard: true }, { dashboard: false }]
- */
-module.exports.getValuesFromObj = ({obj = {}, key = 'value'}) => {
-  return Object.values(obj).map((item) => item?.[key]);
-};
