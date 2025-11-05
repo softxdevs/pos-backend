@@ -431,7 +431,6 @@ module.exports = {
             'application/json': {
               schema: {
                 type: 'object',
-
                 properties: {
                   statusCode: {
                     type: 'integer',
