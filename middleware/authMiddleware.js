@@ -1,6 +1,5 @@
 const {GeneralErrorsFactories} = require('../factories');
 const UsersServices = require('../services/usersServices');
-
 const {extractTokenFromReqBasedOnPlatform} = require('../utils/extraReqUtils');
 const jwtUtils = require('../utils/jwtUtils');
 
