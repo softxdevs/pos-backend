@@ -42,7 +42,7 @@
     "socket.io": "^4.8.1",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
-    "twilio": "^5.10.3",
+    "twilio": "^5.10.4",
     "winston": "^3.18.3",
     "winston-transport-sentry-node": "^3.0.0",
     "yup": "^1.7.1"

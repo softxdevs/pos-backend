@@ -12,6 +12,8 @@ const commonSchema = () => ({
         `${fieldName} is not valid`
       ),
 
+  phoneNo: () => Yup.string(),
+
   // 🔑 Password With Validation . This is only used for user creation (sign up) and update (change) password
   passwordWithValidation: () =>
     Yup.string()

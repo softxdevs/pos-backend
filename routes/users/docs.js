@@ -173,6 +173,21 @@ module.exports = {
             schema: {
               type: 'object',
               properties: {
+                token: {
+                  type: 'string',
+                  description: "User's login token",
+                  example: 'yourtoken123',
+                },
+                emailOTP: {
+                  type: 'string',
+                  description: "User's email OTP",
+                  example: '11111111',
+                },
+                phoneOtp: {
+                  type: 'string',
+                  description: "User's phone OTP",
+                  example: '11111111',
+                },
                 email: {
                   type: 'string',
                   description: "User's email",
@@ -184,6 +199,7 @@ module.exports = {
                   example: 'yourpassword123',
                 },
               },
+              required: ['email', 'password'],
             },
           },
         },
@@ -379,6 +395,11 @@ module.exports = {
                   type: 'string',
                   description: "User's email",
                   example: 'awais.tahir@desolint.com',
+                },
+                phoneNo: {
+                  type: 'string',
+                  description: "User's phone number",
+                  example: '123-456-7890',
                 },
                 password: {
                   type: 'string',

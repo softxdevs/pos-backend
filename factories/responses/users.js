@@ -114,4 +114,16 @@ module.exports = class UsersResponsesFactories {
       body: {type: USER_SUCCESS_TYPES.languageUpdatedSuccessfully.value},
     });
   }
+
+  static otpRequired({token, OTPsRequired}) {
+    return new AppResponse({
+      message: 'OTP required',
+      statusCode: 200,
+      body: {
+        token,
+        OTPsRequired,
+        type: USER_SUCCESS_TYPES.otpRequired.value,
+      },
+    });
+  }
 };
