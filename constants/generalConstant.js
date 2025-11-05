@@ -37,3 +37,4 @@ module.exports.TOKEN_TYPES = {
     value: 'invitation',
   },
 };
+module.exports.OTP_EXPIRE_TIME_IN_MINUTES = 5;
