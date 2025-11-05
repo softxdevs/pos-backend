@@ -335,6 +335,8 @@ module.exports = class UsersController {
 
     req.extra.entities.user = userToLogin;
 
+    // TODO: This is temporary implementation until the whole response flows move from doing next(response) that is actually understood as error, and will be streamlined while fixing all the other affected controllers and middlewares This is temporary implementation until the whole response flows move from doing next(response) that is actually understood as error, and will be streamlined while fixing all the other affected controllers and middlewares
+
     req.extra.loginResponse = UsersResponsesFactories.userLoggedInSuccessfully({
       user: userUtils.sanitizeUser({user: userToLogin}),
     });
