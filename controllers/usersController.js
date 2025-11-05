@@ -578,10 +578,6 @@ module.exports = class UsersController {
     // Check if current password is provided
     const hasCurrentPassword = Boolean(data.currentPassword);
 
-    // Check if the email is different from the current one
-    const isOldAndNewEmailsNotSame =
-      data.email && data.email.toLowerCase() !== loggedInUser.email;
-
     const {
       success: isSuccessful,
       user: retrievedUser,
@@ -614,27 +610,16 @@ module.exports = class UsersController {
       data.currentPassword = undefined;
     }
 
-    //Update the email
-    if (isOldAndNewEmailsNotSame) {
-      data.email = data.email.toLowerCase();
-
-      const {doc: duplicateUser, error: gettingUserErr} =
-        await GeneralServices.findOne({
-          query: {
-            $and: [{_id: {$ne: loggedInUser._id}}, {email: data.email}],
-          },
-          model: UsersModel,
-        })({req});
-
-      if (gettingUserErr) throw gettingUserErr;
-
-      if (duplicateUser) throw UsersErrorsFactories.emailAlreadyRegisteredErr();
+    const {error: updatingUserErr} = await GeneralServices.findByIdAndUpdate({
+      model: UsersModel,
+      _id: loggedInUser._id,
+      data,
+    })({req});
+    if (isDocumentDuplicationError({error: updatingUserErr})) {
+      throw UsersErrorsFactories.userAlreadyRegisteredErr();
     }
 
-    Object.assign(retrievedUser, data);
-
-    // Save changes
-    await retrievedUser.save();
+    if (updatingUserErr) throw updatingUserErr;
 
     return next(UsersResponsesFactories.profileUpdatedSuccessfully());
   }

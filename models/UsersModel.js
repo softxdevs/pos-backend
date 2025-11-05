@@ -128,7 +128,10 @@ usersSchema.plugin(showFieldsPlugin, {
 // Example:
 // unique: [{ fields: ['email'], scopedTo: ['orgId'], options: { sparse: true } }]
 usersSchema.plugin(softDeleteWithIndexesPlugin, {
-  unique: [{fields: ['email'], scopedTo: ['organizations.organizationId']}],
+  unique: [
+    {fields: ['email'], scopedTo: ['organizations.organizationId']},
+    {fields: ['phoneNo'], scopedTo: ['organizations.organizationId']},
+  ],
 });
 
 // This plugin will hash the password before saving the user
