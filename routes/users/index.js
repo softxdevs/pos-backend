@@ -76,6 +76,15 @@ router.post(
 );
 
 router.post(
+  '/otp/regenerate',
+  validatorMiddleware({
+    validateFunction: usersSchema.validateRegenerateOtpRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.regenerateOtp)
+);
+
+router.post(
   '/signup',
   validatorMiddleware({
     validateFunction: usersSchema.validateCreateRequest,
