@@ -72,3 +72,35 @@ module.exports.getToken = ({cookieStr}) => {
 
   return cookies[getTokenHeaderName()];
 };
+
+/**
+ * Centralized user token generator.
+ * @param {Object} params
+ * @param {Object} params.user - The user mongoose document instance
+ * @param {'loginReset'|'verification'|'invitation'} params.type - Token type key in user.secretKeys
+ * @param {Object} [params.payload] - Optional custom payload
+ * @returns {String} token
+ */
+module.exports.generateUserToken = ({user, type, payload}) => {
+  // Define expiry mapping
+  const expiryMap = {
+    loginReset: generalConstant.passwordResetTokenExpiry,
+    verification: generalConstant.accountVerificationTokenExpiry,
+    invitation: generalConstant.userInvitationTokenExpiry,
+  };
+
+  const expiry = expiryMap[type];
+
+  const tokenPayload = payload || {_id: user._id, email: user.email};
+
+  const {token, secretKey} = this.generateToken({
+    payload: tokenPayload,
+    expiry,
+    isRandomSecretKeyNeeded: true,
+  });
+
+  // Store the generated secret key
+  user.secretKeys[type] = secretKey;
+
+  return token;
+};

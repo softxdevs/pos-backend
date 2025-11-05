@@ -18,3 +18,15 @@ module.exports.TIME_ZONES = {
     value: 'utc',
   },
 };
+
+module.exports.TOKEN_TYPES = {
+  loginReset: {
+    value: 'loginReset',
+  },
+  verification: {
+    value: 'verification',
+  },
+  invitation: {
+    value: 'invitation',
+  },
+};
