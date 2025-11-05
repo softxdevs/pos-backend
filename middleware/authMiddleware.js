@@ -1,5 +1,6 @@
 const {GeneralErrorsFactories} = require('../factories');
 const UsersServices = require('../services/usersServices');
+
 const {extractTokenFromReqBasedOnPlatform} = require('../utils/extraReqUtils');
 const jwtUtils = require('../utils/jwtUtils');
 
@@ -7,7 +8,6 @@ module.exports = async (req, res, next) => {
   try {
     // 1. Extract token (header for mobile, cookie for web)
     const token = extractTokenFromReqBasedOnPlatform({req});
-
     if (!token) throw GeneralErrorsFactories.invalidTokenErr();
 
     // 2. Decode token to get user ID
