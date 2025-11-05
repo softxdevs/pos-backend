@@ -8,6 +8,7 @@ const prepareUserResponse = ({user}) => {
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
+    phoneNo: user.phoneNo,
     language: user?.language,
     currentActiveOrganization: user.currentActiveOrganization,
   };
@@ -134,6 +135,16 @@ module.exports = class UsersResponsesFactories {
       body: {
         token,
         type: USER_SUCCESS_TYPES.otpResentSuccessfully.value,
+      },
+    });
+  }
+
+  static profileUpdatedSuccessfully() {
+    return new AppResponse({
+      message: 'Profile updated successfully',
+      statusCode: 200,
+      body: {
+        type: USER_SUCCESS_TYPES.profileUpdatedSuccessfully.value,
       },
     });
   }

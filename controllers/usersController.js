@@ -2,7 +2,7 @@ const config = require('config');
 const mongoose = require('mongoose');
 
 const {usersConstants, accessConstants} = require('../constants');
-const {secretKeyLength, TOKEN_TYPES} = require('../constants/generalConstant');
+const {TOKEN_TYPES} = require('../constants/generalConstant');
 
 const {
   UsersErrorsFactories,
@@ -18,7 +18,6 @@ const {
   getLocaleFromCookie,
   isDocumentDuplicationError,
   isEnvProd,
-  generateRandomString,
   userUtils,
   otpUtils,
 } = require('../utils');
@@ -332,110 +331,17 @@ module.exports = class UsersController {
     if (!userToLogin.isVerified)
       throw UsersErrorsFactories.userNotVerifiedErr();
 
-    if (!inputData.emailOtp || !inputData.phoneOtp) {
-      const {
-        plainOtpForEmail,
-        otpJwtTokenForEmail,
-        plainOtpForPhone,
-        otpJwtTokenForPhone,
-        dbSecretKey,
-      } = await otpUtils.createOTPs({
-        neededOTPs: {
-          email: true,
-          phone: true,
-        },
-      });
-
-      userToLogin.OTPs = {
-        ...userToLogin.OTPs,
-        email: otpJwtTokenForEmail,
-        phone: otpJwtTokenForPhone,
-      };
-
-      userToLogin.secretKeys = {
-        ...userToLogin.secretKeys,
-        auth:
-          userToLogin.secretKeys?.auth ??
-          generateRandomString({
-            length: secretKeyLength,
-          }),
-        otp: dbSecretKey,
-      };
-
-      await userToLogin.save();
-
-      await actions.users.sendOtp.multiple({
-        user: userToLogin,
-        OTPs: {email: plainOtpForEmail, phone: plainOtpForPhone},
-      });
-
-      const {token} = otpUtils.generateOtpJwtToken({
-        payload: {
-          _id: userToLogin._id,
-          isOtpForEmail: true,
-          isOtpForPhone: true,
-        },
-        isRegenerateAllowTimeNeeded: true,
-      });
-
-      return next(
-        UsersResponsesFactories.otpRequired({
-          token,
-          OTPsRequired: {
-            email: true,
-            phone: true,
-          },
-        })
-      );
-    }
-
-    if (!inputData.token) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
-
-    const decodedInputToken = jwtUtils.verifyToken({
-      token: inputData.token,
-    });
-
-    if (!decodedInputToken) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
-
-    const {
-      error: OTPsVerificationErr,
-      isOTPsInvalidOrExpired,
-      isOTPsVerified,
-    } = await otpUtils.verifyOTPs({
-      OTPs: userToLogin.OTPs,
-      secretKeys: userToLogin.secretKeys,
-      neededVerificationForOTPs: {
-        email: true,
-        phone: true,
-      },
-      inputData,
-    });
-
-    if (OTPsVerificationErr) throw OTPsVerificationErr;
-
-    if (isOTPsInvalidOrExpired || !isOTPsVerified)
-      return next(UsersErrorsFactories.otpInvalidOrExpiredErr());
-
-    userToLogin.OTPs = undefined;
-
-    userToLogin.secretKeys = {
-      ...userToLogin.secretKeys,
-      auth:
-        userToLogin.secretKeys?.auth ??
-        generateRandomString({length: secretKeyLength}),
-      otp: undefined,
-    };
-
-    await userToLogin.save();
     userToLogin.password = undefined;
 
     req.extra.entities.user = userToLogin;
 
-    return next(
-      UsersResponsesFactories.userLoggedInSuccessfully({
-        user: userUtils.sanitizeUser({user: userToLogin}),
-      })
-    );
+    // TODO: This is temporary implementation until the whole response flows move from doing next(response) that is actually understood as error, and will be streamlined while fixing all the other affected controllers and middlewares This is temporary implementation until the whole response flows move from doing next(response) that is actually understood as error, and will be streamlined while fixing all the other affected controllers and middlewares
+
+    req.extra.loginResponse = UsersResponsesFactories.userLoggedInSuccessfully({
+      user: userUtils.sanitizeUser({user: userToLogin}),
+    });
+
+    next();
   }
 
   static async regenerateOtp(req, res, next) {
@@ -663,5 +569,73 @@ module.exports = class UsersController {
     if (!success) throw error;
 
     next(UsersResponsesFactories.languageUpdatedSuccessfully());
+  }
+
+  static async updateProfile(req, res, next) {
+    const loggedInUser = req.extra.jwtToken.user;
+    const data = req.body;
+
+    // Check if current password is provided
+    const hasCurrentPassword = Boolean(data.currentPassword);
+
+    // Check if the email is different from the current one
+    const isOldAndNewEmailsNotSame =
+      data.email && data.email.toLowerCase() !== loggedInUser.email;
+
+    const {
+      success: isSuccessful,
+      user: retrievedUser,
+      error: gettingUserErr,
+    } = await UsersServices.getUserById({
+      _id: loggedInUser._id,
+      options: {
+        fieldsInclusion: {
+          include: ['password'],
+        },
+      },
+    })({req});
+
+    if (!isSuccessful) throw gettingUserErr;
+
+    //Update the password
+    if (hasCurrentPassword) {
+      const {isPasswordVerified, error: verificationError} =
+        await UsersServices.verifyUserPassword({
+          inputPassword: data.currentPassword,
+          dbPassword: retrievedUser.password,
+        })({req});
+
+      if (verificationError) throw verificationError;
+
+      if (!isPasswordVerified)
+        throw UsersErrorsFactories.wrongCurrentPasswordErr();
+
+      data.password = data.newPassword;
+      data.currentPassword = undefined;
+    }
+
+    //Update the email
+    if (isOldAndNewEmailsNotSame) {
+      data.email = data.email.toLowerCase();
+
+      const {doc: duplicateUser, error: gettingUserErr} =
+        await GeneralServices.findOne({
+          query: {
+            $and: [{_id: {$ne: loggedInUser._id}}, {email: data.email}],
+          },
+          model: UsersModel,
+        })({req});
+
+      if (gettingUserErr) throw gettingUserErr;
+
+      if (duplicateUser) throw UsersErrorsFactories.emailAlreadyRegisteredErr();
+    }
+
+    Object.assign(retrievedUser, data);
+
+    // Save changes
+    await retrievedUser.save();
+
+    return next(UsersResponsesFactories.profileUpdatedSuccessfully());
   }
 };

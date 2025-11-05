@@ -9,6 +9,7 @@ const {
   validatorMiddleware,
   authMiddleware,
   aclAccessMiddleware,
+  otpFlowMiddleware,
 } = require('../../middleware');
 const {UsersModel} = require('../../models');
 const {usersSchema} = require('../../schemas');
@@ -42,11 +43,22 @@ router.post(
     validateFunction: usersSchema.validateLoginRequest,
     reqProperty: 'body',
   }),
-  catchAsync(UsersController.loginUser)
+  catchAsync(UsersController.loginUser),
+  otpFlowMiddleware
 );
 
 router.post(
   '/otp/regenerate/public',
+  validatorMiddleware({
+    validateFunction: usersSchema.validateRegenerateOtpRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.regenerateOtp)
+);
+
+router.post(
+  '/otp/regenerate/private',
+  authMiddleware,
   validatorMiddleware({
     validateFunction: usersSchema.validateRegenerateOtpRequest,
     reqProperty: 'body',
@@ -107,6 +119,17 @@ router.post(
 );
 
 router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
+
+router.patch(
+  '/profile',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateProfileUpdateRequest,
+    reqProperty: 'body',
+  }),
+  otpFlowMiddleware,
+  catchAsync(UsersController.updateProfile)
+);
 
 router.patch(
   '/language',
