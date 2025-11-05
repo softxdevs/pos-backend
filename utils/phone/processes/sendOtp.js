@@ -7,11 +7,14 @@ const {
 } = require('../../../constants/generalConstant');
 const {convertSecondsToMinutes} = require('../../general');
 
-module.exports = async ({userName, userPhoneNo, otp}) => {
-  const to = userPhoneNo;
+module.exports = async ({user, otp}) => {
+  const {phoneNo, firstName, lastName} = user;
+  const name = `${firstName} ${lastName}`;
+
+  const to = phoneNo;
   const from = config.get('twilioPhoneNumber');
 
-  const body = `Hello ${userName}, your login OTP is >>> ${otp} <<<. It will expire in ${convertSecondsToMinutes({seconds: OTP_EXPIRE_TIME_IN_SECONDS})} minutes.`;
+  const body = `Hello ${name}, your login OTP is >>> ${otp} <<<. It will expire in ${convertSecondsToMinutes({seconds: OTP_EXPIRE_TIME_IN_SECONDS})} minutes.`;
 
   await sendSms({to, from, body});
 };
