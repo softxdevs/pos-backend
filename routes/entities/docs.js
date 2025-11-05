@@ -1,13 +1,11 @@
-const {
-  SWAGGER_PLATFORM_HEADER_REF,
-} = require('../../constants/generalConstant');
+const {createSwaggerDocs} = require('../../utils/swaggerUtils');
 
 module.exports = {
   '/api/v1/entities': {
-    patch: {
+    patch: createSwaggerDocs({
       tags: ['Entities'],
+      summary: 'Bulk update entities',
       description: 'Updates multiple entities at once by their IDs',
-      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
@@ -126,10 +124,11 @@ module.exports = {
           },
         },
       },
-    },
+    }),
 
-    delete: {
+    delete: createSwaggerDocs({
       tags: ['Entities'],
+      summary: 'Bulk delete entities',
       description: 'Deletes multiple entities by their IDs',
       requestBody: {
         required: true,
@@ -229,6 +228,6 @@ module.exports = {
           },
         },
       },
-    },
+    }),
   },
 };

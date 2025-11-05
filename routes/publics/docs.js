@@ -1,15 +1,13 @@
-const {
-  SWAGGER_PLATFORM_HEADER_REF,
-} = require('../../constants/generalConstant');
+const {createSwaggerDocs} = require('../../utils/swaggerUtils');
 
 module.exports = {
   '/api/v1/public/sample': {
-    post: {
+    post: createSwaggerDocs({
       tags: ['Public'],
       summary: 'Public sample endpoint',
       description:
         'A simple public sample endpoint with access middleware applied',
-      parameters: [SWAGGER_PLATFORM_HEADER_REF],
+      isAuthorizedEndpoint: false,
       requestBody: {
         required: false,
       },
@@ -71,6 +69,6 @@ module.exports = {
           },
         },
       },
-    },
+    }),
   },
 };

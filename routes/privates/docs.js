@@ -1,13 +1,11 @@
-const {
-  SWAGGER_PLATFORM_HEADER_REF,
-} = require('../../constants/generalConstant');
+const {createSwaggerDocs} = require('../../utils/swaggerUtils');
 
 module.exports = {
   '/api/v1/private/sample': {
-    post: {
+    post: createSwaggerDocs({
       tags: ['Private'],
+      summary: 'Private sample endpoint',
       description: 'A private sample endpoint that requires access control',
-      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       responses: {
         200: {
           description: 'Private sample response',
@@ -71,6 +69,6 @@ module.exports = {
           },
         },
       },
-    },
+    }),
   },
 };
