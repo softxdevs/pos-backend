@@ -488,6 +488,149 @@ module.exports = {
       },
     },
   },
+  '/api/v1/users/otp/regenerate/private': {
+    post: {
+      tags: ['Users'],
+      summary: 'Regenerate OTP',
+      description: 'Regenerates the OTP for the user',
+      security: SWAGGER_SECURITY_SCHEMES,
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                token: {
+                  type: 'string',
+                  description: "User's login token",
+                  example: 'yourtoken123',
+                },
+              },
+              required: ['token'],
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'OTP regenerated successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  message: {
+                    type: 'string',
+                    description:
+                      'A message describing the result of the operation',
+                    example: 'OTP regenerated successfully',
+                  },
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 200,
+                  },
+                  body: {
+                    type: 'object',
+                    description: 'The main content of the response',
+                    properties: {
+                      type: {
+                        type: 'string',
+                        description: 'Type of response',
+                        example: 'OTP_RESENT_SUCCESSFULLY',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid or malformed token',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 400,
+                  },
+                },
+              },
+            },
+          },
+        },
+        401: {
+          description: 'Unauthorized - User not logged in or invalid session',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 401,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'User not logged in',
+                  },
+                },
+              },
+            },
+          },
+        },
+        403: {
+          description: 'Forbidden - OTP regeneration attempted too soon',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 403,
+                  },
+                  message: {
+                    example: 'Please wait before requesting another OTP',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    description: 'Error message',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
   '/api/v1/users/signup': {
     post: {
       tags: ['Users'],
