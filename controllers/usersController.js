@@ -135,7 +135,7 @@ module.exports = class UsersController {
 
       await session.commitTransaction();
 
-      next(UsersResponsesFactories.userRegisteredSuccessfully());
+      return UsersResponsesFactories.userRegisteredSuccessfully();
     } catch (error) {
       if (session) await session.abortTransaction();
       throw error;
@@ -232,7 +232,7 @@ module.exports = class UsersController {
 
       await session.commitTransaction(); // Commit the transaction
 
-      return next(UsersResponsesFactories.userInvitedSuccessfully());
+      return UsersResponsesFactories.userInvitedSuccessfully();
     } catch (error) {
       if (session) await session.abortTransaction(); // Rollback the transaction on error
 
@@ -261,7 +261,7 @@ module.exports = class UsersController {
 
     await user.save();
 
-    return next(UsersResponsesFactories.userVerifiedSuccessfully());
+    return UsersResponsesFactories.userVerifiedSuccessfully();
   }
 
   static async getLoggedInUserInformation(req, res, next) {
@@ -283,11 +283,9 @@ module.exports = class UsersController {
     // to correctly compute currentActiveOrganization
     req.extra.entities.user = user;
 
-    return next(
-      UsersResponsesFactories.singleUserInfoRetrievedRes({
-        user: userUtils.sanitizeUser({user: user}),
-      })
-    );
+    return UsersResponsesFactories.singleUserInfoRetrievedRes({
+      user: userUtils.sanitizeUser({user: user}),
+    });
   }
 
   static async loginUser(req, res, next) {
@@ -335,13 +333,9 @@ module.exports = class UsersController {
 
     req.extra.entities.user = userToLogin;
 
-    // TODO: This is temporary implementation until the whole response flows move from doing next(response) that is actually understood as error, and will be streamlined while fixing all the other affected controllers and middlewares This is temporary implementation until the whole response flows move from doing next(response) that is actually understood as error, and will be streamlined while fixing all the other affected controllers and middlewares
-
-    req.extra.loginResponse = UsersResponsesFactories.userLoggedInSuccessfully({
+    return UsersResponsesFactories.userLoggedInSuccessfully({
       user: userUtils.sanitizeUser({user: userToLogin}),
     });
-
-    next();
   }
 
   static async regenerateOtp(req, res, next) {
@@ -420,11 +414,9 @@ module.exports = class UsersController {
       isRegenerateAllowTimeNeeded: true,
     });
 
-    return next(
-      UsersResponsesFactories.otpResentSuccessfully({
-        token,
-      })
-    );
+    return UsersResponsesFactories.otpResentSuccessfully({
+      token,
+    });
   }
 
   static async forgetPassword(req, res, next) {
@@ -435,9 +427,7 @@ module.exports = class UsersController {
     if (!success) throw error;
 
     if (!user)
-      return next(
-        UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully()
-      );
+      return UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully();
 
     const resetToken = user.generateToken({type: TOKEN_TYPES.loginReset.value});
     await user.save();
@@ -448,7 +438,7 @@ module.exports = class UsersController {
       locale: getLocaleFromCookie({req}),
     });
 
-    next(UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully());
+    return UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully();
   }
 
   static async resetPassword(req, res, next) {
@@ -475,7 +465,7 @@ module.exports = class UsersController {
 
     if (!isDocumentUpdated) throw UsersErrorsFactories.loginResetTokenUserErr();
 
-    next(UsersResponsesFactories.passwordResetSuccessfully());
+    return UsersResponsesFactories.passwordResetSuccessfully();
   }
 
   static async logout(req, res, next) {
@@ -488,7 +478,7 @@ module.exports = class UsersController {
       ...(isEnvProd && {domain: cookieDomain}),
     });
 
-    next(UsersResponsesFactories.logoutSuccessfully());
+    return UsersResponsesFactories.logoutSuccessfully();
   }
 
   static async verifyUser(req, res, next) {
@@ -510,7 +500,7 @@ module.exports = class UsersController {
     if (verificationError) throw verificationError;
 
     if (isDocumentUpdated)
-      return next(UsersResponsesFactories.userVerifiedSuccessfully());
+      return UsersResponsesFactories.userVerifiedSuccessfully();
   }
 
   static async regenerateVerifyToken(req, res, next) {
@@ -534,7 +524,7 @@ module.exports = class UsersController {
 
     await actions.users.verifyUser({user, token: generatedToken});
 
-    next(UsersResponsesFactories.resendVerificationEmail());
+    return UsersResponsesFactories.resendVerificationEmail();
   }
 
   static async deleteUser(req, res, next) {
@@ -547,12 +537,10 @@ module.exports = class UsersController {
     })({req});
     if (error) throw error;
     if (doc)
-      next(
-        GeneralResponsesFactories.dataDeletedSuccessfully({
-          data: doc,
-          key: 'user',
-        })
-      );
+      return GeneralResponsesFactories.dataDeletedSuccessfully({
+        data: doc,
+        key: 'user',
+      });
     else throw UsersErrorsFactories.userNotFoundErr();
   }
 
@@ -568,7 +556,7 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    next(UsersResponsesFactories.languageUpdatedSuccessfully());
+    return UsersResponsesFactories.languageUpdatedSuccessfully();
   }
 
   static async updateProfile(req, res, next) {
@@ -621,6 +609,6 @@ module.exports = class UsersController {
 
     if (updatingUserErr) throw updatingUserErr;
 
-    return next(UsersResponsesFactories.profileUpdatedSuccessfully());
+    return UsersResponsesFactories.profileUpdatedSuccessfully();
   }
 };

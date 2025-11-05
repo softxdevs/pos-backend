@@ -2,35 +2,39 @@ const {secretKeyLength} = require('../constants/generalConstant');
 const {UsersResponsesFactories, UsersErrorsFactories} = require('../factories');
 const UsersServices = require('../services/usersServices');
 
-const {otpUtils, generateRandomString, jwtUtils} = require('../utils');
+const {
+  otpUtils,
+  generateRandomString,
+  jwtUtils,
+  checkErrorType,
+} = require('../utils');
 const actions = require('../utils/actions');
 
 module.exports = async (req, res, next) => {
   try {
+    const data = req?.extra?.appResponse;
+
+    if (data) {
+      const {isAppError, isError} = checkErrorType({error: data});
+
+      if (isError || isAppError) return next();
+    }
+
     const inputData = req.body;
-
-    if (!req.extra?.entities?.user?._id)
-      throw UsersErrorsFactories.userNotFoundErr();
-
-    const userId = req.extra.entities.user._id;
 
     const {
       success: isSuccessful,
       user: retrievedUser,
       error,
-    } = await UsersServices.getUserById({
-      _id: userId,
-      options: {
-        fieldsInclusion: {
-          include: [
-            'organizations',
-            'secretKeys.auth',
-            'secretKeys.otp',
-            'OTPs.email',
-            'OTPs.phone',
-          ],
-        },
-      },
+    } = await UsersServices.getUserByEmail({
+      email: inputData.email,
+      optionsInclude: [
+        'organizations',
+        'secretKeys.auth',
+        'secretKeys.otp',
+        'OTPs.email',
+        'OTPs.phone',
+      ],
     })({req});
 
     if (!isSuccessful) throw error;
@@ -90,15 +94,15 @@ module.exports = async (req, res, next) => {
 
       req.extra.entities.user = undefined;
 
-      return next(
-        UsersResponsesFactories.otpRequired({
-          token,
-          OTPsRequired: {
-            email: true,
-            phone: true,
-          },
-        })
-      );
+      req.extra.appResponse = UsersResponsesFactories.otpRequired({
+        token,
+        OTPsRequired: {
+          email: true,
+          phone: true,
+        },
+      });
+
+      return next();
     }
 
     if (!inputData.token) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
@@ -126,7 +130,7 @@ module.exports = async (req, res, next) => {
     if (OTPsVerificationErr) throw OTPsVerificationErr;
 
     if (isOTPsInvalidOrExpired || !isOTPsVerified)
-      return next(UsersErrorsFactories.otpInvalidOrExpiredErr());
+      throw UsersErrorsFactories.otpInvalidOrExpiredErr();
 
     retrievedUser.OTPs = undefined;
 
@@ -142,10 +146,9 @@ module.exports = async (req, res, next) => {
 
     req.extra.entities.user = retrievedUser;
 
-    if (req?.extra?.loginResponse) return next(req.extra.loginResponse);
-
     next();
   } catch (err) {
-    throw next(err);
+    req.extra.appResponse = err;
+    next();
   }
 };

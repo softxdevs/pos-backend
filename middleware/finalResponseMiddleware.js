@@ -1,4 +1,6 @@
-module.exports = (data, req, res, next) => {
+module.exports = (req, res, next) => {
+  const data = req.extra.appResponse;
+
   const header = {
     'Content-Type': 'application/json',
   };

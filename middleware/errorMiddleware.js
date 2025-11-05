@@ -3,10 +3,12 @@ const logger = require('./loggerMiddleware');
 const {GeneralErrorsFactories} = require('../factories');
 const {checkErrorType} = require('../utils/general');
 
-module.exports = (data, req, res, next) => {
+module.exports = (req, res, next) => {
+  let data = req.extra.appResponse;
+
   const {isAppError, isError} = checkErrorType({error: data});
 
-  if (!isAppError && !isError) return next(data);
+  if (!isAppError && !isError) return next();
 
   logger.error(data);
 
@@ -24,5 +26,7 @@ module.exports = (data, req, res, next) => {
     error: data.internalErr?.type ? data.internalErr : undefined,
   };
 
-  return next(errData);
+  req.extra.appResponse = errData;
+
+  return next();
 };

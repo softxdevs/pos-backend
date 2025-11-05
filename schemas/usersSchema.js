@@ -135,8 +135,8 @@ module.exports.validateLanguage = ({data}) => {
 //Profile update
 module.exports.validateProfileUpdateRequest = ({data: user}) => {
   const profileUpdateSchema = Yup.object().shape({
-    firstName: commonFieldsSchema.name({fieldName: 'First Name'}),
-    lastName: commonFieldsSchema.name({fieldName: 'Last Name'}),
+    firstName: Yup.string().nullable(),
+    lastName: Yup.string().nullable(),
     email: commonFieldsSchema.email(),
     phoneNo: commonFieldsSchema.phoneNo(),
     currentPassword: Yup.string().nullable(),

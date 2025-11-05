@@ -19,9 +19,11 @@ module.exports =
     if (!success) return res.status(500).send(error);
 
     if (validationResult?.errors) {
-      throw GeneralErrorsFactories.badRequestErr({
+      req.extra.appResponse = GeneralErrorsFactories.badRequestErr({
         customMessage: validationResult.errors,
       });
+
+      throw req.extra.appResponse;
     }
 
     // Replace the original request property with the validated parameters

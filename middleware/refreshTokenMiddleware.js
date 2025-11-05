@@ -9,14 +9,16 @@ const {getCookieDomain} = require('../utils/urlUtils');
 
 const BASE_URL = config.get('frontendURL');
 
-module.exports = (data, req, res, next) => {
+module.exports = (req, res, next) => {
+  const data = req.extra.appResponse;
+
   const {isAppError, isError} = checkErrorType({error: data});
 
-  if (isError || isAppError) return next(data);
+  if (isError || isAppError) return next();
 
   const {user, dbSecretKey} = extraReqUtils.extractReqData({req});
 
-  if (!user) return next(data);
+  if (!user) return next();
 
   const jwtTokenPayload = extraReqUtils.generateJWTTokenPayload({req});
 
@@ -44,5 +46,5 @@ module.exports = (data, req, res, next) => {
     data.loginToken = token;
   }
 
-  return next(data);
+  return next();
 };
