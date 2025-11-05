@@ -74,7 +74,7 @@ module.exports = async (req, res, next) => {
             ? retrievedUser.toObject()
             : retrievedUser),
           email: inputData?.email ?? retrievedUser.email,
-          phoneNo: inputData?.phone ?? retrievedUser.phoneNo,
+          phoneNo: inputData?.phoneNo ?? retrievedUser.phoneNo,
         },
         OTPs: {email: plainOtpForEmail, phone: plainOtpForPhone},
       });

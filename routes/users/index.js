@@ -57,6 +57,16 @@ router.post(
 );
 
 router.post(
+  '/otp/regenerate/private',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateRegenerateOtpRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.regenerateOtp)
+);
+
+router.post(
   '/signup',
   validatorMiddleware({
     validateFunction: usersSchema.validateCreateRequest,
@@ -109,6 +119,17 @@ router.post(
 );
 
 router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
+
+router.patch(
+  '/profile',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateProfileUpdateRequest,
+    reqProperty: 'body',
+  }),
+  otpFlowMiddleware,
+  catchAsync(UsersController.updateProfile)
+);
 
 router.patch(
   '/language',
