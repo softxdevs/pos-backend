@@ -1,3 +1,5 @@
+const {PLATFORMS} = require('../constants/generalConstant');
+
 module.exports.extractReqData = ({req}) => {
   const entities = req?.extra?.entities || {};
 
@@ -31,4 +33,30 @@ module.exports.generateJWTTokenPayload = ({req}) => {
       currentActiveOrganization: user.currentActiveOrganization,
     },
   };
+};
+
+/**
+ * Extracts platform flags from the request headers.
+ *
+ * @param {Object} param - The request object containing platform flags.
+ * @param {string} param.platformFlag - The platform flag.
+ * @returns {Object} An object containing platform flags.
+ */
+module.exports.getPlatforms = ({platformFlag}) => {
+  const isMobile = platformFlag === PLATFORMS.mobile.value;
+  const isWebsite = platformFlag === PLATFORMS.web.value;
+
+  return {isMobile, isWebsite};
+};
+
+/**
+ *
+ * @param {Object} param - The flags object containing platform flags.
+ * @param {Object} param.flags - The flags object.
+ * @returns {Object} An object containing platform flags.
+ */
+module.exports.getPlatformsFlags = ({flags}) => {
+  const platformFlag = flags.platforms;
+
+  return platformFlag;
 };

@@ -1,3 +1,7 @@
+const {
+  SWAGGER_PLATFORM_HEADER_REF,
+} = require('../../constants/generalConstant');
+
 module.exports = {
   '/api/v1/public/sample': {
     post: {
@@ -5,6 +9,7 @@ module.exports = {
       summary: 'Public sample endpoint',
       description:
         'A simple public sample endpoint with access middleware applied',
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: false,
       },

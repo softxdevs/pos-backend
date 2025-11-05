@@ -1,10 +1,16 @@
+const {
+  SWAGGER_SECURITY_SCHEMES,
+  SWAGGER_PLATFORM_HEADER_REF,
+} = require('../../constants/generalConstant');
+
 module.exports = {
   '/api/v1/users/me': {
     get: {
       tags: ['Users'],
       summary: 'Get logged-in user info',
       description: 'Returns the information of the logged-in user',
-      security: [{cookieAuth: []}],
+      security: SWAGGER_SECURITY_SCHEMES,
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       responses: {
         200: {
           description: 'User information retrieved successfully',
@@ -159,6 +165,7 @@ module.exports = {
       tags: ['Users'],
       summary: 'Login user',
       description: 'Logs in a user with email and password',
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
@@ -487,6 +494,7 @@ module.exports = {
       summary: 'Registers a new user',
       description:
         'Registers a new user with first name, last name, email, and password',
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
@@ -601,6 +609,7 @@ module.exports = {
       tags: ['Users'],
       summary: 'Requests a password reset link for the user',
       description: "Sends a reset token and URL to the user's email if found",
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
@@ -679,11 +688,8 @@ module.exports = {
       summary: 'Invite a new user',
       description:
         'Invite a new user by email and assign a role. If the email is already registered, it returns an error.',
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
+      security: SWAGGER_SECURITY_SCHEMES,
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
@@ -780,17 +786,13 @@ module.exports = {
       },
     },
   },
-
   '/api/v1/users/logout': {
     post: {
       tags: ['Users'],
       summary: 'Logout user',
       description: 'Logs out the user by clearing the session or token',
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
+      security: SWAGGER_SECURITY_SCHEMES,
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       responses: {
         200: {
           description: 'Successfully logged out',
@@ -855,17 +857,13 @@ module.exports = {
       },
     },
   },
-
   '/api/v1/users': {
     get: {
       tags: ['Users'],
       summary: 'Get all users',
       description: 'Retrieves a list of all users',
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
+      security: SWAGGER_SECURITY_SCHEMES,
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       responses: {
         200: {
           description: 'List of users retrieved successfully',
@@ -989,11 +987,8 @@ module.exports = {
       tags: ['Users'],
       summary: 'Update user language',
       description: 'Updates the language preference for the authenticated user',
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
+      security: SWAGGER_SECURITY_SCHEMES,
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
@@ -1157,17 +1152,12 @@ module.exports = {
       },
     },
   },
-
   '/api/v1/users/verify/refresh': {
     post: {
       tags: ['Users'],
       summary: 'Request new verification email',
       description: 'Requests a new email verification token for the user',
-      security: [
-        {
-          cookieAuth: [],
-        },
-      ],
+      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
@@ -1286,6 +1276,7 @@ module.exports = {
           },
           description: 'Invitation token provided to the user',
         },
+        SWAGGER_PLATFORM_HEADER_REF,
       ],
       requestBody: {
         required: true,
@@ -1387,7 +1378,6 @@ module.exports = {
       },
     },
   },
-
   '/api/v1/users/verify/new/{token}': {
     post: {
       tags: ['Users'],
@@ -1403,6 +1393,7 @@ module.exports = {
           },
           description: 'Verification token for email verification',
         },
+        SWAGGER_PLATFORM_HEADER_REF,
       ],
       responses: {
         200: {
@@ -1508,7 +1499,6 @@ module.exports = {
       },
     },
   },
-
   '/api/v1/users/reset/{token}': {
     patch: {
       tags: ['Users'],
@@ -1524,6 +1514,7 @@ module.exports = {
           },
           description: 'Password reset token',
         },
+        SWAGGER_PLATFORM_HEADER_REF,
       ],
       requestBody: {
         required: true,
@@ -1631,7 +1622,7 @@ module.exports = {
       tags: ['Users'],
       summary: 'Delete a user',
       description: 'Deletes a user by their ID. Requires authentication.',
-      security: [{cookieAuth: []}],
+      security: SWAGGER_SECURITY_SCHEMES,
       parameters: [
         {
           in: 'path',
@@ -1640,6 +1631,7 @@ module.exports = {
           schema: {type: 'string'},
           description: 'The unique ID of the user to be deleted',
         },
+        SWAGGER_PLATFORM_HEADER_REF,
       ],
       responses: {
         200: {
