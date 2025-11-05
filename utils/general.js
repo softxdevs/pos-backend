@@ -99,6 +99,10 @@ exports.generateRandomString = ({length = 8} = {}) => {
     .join('');
 };
 
+module.exports.convertSecondsToMinutes = ({seconds}) => {
+  return Math.floor(seconds / 60);
+};
+
 /**
  * Extracts specific property values from an object of objects.
  *
