@@ -39,8 +39,6 @@ module.exports.TOKEN_TYPES = {
 module.exports.OTP_EXPIRE_TIME_IN_SECONDS = 300;
 module.exports.OTP_EXPIRE_TIME_IN_MINUTES = 5;
 module.exports.OTP_REGENERATE_TIME_IN_SECONDS = 30;
-module.exports.QUEUE_RATE_LIMIT_DELAY = 1000; // 1 second delay between queue items processing
-module.exports.EMAIL_RATE_LIMIT_DELAY = 1000; // 1 seconds delay between sending emails
 
 module.exports.TIME_ZONES = {
   utc: {
