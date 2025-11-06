@@ -7,36 +7,26 @@ module.exports = {
       summary: 'Bulk update entities',
       description: 'Updates multiple entities at once by their IDs',
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                ids: {
-                  type: 'array',
-                  description: 'List of entity IDs to update',
-                  items: {type: 'string'},
-                  example: [
-                    '6718b50850537de87e6805e8',
-                    '6718b50950537de87e6805e9',
-                  ],
-                },
-                data: {
-                  type: 'object',
-                  description: 'Fields to update for the selected entities',
-                  properties: {
-                    description: {
-                      type: 'string',
-                      description: 'Updated description for entities',
-                      example: 'Updated description for multiple entities.',
-                    },
-                  },
-                },
+        requestBodyFields: {
+          ids: {
+            type: 'array',
+            description: 'List of entity IDs to update',
+            items: {type: 'string'},
+            example: ['6718b50850537de87e6805e8', '6718b50950537de87e6805e9'],
+          },
+          data: {
+            type: 'object',
+            description: 'Fields to update for the selected entities',
+            properties: {
+              title: {
+                type: 'string',
+                description: 'Updated title for entities',
+                example: 'Updated title for multiple entities.',
               },
             },
           },
         },
+        required: ['ids', 'data'],
       },
       responses: {
         200: {
@@ -131,25 +121,15 @@ module.exports = {
       summary: 'Bulk delete entities',
       description: 'Deletes multiple entities by their IDs',
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                ids: {
-                  type: 'array',
-                  description: 'List of entity IDs to delete',
-                  items: {type: 'string'},
-                  example: [
-                    '6718b50850537de87e6805e8',
-                    '6718b50950537de87e6805e9',
-                  ],
-                },
-              },
-            },
+        requestBodyFields: {
+          ids: {
+            type: 'array',
+            description: 'List of entity IDs to delete',
+            items: {type: 'string'},
+            example: ['6718b50850537de87e6805e8', '6718b50950537de87e6805e9'],
           },
         },
+        required: ['ids'],
       },
       responses: {
         200: {

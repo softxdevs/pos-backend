@@ -8,9 +8,6 @@ module.exports = {
       description:
         'A simple public sample endpoint with access middleware applied',
       isAuthorizedEndpoint: false,
-      requestBody: {
-        required: false,
-      },
       responses: {
         200: {
           description: 'Successful public sample response',
