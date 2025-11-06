@@ -14,7 +14,6 @@ const {
  * @param {Object} [options.responses] - Swagger responses definition.
  * @param {boolean} [options.isAuthorizedEndpoint=true] - Whether the endpoint requires authorization using the default security scheme.
  * @param {Array<Object>} [options.parameters=[]] - Additional Swagger parameters to include before the platform header.
- * @param {Array<Object>} [options.securitySchemes=[]] - Custom security schemes to override the default ones if `isAuthorizedEndpoint` is false.
  * @returns {Object} Swagger schema definition for the HTTP method.
  */
 
@@ -26,7 +25,6 @@ const createSwaggerDocs = ({
   responses,
   isAuthorizedEndpoint = true,
   parameters = [],
-  securitySchemes = [],
 }) => {
   const doc = {
     parameters: [...parameters, SWAGGER_PLATFORM_HEADER_REF],
@@ -38,7 +36,6 @@ const createSwaggerDocs = ({
   if (description) doc.description = description;
 
   if (isAuthorizedEndpoint) doc.security = SWAGGER_SECURITY_SCHEMES;
-  else if (securitySchemes.length > 0) doc.security = securitySchemes;
 
   if (requestBody) doc.requestBody = requestBody;
 
