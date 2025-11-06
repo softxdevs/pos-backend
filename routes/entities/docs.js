@@ -44,25 +44,13 @@ module.exports = {
                       description: 'Organization ID of the entity',
                       example: '6718b50850537de87e6805e6',
                     },
-                    createdAt: {
-                      type: 'string',
-                      format: 'date-time',
-                      description: 'Entity creation timestamp',
-                      example: '2023-10-31T08:52:39.018Z',
-                    },
-                    updatedAt: {
-                      type: 'string',
-                      format: 'date-time',
-                      description: 'Entity last update timestamp',
-                      example: '2023-10-31T08:52:39.018Z',
-                    },
                   },
                 },
               },
               type: {
                 type: 'string',
                 description: 'Type of response',
-                example: 'ENTITIES_RETRIEVED_SUCCESSFULLY',
+                example: 'dataRetrievedSuccessfully',
               },
             },
           },
@@ -141,24 +129,12 @@ module.exports = {
                     description: 'Organization ID of the entity',
                     example: '6718b50850537de87e6805e6',
                   },
-                  createdAt: {
-                    type: 'string',
-                    format: 'date-time',
-                    description: 'Entity creation timestamp',
-                    example: '2023-10-31T08:52:39.018Z',
-                  },
-                  updatedAt: {
-                    type: 'string',
-                    format: 'date-time',
-                    description: 'Entity last update timestamp',
-                    example: '2023-10-31T08:52:39.018Z',
-                  },
                 },
               },
               type: {
                 type: 'string',
                 description: 'Type of response',
-                example: 'ENTITY_CREATED_SUCCESSFULLY',
+                example: 'dataSavedSuccessfully',
               },
             },
           },
@@ -222,32 +198,42 @@ module.exports = {
           },
           body: {
             description: 'The main content of the response',
-            type: 'array',
-            items: {
-              type: 'object',
-              description: 'Updated entity details',
-              properties: {
-                _id: {
-                  type: 'string',
-                  description: 'Unique identifier of the entity',
-                  example: '6718b50850537de87e6805e8',
+            type: 'object',
+            properties: {
+              entities: {
+                type: 'array',
+                description: 'List of updated entities',
+                items: {
+                  type: 'object',
+                  description: 'Updated entity details',
+                  properties: {
+                    _id: {
+                      type: 'string',
+                      description: 'Unique identifier of the entity',
+                      example: '6718b50850537de87e6805e8',
+                    },
+                    title: {
+                      type: 'string',
+                      description: 'Title of the entity',
+                      example: 'Updated Entity',
+                    },
+                    userId: {
+                      type: 'string',
+                      description: 'User ID who created the entity',
+                      example: '6718b50850537de87e6805e7',
+                    },
+                    organizationId: {
+                      type: 'string',
+                      description: 'Organization ID of the entity',
+                      example: '6718b50850537de87e6805e6',
+                    },
+                  },
                 },
-                name: {
-                  type: 'string',
-                  description: 'Name of the entity',
-                  example: 'Updated Entity',
-                },
-                description: {
-                  type: 'string',
-                  description: 'Description of the entity',
-                  example: 'Updated description',
-                },
-                updatedAt: {
-                  type: 'string',
-                  format: 'date-time',
-                  description: 'Entity last update timestamp',
-                  example: '2023-10-31T08:52:39.018Z',
-                },
+              },
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'dataUpdatedSuccessfully',
               },
             },
           },
@@ -300,21 +286,42 @@ module.exports = {
           },
           body: {
             description: 'The main content of the response',
-            type: 'array',
-            items: {
-              type: 'object',
-              description: 'Deleted entity details',
-              properties: {
-                _id: {
-                  type: 'string',
-                  description: 'Unique identifier of the entity',
-                  example: '6718b50850537de87e6805e8',
+            type: 'object',
+            properties: {
+              entities: {
+                type: 'array',
+                description: 'List of deleted entities',
+                items: {
+                  type: 'object',
+                  description: 'Deleted entity details',
+                  properties: {
+                    _id: {
+                      type: 'string',
+                      description: 'Unique identifier of the entity',
+                      example: '6718b50850537de87e6805e8',
+                    },
+                    title: {
+                      type: 'string',
+                      description: 'Title of the entity',
+                      example: 'Sample Entity',
+                    },
+                    userId: {
+                      type: 'string',
+                      description: 'User ID who created the entity',
+                      example: '6718b50850537de87e6805e7',
+                    },
+                    organizationId: {
+                      type: 'string',
+                      description: 'Organization ID of the entity',
+                      example: '6718b50850537de87e6805e6',
+                    },
+                  },
                 },
-                name: {
-                  type: 'string',
-                  description: 'Name of the entity',
-                  example: 'Sample Entity',
-                },
+              },
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'dataDeletedSuccessfully',
               },
             },
           },
@@ -402,18 +409,12 @@ module.exports = {
                     description: 'Organization ID of the entity',
                     example: '6718b50850537de87e6805e6',
                   },
-                  updatedAt: {
-                    type: 'string',
-                    format: 'date-time',
-                    description: 'Entity last update timestamp',
-                    example: '2023-10-31T08:52:39.018Z',
-                  },
                 },
               },
               type: {
                 type: 'string',
                 description: 'Type of response',
-                example: 'ENTITY_UPDATED_SUCCESSFULLY',
+                example: 'dataUpdatedSuccessfully',
               },
             },
           },
@@ -488,12 +489,22 @@ module.exports = {
                     description: 'Title of the deleted entity',
                     example: 'Deleted Entity',
                   },
+                  userId: {
+                    type: 'string',
+                    description: 'User ID who created the entity',
+                    example: '6718b50850537de87e6805e7',
+                  },
+                  organizationId: {
+                    type: 'string',
+                    description: 'Organization ID of the entity',
+                    example: '6718b50850537de87e6805e6',
+                  },
                 },
               },
               type: {
                 type: 'string',
                 description: 'Type of response',
-                example: 'ENTITY_DELETED_SUCCESSFULLY',
+                example: 'dataDeletedSuccessfully',
               },
             },
           },

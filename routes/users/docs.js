@@ -392,7 +392,7 @@ module.exports = {
             description: 'Response body containing users data',
             type: 'object',
             properties: {
-              data: {
+              Users: {
                 type: 'array',
                 items: {
                   type: 'object',
