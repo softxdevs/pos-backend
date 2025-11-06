@@ -10,100 +10,82 @@ module.exports = {
       responses: {
         200: {
           description: 'Entities retrieved successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 200},
-                  message: {
-                    type: 'string',
-                    example: 'Entities retrieved successfully',
-                  },
-                  body: {
-                    type: 'object',
-                    properties: {
-                      entities: {
-                        type: 'array',
-                        items: {
-                          type: 'object',
-                          properties: {
-                            _id: {
-                              type: 'string',
-                              example: '6718b50850537de87e6805e8',
-                            },
-                            title: {
-                              type: 'string',
-                              example: 'Sample Entity',
-                            },
-                            userId: {
-                              type: 'string',
-                              example: '6718b50850537de87e6805e7',
-                            },
-                            organizationId: {
-                              type: 'string',
-                              example: '6718b50850537de87e6805e6',
-                            },
-                            createdAt: {
-                              type: 'string',
-                              format: 'date-time',
-                              example: '2023-10-31T08:52:39.018Z',
-                            },
-                            updatedAt: {
-                              type: 'string',
-                              format: 'date-time',
-                              example: '2023-10-31T08:52:39.018Z',
-                            },
-                          },
-                        },
-                      },
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'Entities retrieved successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              entities: {
+                type: 'array',
+                description: 'List of entities',
+                items: {
+                  type: 'object',
+                  properties: {
+                    _id: {
+                      type: 'string',
+                      description: 'Unique identifier of the entity',
+                      example: '6718b50850537de87e6805e8',
+                    },
+                    title: {
+                      type: 'string',
+                      description: 'Title of the entity',
+                      example: 'Sample Entity',
+                    },
+                    userId: {
+                      type: 'string',
+                      description: 'User ID who created the entity',
+                      example: '6718b50850537de87e6805e7',
+                    },
+                    organizationId: {
+                      type: 'string',
+                      description: 'Organization ID of the entity',
+                      example: '6718b50850537de87e6805e6',
+                    },
+                    createdAt: {
+                      type: 'string',
+                      format: 'date-time',
+                      description: 'Entity creation timestamp',
+                      example: '2023-10-31T08:52:39.018Z',
+                    },
+                    updatedAt: {
+                      type: 'string',
+                      format: 'date-time',
+                      description: 'Entity last update timestamp',
+                      example: '2023-10-31T08:52:39.018Z',
                     },
                   },
                 },
+              },
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'ENTITIES_RETRIEVED_SUCCESSFULLY',
               },
             },
           },
         },
         403: {
           description: 'Forbidden - User does not have access to this resource',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 403},
-                  message: {type: 'string', example: 'Access denied'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Access denied',
           },
         },
         404: {
           description: 'Not Found - No entities found',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 404},
-                  message: {type: 'string', example: 'Not found'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Not found',
           },
         },
         500: {
           description: 'Internal Server Error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 500},
-                  message: {type: 'string', example: 'Internal server error'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Internal server error',
           },
         },
       },
@@ -127,100 +109,79 @@ module.exports = {
       responses: {
         200: {
           description: 'Entity created successfully',
-          content: {
-            'application/json': {
-              schema: {
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'Entity created successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              entity: {
                 type: 'object',
+                description: 'Details of the created entity',
                 properties: {
-                  statusCode: {type: 'integer', example: 200},
-                  message: {
+                  _id: {
                     type: 'string',
-                    example: 'Entity created successfully',
+                    description: 'Unique identifier of the entity',
+                    example: '6718b50850537de87e6805e8',
                   },
-                  body: {
-                    type: 'object',
-                    properties: {
-                      entity: {
-                        type: 'object',
-                        properties: {
-                          _id: {
-                            type: 'string',
-                            example: '6718b50850537de87e6805e8',
-                          },
-                          title: {
-                            type: 'string',
-                            example: 'New Entity',
-                          },
-                          userId: {
-                            type: 'string',
-                            example: '6718b50850537de87e6805e7',
-                          },
-                          organizationId: {
-                            type: 'string',
-                            example: '6718b50850537de87e6805e6',
-                          },
-                          createdAt: {
-                            type: 'string',
-                            format: 'date-time',
-                            example: '2023-10-31T08:52:39.018Z',
-                          },
-                          updatedAt: {
-                            type: 'string',
-                            format: 'date-time',
-                            example: '2023-10-31T08:52:39.018Z',
-                          },
-                        },
-                      },
-                    },
+                  title: {
+                    type: 'string',
+                    description: 'Title of the entity',
+                    example: 'New Entity',
+                  },
+                  userId: {
+                    type: 'string',
+                    description: 'User ID who created the entity',
+                    example: '6718b50850537de87e6805e7',
+                  },
+                  organizationId: {
+                    type: 'string',
+                    description: 'Organization ID of the entity',
+                    example: '6718b50850537de87e6805e6',
+                  },
+                  createdAt: {
+                    type: 'string',
+                    format: 'date-time',
+                    description: 'Entity creation timestamp',
+                    example: '2023-10-31T08:52:39.018Z',
+                  },
+                  updatedAt: {
+                    type: 'string',
+                    format: 'date-time',
+                    description: 'Entity last update timestamp',
+                    example: '2023-10-31T08:52:39.018Z',
                   },
                 },
+              },
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'ENTITY_CREATED_SUCCESSFULLY',
               },
             },
           },
         },
         400: {
           description: 'Bad Request - Validation error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 400},
-                  message: {
-                    type: 'string',
-                    example: 'Validation failed',
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Validation failed',
           },
         },
         403: {
           description: 'Forbidden - User does not have access to this resource',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 403},
-                  message: {type: 'string', example: 'Access denied'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Access denied',
           },
         },
         500: {
           description: 'Internal Server Error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 500},
-                  message: {type: 'string', example: 'Internal server error'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Internal server error',
           },
         },
       },
@@ -255,38 +216,37 @@ module.exports = {
       responses: {
         200: {
           description: 'Entities updated successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 200},
-                  message: {
-                    type: 'string',
-                    example: 'Entities updated successfully',
-                  },
-                  body: {
-                    type: 'array',
-                    items: {
-                      type: 'object',
-                      properties: {
-                        _id: {
-                          type: 'string',
-                          example: '6718b50850537de87e6805e8',
-                        },
-                        name: {type: 'string', example: 'Updated Entity'},
-                        description: {
-                          type: 'string',
-                          example: 'Updated description',
-                        },
-                        updatedAt: {
-                          type: 'string',
-                          format: 'date-time',
-                          example: '2023-10-31T08:52:39.018Z',
-                        },
-                      },
-                    },
-                  },
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'Entities updated successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'array',
+            items: {
+              type: 'object',
+              description: 'Updated entity details',
+              properties: {
+                _id: {
+                  type: 'string',
+                  description: 'Unique identifier of the entity',
+                  example: '6718b50850537de87e6805e8',
+                },
+                name: {
+                  type: 'string',
+                  description: 'Name of the entity',
+                  example: 'Updated Entity',
+                },
+                description: {
+                  type: 'string',
+                  description: 'Description of the entity',
+                  example: 'Updated description',
+                },
+                updatedAt: {
+                  type: 'string',
+                  format: 'date-time',
+                  description: 'Entity last update timestamp',
+                  example: '2023-10-31T08:52:39.018Z',
                 },
               },
             },
@@ -294,47 +254,23 @@ module.exports = {
         },
         400: {
           description: 'Bad Request - Validation error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 400},
-                  message: {
-                    type: 'string',
-                    example: 'Validation failed for bulk update',
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Validation failed for bulk update',
           },
         },
         403: {
           description: 'Forbidden - User does not have access to this resource',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 403},
-                  message: {type: 'string', example: 'Access denied'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Access denied',
           },
         },
         500: {
           description: 'Internal Server Error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 500},
-                  message: {type: 'string', example: 'Internal server error'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Internal server error',
           },
         },
       },
@@ -358,29 +294,26 @@ module.exports = {
       responses: {
         200: {
           description: 'Entities deleted successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 200},
-                  message: {
-                    type: 'string',
-                    example: 'Entities deleted successfully',
-                  },
-                  body: {
-                    type: 'array',
-                    items: {
-                      type: 'object',
-                      properties: {
-                        _id: {
-                          type: 'string',
-                          example: '6718b50850537de87e6805e8',
-                        },
-                        name: {type: 'string', example: 'Sample Entity'},
-                      },
-                    },
-                  },
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'Entities deleted successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'array',
+            items: {
+              type: 'object',
+              description: 'Deleted entity details',
+              properties: {
+                _id: {
+                  type: 'string',
+                  description: 'Unique identifier of the entity',
+                  example: '6718b50850537de87e6805e8',
+                },
+                name: {
+                  type: 'string',
+                  description: 'Name of the entity',
+                  example: 'Sample Entity',
                 },
               },
             },
@@ -388,47 +321,23 @@ module.exports = {
         },
         400: {
           description: 'Bad Request - Validation error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 400},
-                  message: {
-                    type: 'string',
-                    example: 'Validation failed for bulk delete',
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Validation failed for bulk delete',
           },
         },
         403: {
           description: 'Forbidden - User does not have access to this resource',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 403},
-                  message: {type: 'string', example: 'Access denied'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Access denied',
           },
         },
         500: {
           description: 'Internal Server Error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 500},
-                  message: {type: 'string', example: 'Internal server error'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Internal server error',
           },
         },
       },
@@ -461,109 +370,80 @@ module.exports = {
       responses: {
         200: {
           description: 'Entity updated successfully',
-          content: {
-            'application/json': {
-              schema: {
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'Entity updated successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              entity: {
                 type: 'object',
+                description: 'Details of the updated entity',
                 properties: {
-                  statusCode: {type: 'integer', example: 200},
-                  message: {
+                  _id: {
                     type: 'string',
-                    example: 'Entity updated successfully',
+                    description: 'Unique identifier of the entity',
+                    example: '6718b50850537de87e6805e8',
                   },
-                  body: {
-                    type: 'object',
-                    properties: {
-                      entity: {
-                        type: 'object',
-                        properties: {
-                          _id: {
-                            type: 'string',
-                            example: '6718b50850537de87e6805e8',
-                          },
-                          title: {
-                            type: 'string',
-                            example: 'Updated Entity Title',
-                          },
-                          userId: {
-                            type: 'string',
-                            example: '6718b50850537de87e6805e7',
-                          },
-                          organizationId: {
-                            type: 'string',
-                            example: '6718b50850537de87e6805e6',
-                          },
-                          updatedAt: {
-                            type: 'string',
-                            format: 'date-time',
-                            example: '2023-10-31T08:52:39.018Z',
-                          },
-                        },
-                      },
-                    },
+                  title: {
+                    type: 'string',
+                    description: 'Updated title of the entity',
+                    example: 'Updated Entity Title',
+                  },
+                  userId: {
+                    type: 'string',
+                    description: 'User ID who created the entity',
+                    example: '6718b50850537de87e6805e7',
+                  },
+                  organizationId: {
+                    type: 'string',
+                    description: 'Organization ID of the entity',
+                    example: '6718b50850537de87e6805e6',
+                  },
+                  updatedAt: {
+                    type: 'string',
+                    format: 'date-time',
+                    description: 'Entity last update timestamp',
+                    example: '2023-10-31T08:52:39.018Z',
                   },
                 },
+              },
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'ENTITY_UPDATED_SUCCESSFULLY',
               },
             },
           },
         },
         400: {
           description: 'Bad Request - Invalid ID or validation error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 400},
-                  message: {
-                    type: 'string',
-                    example: 'Validation failed',
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Validation failed',
           },
         },
         403: {
           description: 'Forbidden - User does not have access to this resource',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 403},
-                  message: {type: 'string', example: 'Access denied'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Access denied',
           },
         },
         404: {
           description: 'Not Found - Entity not found',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 404},
-                  message: {type: 'string', example: 'Entity not found'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Entity not found',
           },
         },
         500: {
           description: 'Internal Server Error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 500},
-                  message: {type: 'string', example: 'Internal server error'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Internal server error',
           },
         },
       },
@@ -586,96 +466,64 @@ module.exports = {
       responses: {
         200: {
           description: 'Entity deleted successfully',
-          content: {
-            'application/json': {
-              schema: {
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'Entity deleted successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              entity: {
                 type: 'object',
+                description: 'Details of the deleted entity',
                 properties: {
-                  statusCode: {type: 'integer', example: 200},
-                  message: {
+                  _id: {
                     type: 'string',
-                    example: 'Entity deleted successfully',
+                    description: 'Unique identifier of the entity',
+                    example: '6718b50850537de87e6805e8',
                   },
-                  body: {
-                    type: 'object',
-                    properties: {
-                      entity: {
-                        type: 'object',
-                        properties: {
-                          _id: {
-                            type: 'string',
-                            example: '6718b50850537de87e6805e8',
-                          },
-                          title: {
-                            type: 'string',
-                            example: 'Deleted Entity',
-                          },
-                        },
-                      },
-                    },
+                  title: {
+                    type: 'string',
+                    description: 'Title of the deleted entity',
+                    example: 'Deleted Entity',
                   },
                 },
+              },
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'ENTITY_DELETED_SUCCESSFULLY',
               },
             },
           },
         },
         400: {
           description: 'Bad Request - Invalid ID',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 400},
-                  message: {
-                    type: 'string',
-                    example: 'Invalid entity ID',
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Invalid entity ID',
           },
         },
         403: {
           description: 'Forbidden - User does not have access to this resource',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 403},
-                  message: {type: 'string', example: 'Access denied'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Access denied',
           },
         },
         404: {
           description: 'Not Found - Entity not found',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 404},
-                  message: {type: 'string', example: 'Entity not found'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Entity not found',
           },
         },
         500: {
           description: 'Internal Server Error',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {type: 'integer', example: 500},
-                  message: {type: 'string', example: 'Internal server error'},
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Internal server error',
           },
         },
       },
