@@ -7,6 +7,7 @@ const extraReqUtils = require('./extraReqUtils');
 const fileUtils = require('./fileUtils');
 const generalUtils = require('./general');
 const jwtUtils = require('./jwtUtils');
+const middlewareUtils = require('./middlewareUtils');
 const otpUtils = require('./otpUtils');
 const passwordsUtils = require('./passwordsUtils');
 const socketUtils = require('./socketUtils');
@@ -28,4 +29,5 @@ module.exports = {
   userUtils,
   otpUtils,
   bcryptUtils,
+  middlewareUtils,
 };

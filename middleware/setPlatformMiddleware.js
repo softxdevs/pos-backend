@@ -14,11 +14,11 @@ module.exports = (req, res, next) => {
     req.extra.flags.platforms = platformFlags;
   } catch (error) {
     // if any error occurs while setting platform, return bad request error
-    req.extra.appResponse = GeneralErrorsFactories.badRequestErr({
-      customMessage: 'Invalid Platform',
-    });
-
-    return next();
+    return next(
+      GeneralErrorsFactories.badRequestErr({
+        customMessage: 'Invalid Platform',
+      })
+    );
   }
 
   return next();

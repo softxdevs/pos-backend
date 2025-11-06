@@ -2,25 +2,16 @@ const {secretKeyLength} = require('../constants/generalConstant');
 const {UsersResponsesFactories, UsersErrorsFactories} = require('../factories');
 const UsersServices = require('../services/usersServices');
 
-const {
-  otpUtils,
-  generateRandomString,
-  jwtUtils,
-  checkErrorType,
-} = require('../utils');
+const {otpUtils, generateRandomString, jwtUtils} = require('../utils');
 const actions = require('../utils/actions');
 
 module.exports = async (req, res, next) => {
   try {
-    const data = req?.extra?.appResponse;
-
-    if (data) {
-      const {isAppError, isError} = checkErrorType({error: data});
-
-      if (isError || isAppError) return next();
-    }
+    const loggedInUser = req?.extra?.jwtToken?.user;
 
     const inputData = req.body;
+
+    if (loggedInUser) inputData.email = loggedInUser.email;
 
     const {
       success: isSuccessful,
@@ -92,7 +83,7 @@ module.exports = async (req, res, next) => {
         isRegenerateAllowTimeNeeded: true,
       });
 
-      req.extra.entities.user = undefined;
+      if (req?.extra?.isLoginRequest) req.extra.entities.user = undefined;
 
       req.extra.appResponse = UsersResponsesFactories.otpRequired({
         token,
@@ -148,7 +139,6 @@ module.exports = async (req, res, next) => {
 
     next();
   } catch (err) {
-    req.extra.appResponse = err;
-    next();
+    next(err);
   }
 };

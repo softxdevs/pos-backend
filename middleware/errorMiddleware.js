@@ -2,31 +2,25 @@ const logger = require('./loggerMiddleware');
 
 const {GeneralErrorsFactories} = require('../factories');
 const {checkErrorType} = require('../utils/general');
+const {finalizeResponse} = require('../utils/middlewareUtils');
 
-module.exports = (req, res, next) => {
-  let data = req.extra.appResponse;
+module.exports = (err, req, res, next) => {
+  const {isAppError, isError} = checkErrorType({error: err});
 
-  const {isAppError, isError} = checkErrorType({error: data});
+  logger.error(err);
 
-  if (!isAppError && !isError) return next();
+  if (isError && !isAppError) err = GeneralErrorsFactories.internalErr();
 
-  logger.error(data);
+  err.statusCode = err.statusCode || 500;
+  err.status = err.status ?? 'error';
 
-  if (isError && !isAppError) data = GeneralErrorsFactories.internalErr();
-
-  data.statusCode = data.statusCode || 500;
-  data.status = data.status ?? 'error';
-
-  data.message =
-    data.statusCode === 500 ? 'Something went wrong' : data.message;
+  err.message = err.statusCode === 500 ? 'Something went wrong' : err.message;
 
   const errData = {
-    statusCode: data.statusCode,
-    message: data.message,
-    error: data.internalErr?.type ? data.internalErr : undefined,
+    statusCode: err.statusCode,
+    message: err.message,
+    error: err.internalErr?.type ? err.internalErr : undefined,
   };
 
-  req.extra.appResponse = errData;
-
-  return next();
+  return finalizeResponse({data: errData, res});
 };

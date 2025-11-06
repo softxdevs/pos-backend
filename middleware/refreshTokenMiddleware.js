@@ -1,7 +1,7 @@
 const config = require('config');
 
 const {generalConstant} = require('../constants');
-const {jwtUtils, checkErrorType, extraReqUtils} = require('../utils');
+const {jwtUtils, extraReqUtils} = require('../utils');
 const {getPlatformsFlags} = require('../utils/extraReqUtils');
 const {isEnvProd} = require('../utils/general');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -11,10 +11,6 @@ const BASE_URL = config.get('frontendURL');
 
 module.exports = (req, res, next) => {
   const data = req.extra.appResponse;
-
-  const {isAppError, isError} = checkErrorType({error: data});
-
-  if (isError || isAppError) return next();
 
   const {user, dbSecretKey} = extraReqUtils.extractReqData({req});
 
