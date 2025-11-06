@@ -3,9 +3,10 @@ module.exports = (fn) => async (req, res, next) => {
   try {
     const appResponse = await fn(req, res, next);
 
-    req.extra.appResponse = appResponse;
-    next();
+    if (appResponse) req.extra.appResponse = appResponse;
+
+    return next();
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };

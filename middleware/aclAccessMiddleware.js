@@ -79,6 +79,6 @@ module.exports =
 
       next();
     } catch (error) {
-      throw GeneralErrorsFactories.internalErr();
+      next(error);
     }
   };

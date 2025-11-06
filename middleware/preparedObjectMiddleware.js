@@ -8,9 +8,9 @@ module.exports.setPreparedObject =
       fn: async () => await model.findOne({_id}),
     });
 
-    if (error) throw GeneralErrorsFactories.badRequestErr();
+    if (error) return next(GeneralErrorsFactories.badRequestErr());
 
-    if (!response) throw GeneralErrorsFactories.notFoundErr();
+    if (!response) return next(GeneralErrorsFactories.notFoundErr());
 
     req.preparedObj = {
       [key]: response,
