@@ -29,17 +29,17 @@ module.exports = {
                   firstName: {
                     type: 'string',
                     description: 'First name of the user',
-                    example: 'Awais',
+                    example: 'John',
                   },
                   lastName: {
                     type: 'string',
                     description: 'Last name of the user',
-                    example: 'Tahir',
+                    example: 'doe',
                   },
                   email: {
                     type: 'string',
                     description: 'Email address of the user',
-                    example: 'awais.tahir+1@desolint.com',
+                    example: 'john.doe@example.com',
                   },
 
                   currentActiveOrganization: {
@@ -153,12 +153,12 @@ module.exports = {
                   firstName: {
                     type: 'string',
                     description: 'First name of the user',
-                    example: 'Awais',
+                    example: 'John',
                   },
                   lastName: {
                     type: 'string',
                     description: 'Last name of the user',
-                    example: 'Tahir',
+                    example: 'doe',
                   },
                   email: {
                     type: 'string',
@@ -568,6 +568,17 @@ module.exports = {
             description: 'Success message',
             example: 'Verification email resent successfully',
           },
+          body: {
+            description: 'Response body',
+            type: 'object',
+            properties: {
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'VERIFICATION_EMAIL_SENT_SUCCESSFULLY',
+              },
+            },
+          },
         },
         400: {
           description: 'Bad Request - Invalid request or user already verified',
@@ -803,6 +814,44 @@ module.exports = {
             description: 'Success message',
             example: 'User deleted successfully',
           },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              user: {
+                type: 'object',
+                description: 'Details of the logged-in user',
+                properties: {
+                  _id: {
+                    type: 'string',
+                    description: 'Unique identifier of the user',
+                    example: '6718b50850537de87e6805e8',
+                  },
+
+                  email: {
+                    type: 'string',
+                    description: 'Email address of the user',
+                    example: 'john.doe@example.com',
+                  },
+                  language: {
+                    type: 'string',
+                    description: "User's preferred language",
+                    example: 'en',
+                  },
+                  isVerified: {
+                    type: 'boolean',
+                    description: 'Whether the user is verified',
+                    example: true,
+                  },
+                },
+              },
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'DATA_DELETED_SUCCESSFULLY',
+              },
+            },
+          },
         },
         400: {
           description: 'Bad Request - Invalid or missing user ID',
@@ -859,16 +908,8 @@ module.exports = {
             type: 'string',
             example: 'UpdatedLastName',
           },
-          email: {
-            type: 'string',
-            example: 'updated.email@example.com',
-          },
-          role: {
-            type: 'string',
-            example: 'manager',
-          },
         },
-        required: ['firstName', 'lastName', 'email', 'role'],
+        required: ['firstName', 'lastName'],
       },
       responses: {
         200: {
@@ -876,6 +917,53 @@ module.exports = {
           message: {
             description: 'Success message',
             example: 'User updated successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              user: {
+                type: 'object',
+                description: 'Details of the logged-in user',
+                properties: {
+                  _id: {
+                    type: 'string',
+                    description: 'Unique identifier of the user',
+                    example: '6718b50850537de87e6805e8',
+                  },
+                  firstName: {
+                    type: 'string',
+                    description: 'First name of the user',
+                    example: 'John',
+                  },
+                  lastName: {
+                    type: 'string',
+                    description: 'Last name of the user',
+                    example: 'doe',
+                  },
+                  email: {
+                    type: 'string',
+                    description: 'Email address of the user',
+                    example: 'john.doe@example.com',
+                  },
+                  language: {
+                    type: 'string',
+                    description: "User's preferred language",
+                    example: 'en',
+                  },
+                  isVerified: {
+                    type: 'boolean',
+                    description: 'Whether the user is verified',
+                    example: true,
+                  },
+                },
+              },
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'DATA_UPDATED_SUCCESSFULLY',
+              },
+            },
           },
         },
         400: {
