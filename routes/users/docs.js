@@ -98,13 +98,6 @@ module.exports = {
             example: 'Forbidden - Access denied',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -229,14 +222,6 @@ module.exports = {
             example: 'User is not verified',
           },
         },
-
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -270,13 +255,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User already registered with this email',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -316,13 +294,6 @@ module.exports = {
                 example: 'RESET_PASSWORD_LINK_GENERATED_SUCCESSFULLY',
               },
             },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -374,13 +345,6 @@ module.exports = {
             example: 'User is already registered',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -402,13 +366,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User not logged in',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -476,13 +433,6 @@ module.exports = {
             example: 'Access denied',
           },
         },
-        500: {
-          description: 'Internal Server Error - Unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -532,13 +482,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Unauthorized access',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -592,13 +535,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User not found',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -668,13 +604,6 @@ module.exports = {
             example: 'User is already registered',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -722,13 +651,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User not found',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -781,13 +703,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User not found for this reset token',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -872,13 +787,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User not found',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -985,13 +893,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User not found',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },

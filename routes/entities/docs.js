@@ -69,13 +69,6 @@ module.exports = {
             example: 'Not found',
           },
         },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
 
@@ -151,13 +144,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Access denied',
-          },
-        },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -252,13 +238,6 @@ module.exports = {
             example: 'Access denied',
           },
         },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
 
@@ -338,13 +317,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Access denied',
-          },
-        },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -440,13 +412,6 @@ module.exports = {
             example: 'Entity not found',
           },
         },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
 
@@ -528,13 +493,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Entity not found',
-          },
-        },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },

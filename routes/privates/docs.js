@@ -21,13 +21,6 @@ module.exports = {
             example: 'Access denied',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },

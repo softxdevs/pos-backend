@@ -53,6 +53,30 @@ const buildRequestBody = ({requestBody}) => {
   };
 };
 
+// Common reusable 500 response
+const defaultServerError = {
+  description: 'Internal Server Error',
+  content: {
+    [DEFAULT_CONTENT_TYPE]: {
+      schema: {
+        type: DEFAULT_SCHEMA_TYPE,
+        properties: {
+          statusCode: {
+            type: 'integer',
+            description: 'HTTP status code',
+            example: 500,
+          },
+          message: {
+            type: 'string',
+            description: 'Error message',
+            example: 'Internal server error',
+          },
+        },
+      },
+    },
+  },
+};
+
 /**
  * Builds Swagger-compatible response definitions for API documentation.
  *
@@ -132,6 +156,9 @@ const buildResponses = ({responses}) => {
       },
     };
   }
+
+  // ✅ Add default 500 response if not already provided
+  if (!built['500']) built['500'] = defaultServerError;
 
   return built;
 };
