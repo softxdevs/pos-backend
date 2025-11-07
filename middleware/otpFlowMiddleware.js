@@ -11,7 +11,7 @@ module.exports = async (req, res, next) => {
 
     const inputData = req.body;
 
-    if (loggedInUser) inputData.email = loggedInUser.email;
+    if (loggedInUser && !inputData.email) inputData.email = loggedInUser.email;
 
     const {
       success: isSuccessful,
