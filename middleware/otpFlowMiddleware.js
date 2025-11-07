@@ -25,6 +25,7 @@ module.exports = async (req, res, next) => {
         'secretKeys.otp',
         'OTPs.email',
         'OTPs.phone',
+        'organizations',
       ],
     })({req});
 
