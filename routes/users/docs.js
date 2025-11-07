@@ -41,21 +41,36 @@ module.exports = {
                     description: 'Email address of the user',
                     example: 'awais.tahir+1@desolint.com',
                   },
-                  role: {
-                    type: 'string',
-                    description: 'Role of the user',
-                    example: 'admin',
-                  },
-                  isVerified: {
-                    type: 'boolean',
+
+                  currentActiveOrganization: {
+                    type: 'object',
                     description:
-                      "Indicates whether the user's email is verified",
-                    example: true,
-                  },
-                  organizationId: {
-                    type: 'string',
-                    description: "Unique identifier of the user's organization",
-                    example: '6718b50850537de87e6805e8',
+                      "Details of the user's current active organization",
+                    properties: {
+                      permissions: {
+                        type: 'string',
+                        description:
+                          "Permissions of the user's active organization",
+                        example: '6718b50850537de87e6805e8',
+                      },
+                      organizationId: {
+                        type: 'string',
+                        description:
+                          "Unique identifier of the user's organization",
+                        example: '6718b50850537de87e6805e8',
+                      },
+                      role: {
+                        type: 'string',
+                        description: 'Role of the user',
+                        example: 'admin',
+                      },
+                      isActive: {
+                        type: 'boolean',
+                        description:
+                          'Indicates whether the organization is active for the user',
+                        example: true,
+                      },
+                    },
                   },
                 },
               },
@@ -150,16 +165,35 @@ module.exports = {
                     description: 'Email address of the user',
                     example: 'john.doe@example.com',
                   },
-                  role: {
-                    type: 'string',
-                    description: 'Role of the user',
-                    example: 'admin',
-                  },
-                  isVerified: {
-                    type: 'boolean',
+                  currentActiveOrganization: {
+                    type: 'object',
                     description:
-                      "Indicates whether the user's email is verified",
-                    example: true,
+                      "Details of the user's current active organization",
+                    properties: {
+                      permissions: {
+                        type: 'string',
+                        description:
+                          "Permissions of the user's active organization",
+                        example: '6718b50850537de87e6805e8',
+                      },
+                      organizationId: {
+                        type: 'string',
+                        description:
+                          "Unique identifier of the user's organization",
+                        example: '6718b50850537de87e6805e8',
+                      },
+                      role: {
+                        type: 'string',
+                        description: 'Role of the user',
+                        example: 'admin',
+                      },
+                      isActive: {
+                        type: 'boolean',
+                        description:
+                          'Indicates whether the organization is active for the user',
+                        example: true,
+                      },
+                    },
                   },
                 },
               },
@@ -278,7 +312,7 @@ module.exports = {
             properties: {
               type: {
                 type: 'string',
-                description: 'Password reset token',
+                description: 'Type of response',
                 example: 'RESET_PASSWORD_LINK_GENERATED_SUCCESSFULLY',
               },
             },
@@ -417,11 +451,6 @@ module.exports = {
                       description: "User's email address",
                       example: 'john.doe@example.com',
                     },
-                    currentRole: {
-                      type: 'string',
-                      description: "User's role",
-                      example: 'admin',
-                    },
                     isVerified: {
                       type: 'boolean',
                       description: 'Whether the user is verified',
@@ -518,11 +547,6 @@ module.exports = {
                     nullable: true,
                     description: 'Deletion timestamp (null if not deleted)',
                     example: null,
-                  },
-                  verificationToken: {
-                    type: 'string',
-                    description: 'Verification token for the user',
-                    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
                   },
                   language: {
                     type: 'string',
