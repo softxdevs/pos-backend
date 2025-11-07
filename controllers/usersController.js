@@ -562,7 +562,7 @@ module.exports = class UsersController {
   }
 
   static async updateProfile(req, res, next) {
-    if (req?.extra?.appResponse) return next();
+    if (req?.extra?.appResponse) return;
 
     const loggedInUser = req.extra.jwtToken.user;
     const data = req.body;

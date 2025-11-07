@@ -62,7 +62,7 @@ app.use(refreshTokenMiddleware);
 // sentry error handler after all other routes and middlewares but before other error handlers
 Sentry.setupExpressErrorHandler(app);
 
-app.use(errorMiddleware);
 app.use(finalResponseMiddleware);
+app.use(errorMiddleware);
 
 module.exports = app;

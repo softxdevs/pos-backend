@@ -5,7 +5,7 @@ module.exports = (fn) => async (req, res, next) => {
 
     if (appResponse) req.extra.appResponse = appResponse;
 
-    return next();
+    next();
   } catch (error) {
     return next(error);
   }

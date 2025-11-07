@@ -42,5 +42,5 @@ module.exports = (req, res, next) => {
     data.loginToken = token;
   }
 
-  return next();
+  next();
 };
