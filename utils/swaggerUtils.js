@@ -206,6 +206,26 @@ const createSwaggerDocs = ({
   return doc;
 };
 
+/**
+ * Creates a reusable Swagger path parameter for an ID.
+ *
+ * @param {Object} [options] - Parameter options.
+ * @param {string} [options.name='id'] - Parameter name.
+ * @param {string} [options.description='The unique ID of the resource'] - Parameter description.
+ * @returns {Object} Swagger path parameter object.
+ */
+const createIdPathParam = ({
+  name = 'id',
+  description = 'The unique ID of the resource',
+} = {}) => ({
+  in: 'path',
+  name,
+  required: true,
+  schema: {type: 'string'},
+  description,
+});
+
 module.exports = {
   createSwaggerDocs,
+  createIdPathParam,
 };

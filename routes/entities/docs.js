@@ -1,4 +1,7 @@
-const {createSwaggerDocs} = require('../../utils/swaggerUtils');
+const {
+  createSwaggerDocs,
+  createIdPathParam,
+} = require('../../utils/swaggerUtils');
 
 module.exports = {
   '/api/v1/entities': {
@@ -328,13 +331,10 @@ module.exports = {
       summary: 'Update entity by ID',
       description: 'Updates a single entity by its ID',
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: '_id',
-          required: true,
-          schema: {type: 'string'},
           description: 'The unique ID of the entity to update',
-        },
+        }),
       ],
       requestBody: {
         fields: {
@@ -421,13 +421,10 @@ module.exports = {
       description:
         'Permanently deletes a single entity by its ID (hard delete)',
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: '_id',
-          required: true,
-          schema: {type: 'string'},
           description: 'The unique ID of the entity to delete',
-        },
+        }),
       ],
       responses: {
         200: {
