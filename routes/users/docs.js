@@ -362,7 +362,7 @@ module.exports = {
             properties: {
               type: {
                 type: 'string',
-                example: 'userInvitedSuccessfully',
+                example: 'USER_INVITED_SUCCESSFULLY',
               },
             },
           },
@@ -512,55 +512,6 @@ module.exports = {
             description: 'The main content of the response',
             type: 'object',
             properties: {
-              user: {
-                type: 'object',
-                description: 'Details of the user with updated language',
-                properties: {
-                  _id: {
-                    type: 'string',
-                    description: 'Unique identifier of the user',
-                    example: '687e2ed39bed636f04602a20',
-                  },
-                  firstName: {
-                    type: 'string',
-                    description: 'First name of the user',
-                    example: 'Ahmad',
-                  },
-                  lastName: {
-                    type: 'string',
-                    description: 'Last name of the user',
-                    example: 'Zahid',
-                  },
-                  email: {
-                    type: 'string',
-                    description: 'Email address of the user',
-                    example: 'ahmadzahid2256@gmail.com',
-                  },
-                  isVerified: {
-                    type: 'boolean',
-                    description:
-                      "Indicates whether the user's email is verified",
-                    example: true,
-                  },
-                  deletedAt: {
-                    type: 'string',
-                    nullable: true,
-                    description: 'Deletion timestamp (null if not deleted)',
-                    example: null,
-                  },
-                  language: {
-                    type: 'string',
-                    description: 'Updated language preference',
-                    example: 'en',
-                  },
-                  organizationId: {
-                    type: 'string',
-                    nullable: true,
-                    description: "Unique identifier of the user's organization",
-                    example: null,
-                  },
-                },
-              },
               type: {
                 type: 'string',
                 description: 'Type of response',
@@ -694,7 +645,7 @@ module.exports = {
               type: {
                 type: 'string',
                 description: 'Type of response',
-                example: 'userVerifiedSuccessfully',
+                example: 'USER_VERIFIED_SUCCESSFULLY',
               },
             },
           },
