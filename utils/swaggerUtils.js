@@ -221,7 +221,7 @@ const createIdPathParam = ({
   in: 'path',
   name,
   required: true,
-  schema: {type: 'string'},
+  schema: {type: 'string', pattern: '^[a-fA-F0-9]{24}$'},
   description,
 });
 
