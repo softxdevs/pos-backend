@@ -153,6 +153,7 @@ module.exports.validateProfileUpdateRequest = ({data: user}) => {
     token: Yup.string(),
     emailOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
     phoneOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
+    isLogoutFromAllDevices: Yup.boolean().default(false),
   });
 
   return validatorUtils.validate({schema: profileUpdateSchema, data: user});
