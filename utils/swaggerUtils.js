@@ -56,9 +56,6 @@ const buildRequestBody = ({requestBody}) => {
  * @param {Object} params - The parameters object.
  * @param {Object} params.responses - Response definitions keyed by HTTP status code.
  * Each response entry describes what the API returns for that status.
- *
- * @param {string} [params.contentType='application/json'] - The content type for all responses (default: application/json).
- *
  * @returns {Object} Swagger-compatible `responses` object suitable for inclusion in API docs.
  *
  * @example
@@ -86,8 +83,6 @@ const buildRequestBody = ({requestBody}) => {
  * });
  */
 const buildResponses = ({responses}) => {
-  const {contentType = DEFAULT_CONTENT_TYPE} = responses;
-
   const built = {};
 
   for (const [statusCode, responseDefinition] of Object.entries(responses)) {
@@ -124,7 +119,7 @@ const buildResponses = ({responses}) => {
     built[statusCode] = {
       description: description || '',
       content: {
-        [contentType]: {
+        [DEFAULT_CONTENT_TYPE]: {
           schema: {
             type: 'object',
             properties,
