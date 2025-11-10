@@ -39,6 +39,6 @@ module.exports = async (req, res, next) => {
 
     next();
   } catch (err) {
-    next(err);
+    throw GeneralErrorsFactories.invalidTokenErr();
   }
 };
