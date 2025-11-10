@@ -10,6 +10,8 @@ module.exports = async (req, res, next) => {
   try {
     const user = req.extra.entities.user;
 
+    if (!user) throw UsersErrorsFactories.userNotFoundErr();
+
     const inputData = req.body;
 
     // Require both OTPs together; if either is missing, regenerate both
@@ -120,15 +122,16 @@ module.exports = async (req, res, next) => {
       },
     };
 
-    const {error: updatingUserErr} = await GeneralServices.findByIdAndUpdate({
-      model: UsersModel,
-      _id: user._id,
-      data: dataToUpdate,
-    })({req});
+    const {error: updatingUserErr, doc: updatedUser} =
+      await GeneralServices.findByIdAndUpdate({
+        model: UsersModel,
+        _id: user._id,
+        data: dataToUpdate,
+      })({req});
 
     if (updatingUserErr) throw updatingUserErr;
 
-    req.extra.entities.user = user;
+    req.extra.entities.user = updatedUser;
 
     next();
   } catch (error) {
