@@ -4,8 +4,8 @@ const {
 } = require('../constants/generalConstant');
 
 const {
-  DEFAULT_SCHEMA_TYPE,
-  DEFAULT_CONTENT_TYPE,
+  OBJECT_SCHEMA_TYPE,
+  JSON_CONTENT_TYPE,
 } = require('../constants/swaggerConstants');
 
 /**
@@ -35,8 +35,8 @@ const buildRequestBody = ({requestBody}) => {
   const {
     fields,
     required = [],
-    schemaType = DEFAULT_SCHEMA_TYPE,
-    contentType = DEFAULT_CONTENT_TYPE,
+    schemaType = OBJECT_SCHEMA_TYPE,
+    contentType = JSON_CONTENT_TYPE,
   } = requestBody;
 
   return {
