@@ -583,7 +583,14 @@ module.exports = class UsersController {
       _id: loggedInUser._id,
       options: {
         fieldsInclusion: {
-          include: ['password', 'secretKeys.auth', 'secretKeys.otp'],
+          include: [
+            'password',
+            'secretKeys.auth',
+            'secretKeys.otp',
+            'OTPs.email',
+            'OTPs.phone',
+            'organizations',
+          ],
         },
       },
     })({req});
