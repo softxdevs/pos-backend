@@ -50,6 +50,17 @@ module.exports = async (req, res, next) => {
         model: UsersModel,
         _id: user._id,
         data: dataToUpdate,
+        options: {
+          fieldsInclusion: {
+            include: [
+              'secretKeys.auth',
+              'secretKeys.otp',
+              'OTPs.email',
+              'OTPs.phone',
+              'organizations',
+            ],
+          },
+        },
       })({req});
 
       if (updatingUserErr) throw updatingUserErr;
@@ -127,6 +138,17 @@ module.exports = async (req, res, next) => {
         model: UsersModel,
         _id: user._id,
         data: dataToUpdate,
+        options: {
+          fieldsInclusion: {
+            include: [
+              'secretKeys.auth',
+              'secretKeys.otp',
+              'OTPs.email',
+              'OTPs.phone',
+              'organizations',
+            ],
+          },
+        },
       })({req});
 
     if (updatingUserErr) throw updatingUserErr;
