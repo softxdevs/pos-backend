@@ -115,7 +115,7 @@ module.exports = {
       description:
         'Creates a new entity and updates permissions for non-admin users',
       requestBody: {
-        requestBodyFields: {
+        fields: {
           title: {
             type: 'string',
             description: 'Title of the entity',
@@ -449,7 +449,7 @@ module.exports = {
         },
       ],
       requestBody: {
-        requestBodyFields: {
+        fields: {
           title: {
             type: 'string',
             description: 'Updated title for the entity',
