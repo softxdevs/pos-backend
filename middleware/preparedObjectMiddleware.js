@@ -4,16 +4,20 @@ const {asyncTryCatch} = require('../utils/tryCatchUtils');
 module.exports.setPreparedObject =
   ({model, _id, key}) =>
   async (req, _, next) => {
-    const {response, error} = await asyncTryCatch({
-      fn: async () => await model.findOne({_id}),
-    });
+    try {
+      const {response, error} = await asyncTryCatch({
+        fn: async () => await model.findOne({_id}),
+      });
 
-    if (error) return next(GeneralErrorsFactories.badRequestErr());
+      if (error) throw GeneralErrorsFactories.badRequestErr();
 
-    if (!response) return next(GeneralErrorsFactories.notFoundErr());
+      if (!response) throw GeneralErrorsFactories.notFoundErr();
 
-    req.preparedObj = {
-      [key]: response,
-    };
-    next();
+      req.preparedObj = {
+        [key]: response,
+      };
+      next();
+    } catch (error) {
+      next(error);
+    }
   };

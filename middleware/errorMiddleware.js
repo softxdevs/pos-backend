@@ -4,23 +4,24 @@ const {GeneralErrorsFactories} = require('../factories');
 const {finalizeResponse} = require('../utils/expressUtils');
 const {checkErrorType} = require('../utils/general');
 
-module.exports = (err, req, res, next) => {
-  const {isAppError, isError} = checkErrorType({error: err});
+module.exports = (error, req, res, next) => {
+  const {isAppError, isError} = checkErrorType({error});
 
-  logger.error(err);
+  logger.error(error);
 
-  if (isError && !isAppError) err = GeneralErrorsFactories.internalErr();
+  if (isError && !isAppError) error = GeneralErrorsFactories.internalErr();
 
-  err.statusCode = err.statusCode || 500;
-  err.status = err.status ?? 'error';
+  error.statusCode = error.statusCode || 500;
+  error.status = error.status ?? 'error';
 
-  err.message = err.statusCode === 500 ? 'Something went wrong' : err.message;
+  error.message =
+    error.statusCode === 500 ? 'Something went wrong' : error.message;
 
   const errData = {
-    statusCode: err.statusCode,
-    message: err.message,
-    ...(err.body && {body: err.body}),
-    error: err.internalErr?.type ? err.internalErr : undefined,
+    statusCode: error.statusCode,
+    message: error.message,
+    ...(error.body && {body: error.body}),
+    error: error.internalErr?.type ? error.internalErr : undefined,
   };
 
   return finalizeResponse({data: errData, res});

@@ -1,7 +1,11 @@
 const {finalizeResponse} = require('../utils/expressUtils');
 
 module.exports = (req, res, next) => {
-  const data = req.extra.appResponse;
+  try {
+    const data = req.extra.appResponse;
 
-  return finalizeResponse({data, res});
+    return finalizeResponse({data, res});
+  } catch (error) {
+    next(error);
+  }
 };

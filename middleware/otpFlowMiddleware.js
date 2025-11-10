@@ -138,7 +138,7 @@ module.exports = async (req, res, next) => {
     req.extra.entities.user = retrievedUser;
 
     next();
-  } catch (err) {
-    next(err);
+  } catch (error) {
+    next(error);
   }
 };

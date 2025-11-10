@@ -55,10 +55,10 @@ module.exports = ({
     const uploadFn = multiple ? upload.array('files') : upload.single('file');
 
     // Invoke the upload function
-    uploadFn(req, res, (err) => {
-      if (err) {
+    uploadFn(req, res, (error) => {
+      if (error) {
         // If an error occurs during file upload, pass it to the error handler
-        throw err;
+        throw error;
       }
       if (multiple) {
         if ((!req.files || req.files.length === 0) && require)

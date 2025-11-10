@@ -38,7 +38,7 @@ module.exports = async (req, res, next) => {
     req.extra.jwtToken = verifiedToken;
 
     next();
-  } catch (err) {
+  } catch (error) {
     throw GeneralErrorsFactories.invalidTokenErr();
   }
 };
