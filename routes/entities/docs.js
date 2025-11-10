@@ -7,7 +7,7 @@ module.exports = {
       summary: 'Bulk update entities',
       description: 'Updates multiple entities at once by their IDs',
       requestBody: {
-        requestBodyFields: {
+        fields: {
           ids: {
             type: 'array',
             description: 'List of entity IDs to update',
@@ -121,7 +121,7 @@ module.exports = {
       summary: 'Bulk delete entities',
       description: 'Deletes multiple entities by their IDs',
       requestBody: {
-        requestBodyFields: {
+        fields: {
           ids: {
             type: 'array',
             description: 'List of entity IDs to delete',

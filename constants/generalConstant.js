@@ -37,5 +37,3 @@ module.exports.TOKEN_TYPES = {
     value: 'invitation',
   },
 };
-module.exports.DEFAULT_CONTENT_TYPE = 'application/json';
-module.exports.DEFAULT_SCHEMA_TYPE = 'object';
