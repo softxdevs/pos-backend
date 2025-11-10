@@ -123,7 +123,9 @@ module.exports = async (req, res, next) => {
       throw UsersErrorsFactories.otpInvalidOrExpiredErr();
 
     const dataToUpdate = {
-      OTPs: undefined,
+      $unset: {
+        OTPs: '',
+      },
       secretKeys: {
         ...user.secretKeys,
         auth:
