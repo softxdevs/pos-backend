@@ -11,7 +11,8 @@ module.exports = (socket, next) => {
     if (decodedObj) {
       socket.organizationId =
         decodedObj?.user.currentActiveOrganization.organizationId;
-      next();
+
+      return next();
     } else {
       logger.error('Socket cannot be authenticated');
     }
