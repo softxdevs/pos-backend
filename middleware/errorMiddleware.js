@@ -1,8 +1,8 @@
 const logger = require('./loggerMiddleware');
 
 const {GeneralErrorsFactories} = require('../factories');
+const {finalizeResponse} = require('../utils/expressUtils');
 const {checkErrorType} = require('../utils/general');
-const {finalizeResponse} = require('../utils/middlewareUtils');
 
 module.exports = (err, req, res, next) => {
   const {isAppError, isError} = checkErrorType({error: err});
