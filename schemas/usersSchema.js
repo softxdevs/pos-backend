@@ -8,12 +8,8 @@ const commonFieldsSchema = commonSchema();
 
 // 🧩 Common reusable fields
 const nameFieldsSchema = {
-  firstName: commonFieldsSchema
-    .name({fieldName: 'First Name'})
-    .required('First Name is required'),
-  lastName: commonFieldsSchema
-    .name({fieldName: 'Last Name'})
-    .required('Last Name is required'),
+  firstName: commonFieldsSchema.name({fieldName: 'First Name'}),
+  lastName: commonFieldsSchema.name({fieldName: 'Last Name'}),
 };
 
 // 🧾 Create User
@@ -24,7 +20,8 @@ module.exports.validateCreateRequest = ({data: user}) => {
     password: commonFieldsSchema
       .passwordWithValidation()
       .required('Password is required'),
-    ...nameFieldsSchema,
+    firstName: nameFieldsSchema.firstName.required('First Name is required'),
+    lastName: nameFieldsSchema.lastName.required('Last Name is required'),
   });
 
   return validatorUtils.validate({schema: userSchema, data: user});
@@ -103,7 +100,8 @@ module.exports.validateVerifyInvitedUserRequest = ({data}) => {
     password: commonFieldsSchema
       .passwordWithValidation()
       .required('Password is required'),
-    ...nameFieldsSchema,
+    firstName: nameFieldsSchema.firstName.required('First Name is required'),
+    lastName: nameFieldsSchema.lastName.required('Last Name is required'),
   });
 
   return validatorUtils.validate({schema: verifySchema, data});
@@ -112,7 +110,8 @@ module.exports.validateVerifyInvitedUserRequest = ({data}) => {
 // ✏️ Update User
 module.exports.validateUpdateUserRequest = ({data}) => {
   const updateSchema = Yup.object().shape({
-    ...nameFieldsSchema,
+    firstName: nameFieldsSchema.firstName.required('First Name is required'),
+    lastName: nameFieldsSchema.lastName.required('Last Name is required'),
   });
 
   return validatorUtils.validate({schema: updateSchema, data});
@@ -135,8 +134,8 @@ module.exports.validateLanguage = ({data}) => {
 //Profile update
 module.exports.validateProfileUpdateRequest = ({data: user}) => {
   const profileUpdateSchema = Yup.object().shape({
-    firstName: Yup.string().nullable(),
-    lastName: Yup.string().nullable(),
+    firstName: nameFieldsSchema.firstName,
+    lastName: nameFieldsSchema.lastName,
     email: commonFieldsSchema.email(),
     phoneNo: commonFieldsSchema.phoneNo(),
     currentPassword: Yup.string().nullable(),
