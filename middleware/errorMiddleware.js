@@ -5,11 +5,18 @@ const {finalizeResponse} = require('../utils/expressUtils');
 const {checkErrorType} = require('../utils/general');
 
 module.exports = (error, req, res, next) => {
-  const {isAppError, isError} = checkErrorType({error});
+  //Special Case: Otp flow middleware add that flag to skip further processing if it's an OTP required response
+  if (req.extra.flags?.isOtpResponse) {
+    req.extra.appResponse = error;
+
+    return finalizeResponse({req, res});
+  }
+
+  const {isAppError} = checkErrorType({error});
 
   logger.error(error);
 
-  if (isError && !isAppError) error = GeneralErrorsFactories.internalErr();
+  if (!isAppError) error = GeneralErrorsFactories.internalErr();
 
   error.statusCode = error.statusCode || 500;
   error.status = error.status ?? 'error';
@@ -20,9 +27,10 @@ module.exports = (error, req, res, next) => {
   const errData = {
     statusCode: error.statusCode,
     message: error.message,
-    ...(error.body && {body: error.body}),
     error: error.internalErr?.type ? error.internalErr : undefined,
   };
 
-  return finalizeResponse({data: errData, res});
+  req.extra.errResponse = errData;
+
+  return finalizeResponse({req, res});
 };

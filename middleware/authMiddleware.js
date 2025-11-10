@@ -19,7 +19,15 @@ module.exports = async (req, res, next) => {
     const {success, user, error} = await UsersServices.getUserById({
       _id: userId,
       options: {
-        fieldsInclusion: {include: ['secretKeys.auth', 'organizations']},
+        fieldsInclusion: {
+          include: [
+            'secretKeys.auth',
+            'secretKeys.otp',
+            'OTPs.email',
+            'OTPs.phone',
+            'organizations',
+          ],
+        },
       },
     })({req});
 

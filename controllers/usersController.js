@@ -270,7 +270,13 @@ module.exports = class UsersController {
       options: {
         fieldsInclusion: {
           // Include organizations so currentActiveOrganization virtual is available
-          include: ['secretKeys.auth', 'organizations'],
+          include: [
+            'secretKeys.auth',
+            'secretKeys.otp',
+            'OTPs.email',
+            'OTPs.phone',
+            'organizations',
+          ],
         },
       },
     })({req});
