@@ -83,17 +83,13 @@ module.exports = async (req, res, next) => {
         isRegenerateAllowTimeNeeded: true,
       });
 
-      if (req?.extra?.isLoginRequest) req.extra.entities.user = undefined;
-
-      return next(
-        UsersResponsesFactories.otpRequired({
-          token,
-          OTPsRequired: {
-            email: true,
-            phone: true,
-          },
-        })
-      );
+      throw UsersResponsesFactories.otpRequired({
+        token,
+        OTPsRequired: {
+          email: true,
+          phone: true,
+        },
+      });
     }
 
     if (!inputData.token) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
@@ -139,6 +135,8 @@ module.exports = async (req, res, next) => {
 
     next();
   } catch (error) {
+    req.extra.appResponse = undefined;
+    req.extra.entities = {};
     next(error);
   }
 };
