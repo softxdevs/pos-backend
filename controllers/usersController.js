@@ -618,6 +618,7 @@ module.exports = class UsersController {
           ...retrievedUser.secretKeys,
           auth: generateRandomString({length: secretKeyLength}),
         };
+        data.isLogoutFromAllDevices = undefined;
       }
     }
 
