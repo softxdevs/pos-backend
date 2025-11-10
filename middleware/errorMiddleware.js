@@ -19,6 +19,7 @@ module.exports = (err, req, res, next) => {
   const errData = {
     statusCode: err.statusCode,
     message: err.message,
+    ...(err.body && {body: err.body}),
     error: err.internalErr?.type ? err.internalErr : undefined,
   };
 

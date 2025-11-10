@@ -85,15 +85,15 @@ module.exports = async (req, res, next) => {
 
       if (req?.extra?.isLoginRequest) req.extra.entities.user = undefined;
 
-      req.extra.appResponse = UsersResponsesFactories.otpRequired({
-        token,
-        OTPsRequired: {
-          email: true,
-          phone: true,
-        },
-      });
-
-      return next();
+      return next(
+        UsersResponsesFactories.otpRequired({
+          token,
+          OTPsRequired: {
+            email: true,
+            phone: true,
+          },
+        })
+      );
     }
 
     if (!inputData.token) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
