@@ -1,3 +1,5 @@
+const mongoose = require('mongoose');
+
 const {attachExtraQueriesFromOptions} = require('../utils/aclUtils');
 const {convertMongoIdsInQuery} = require('../utils/general');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
@@ -648,5 +650,24 @@ module.exports.countDocuments = async ({model, query = {}, options = {}}) => {
     success,
     error,
     count: response,
+  };
+};
+
+module.exports.wrapWithTransaction = function () {
+  return async function ({fn}) {
+    const session = await mongoose.startSession();
+    session.startTransaction();
+
+    try {
+      const result = await fn(session);
+      await session.commitTransaction();
+
+      return result;
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
   };
 };

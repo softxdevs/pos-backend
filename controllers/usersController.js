@@ -1,8 +1,7 @@
 const config = require('config');
 const mongoose = require('mongoose');
 
-const {usersConstants, accessConstants} = require('../constants');
-const {TOKEN_TYPES, secretKeyLength} = require('../constants/generalConstant');
+const {secretKeyLength, TOKEN_TYPES} = require('../constants/generalConstant');
 
 const {
   UsersErrorsFactories,
@@ -10,13 +9,14 @@ const {
   UsersResponsesFactories,
   GeneralResponsesFactories,
 } = require('../factories');
+const {wrapWithTransaction} = require('../factories/MongoFactories');
+const {UsersControllerHelpers} = require('../helpers');
 const {PermissionsModel, UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
 
 const {
   jwtUtils,
   getLocaleFromCookie,
-  isDocumentDuplicationError,
   isEnvProd,
   userUtils,
   otpUtils,
@@ -59,90 +59,40 @@ const decodeAndVerifyTokenAction = async ({
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
-    const data = req.body;
+    await wrapWithTransaction()({
+      fn: async (session) => {
+        const data = req.body;
 
-    let session = null;
-
-    try {
-      session = await mongoose.startSession();
-      session.startTransaction();
-
-      const {user: createdUser, error: userCreationError} =
-        await UsersServices.createUser({
+        const user = await UsersControllerHelpers.createUser({
           data,
           session,
-          optionsInclude: ['organizations'],
         })({req});
-      if (isDocumentDuplicationError({error: userCreationError})) {
-        throw UsersErrorsFactories.userAlreadyRegisteredErr();
-      }
 
-      if (userCreationError) throw userCreationError;
+        const organization =
+          await UsersControllerHelpers.createOrganizationForUser({
+            user,
+            session,
+          })({req});
 
-      const {error: organizationError, organization} =
-        await UsersServices.createUserOrganization({
-          organizationData: {
-            organizationName: `${data.firstName}'s Organization`,
-            creatorId: createdUser._id,
-          },
+        const permissions =
+          await UsersControllerHelpers.assignDefaultPermissions({
+            user,
+            organization,
+            session,
+          })({req});
+
+        await UsersControllerHelpers.finalizeUserCreation({
+          user,
+          organization,
+          permissions,
           session,
-        })({req});
+        })();
 
-      if (organizationError) throw organizationError;
+        await UsersControllerHelpers.sendVerificationEmail({user})({req});
 
-      const organizationId = organization._id;
-
-      const {doc: permissions, error: createPermissionError} =
-        await GeneralServices.create({
-          model: PermissionsModel,
-          data: {
-            userId: createdUser._id,
-            organizationId,
-            levels: {
-              users: {
-                view: [accessConstants.ACCESS_LEVELS.all],
-                update: [accessConstants.ACCESS_LEVELS.all],
-              },
-              entities: {
-                view: [accessConstants.ACCESS_LEVELS.all],
-                update: [accessConstants.ACCESS_LEVELS.all],
-                remove: [accessConstants.ACCESS_LEVELS.all],
-              },
-            },
-          },
-          session,
-        })({req});
-
-      if (createPermissionError) throw createPermissionError;
-
-      createdUser.organizations.push({
-        organizationId,
-        permissions: permissions._id,
-        role: usersConstants.SYSTEM_ROLES.admin.value,
-        isActive: true,
-      });
-
-      const generatedToken = createdUser.generateToken({
-        type: TOKEN_TYPES.verification.value,
-      });
-
-      await createdUser.save({session});
-
-      await actions.users.verifyUser({
-        user: createdUser,
-        locale: getLocaleFromCookie({req}),
-        token: generatedToken,
-      });
-
-      await session.commitTransaction();
-
-      return UsersResponsesFactories.userRegisteredSuccessfully();
-    } catch (error) {
-      if (session) await session.abortTransaction();
-      throw error;
-    } finally {
-      if (session) session.endSession();
-    }
+        next(UsersResponsesFactories.userRegisteredSuccessfully());
+      },
+    });
   }
 
   static async inviteUser(req, res, next) {
