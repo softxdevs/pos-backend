@@ -19,6 +19,7 @@ module.exports = async (req, res, next) => {
     const {success, user, error} = await UsersServices.getUserById({
       _id: userId,
       options: {
+        // Including all necessary fields such as secret keys and OTPs 'secretKeys.auth' is used for authentication (login), while 'OTPs' is used for OTP verification and related flows.
         fieldsInclusion: {
           include: [
             'secretKeys.auth',

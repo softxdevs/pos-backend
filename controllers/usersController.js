@@ -303,6 +303,8 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
+
+      // Including all necessary fields such as secret keys and OTPs 'secretKeys.auth' is used for authentication (login), while 'OTPs' is used for OTP verification and related flows.
       optionsInclude: [
         'password',
         'organizations',
