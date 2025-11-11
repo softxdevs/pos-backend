@@ -21,7 +21,10 @@ module.exports = class GeneralController {
       if (error) throw error;
 
       if (doc) {
-        next(GeneralResponsesFactories.dataSavedSuccessfully({data: doc, key}));
+        return GeneralResponsesFactories.dataSavedSuccessfully({
+          data: doc,
+          key,
+        });
       }
     };
   }
@@ -38,9 +41,10 @@ module.exports = class GeneralController {
       })({req});
       if (!success) throw error;
       if (docs) {
-        next(
-          GeneralResponsesFactories.dataRetrievedSuccessfully({data: docs, key})
-        );
+        return GeneralResponsesFactories.dataRetrievedSuccessfully({
+          data: docs,
+          key,
+        });
       } else {
         throw GeneralErrorsFactories.notFoundErr();
       }
@@ -57,9 +61,10 @@ module.exports = class GeneralController {
       })({req});
       if (!success) throw error;
       if (docs) {
-        next(
-          GeneralResponsesFactories.dataRetrievedSuccessfully({data: docs, key})
-        );
+        return GeneralResponsesFactories.dataRetrievedSuccessfully({
+          data: docs,
+          key,
+        });
       } else {
         throw GeneralErrorsFactories.notFoundErr();
       }
@@ -77,9 +82,10 @@ module.exports = class GeneralController {
       })({req});
       if (!success) throw error;
       if (docs) {
-        next(
-          GeneralResponsesFactories.dataRetrievedSuccessfully({data: docs, key})
-        );
+        return GeneralResponsesFactories.dataRetrievedSuccessfully({
+          data: docs,
+          key,
+        });
       } else {
         throw GeneralErrorsFactories.notFoundErr();
       }
@@ -107,7 +113,10 @@ module.exports = class GeneralController {
         throw GeneralErrorsFactories.notFoundErr();
       }
 
-      next(GeneralResponsesFactories.dataUpdatedSuccessfully({data: doc, key}));
+      return GeneralResponsesFactories.dataUpdatedSuccessfully({
+        data: doc,
+        key,
+      });
     };
   }
 
@@ -125,9 +134,10 @@ module.exports = class GeneralController {
       if (!doc) {
         throw GeneralErrorsFactories.notFoundErr();
       } else {
-        next(
-          GeneralResponsesFactories.dataDeletedSuccessfully({data: doc, key})
-        );
+        return GeneralResponsesFactories.dataDeletedSuccessfully({
+          data: doc,
+          key,
+        });
       }
     };
   }
@@ -146,9 +156,10 @@ module.exports = class GeneralController {
       if (!doc) {
         throw GeneralErrorsFactories.notFoundErr();
       } else {
-        next(
-          GeneralResponsesFactories.dataDeletedSuccessfully({data: doc, key})
-        );
+        return GeneralResponsesFactories.dataDeletedSuccessfully({
+          data: doc,
+          key,
+        });
       }
     };
   }

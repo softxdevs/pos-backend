@@ -12,6 +12,6 @@ module.exports = rateLimit({
     return req.method === 'OPTIONS' || req.url === '/favicon.ico';
   },
   handler: (req, res, next, options) => {
-    throw GeneralErrorsFactories.tooManyRequestsErr();
+    return next(GeneralErrorsFactories.tooManyRequestsErr());
   },
 });

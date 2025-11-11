@@ -19,7 +19,16 @@ module.exports = async (req, res, next) => {
     const {success, user, error} = await UsersServices.getUserById({
       _id: userId,
       options: {
-        fieldsInclusion: {include: ['secretKeys.auth', 'organizations']},
+        // Including all necessary fields such as secret keys and OTPs 'secretKeys.auth' is used for authentication (login), while 'OTPs' is used for OTP verification and related flows.
+        fieldsInclusion: {
+          include: [
+            'secretKeys.auth',
+            'secretKeys.otp',
+            'OTPs.email',
+            'OTPs.phone',
+            'organizations',
+          ],
+        },
       },
     })({req});
 
@@ -38,7 +47,7 @@ module.exports = async (req, res, next) => {
     req.extra.jwtToken = verifiedToken;
 
     next();
-  } catch (err) {
+  } catch (error) {
     throw GeneralErrorsFactories.invalidTokenErr();
   }
 };

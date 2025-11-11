@@ -55,12 +55,10 @@ module.exports = class EntitiesController {
         await session.commitTransaction();
       }
 
-      next(
-        GeneralResponsesFactories.dataSavedSuccessfully({
-          data: entity,
-          key: 'entity',
-        })
-      );
+      return GeneralResponsesFactories.dataSavedSuccessfully({
+        data: entity,
+        key: 'entity',
+      });
     } catch (error) {
       if (session) await session.abortTransaction();
       throw error;
@@ -78,12 +76,10 @@ module.exports = class EntitiesController {
 
     if (!success) throw error;
     if (docs) {
-      next(
-        GeneralResponsesFactories.dataRetrievedSuccessfully({
-          data: docs,
-          key: 'entities',
-        })
-      );
+      return GeneralResponsesFactories.dataRetrievedSuccessfully({
+        data: docs,
+        key: 'entities',
+      });
     } else {
       throw GeneralErrorsFactories.notFoundErr();
     }
@@ -104,12 +100,10 @@ module.exports = class EntitiesController {
 
     if (error) throw error;
     if (docs && areDocumentsUpdated)
-      next(
-        GeneralResponsesFactories.dataUpdatedSuccessfully({
-          data: docs,
-          key: 'entities',
-        })
-      );
+      return GeneralResponsesFactories.dataUpdatedSuccessfully({
+        data: docs,
+        key: 'entities',
+      });
     else throw GeneralErrorsFactories.notFoundErr();
   }
 
@@ -127,12 +121,10 @@ module.exports = class EntitiesController {
 
     if (error) throw error;
     if (docs && areDocumentsDeleted)
-      next(
-        GeneralResponsesFactories.dataDeletedSuccessfully({
-          data: docs,
-          key: 'entities',
-        })
-      );
+      return GeneralResponsesFactories.dataDeletedSuccessfully({
+        data: docs,
+        key: 'entities',
+      });
     else throw GeneralErrorsFactories.notFoundErr();
   }
 };

@@ -15,9 +15,11 @@ module.exports = (req, res, next) => {
   } catch (error) {
     // if any error occurs while setting platform, return bad request error
     return next(
-      GeneralErrorsFactories.badRequestErr({customMessage: 'Invalid Platform'})
+      GeneralErrorsFactories.badRequestErr({
+        customMessage: 'Invalid Platform',
+      })
     );
   }
 
-  return next();
+  next();
 };

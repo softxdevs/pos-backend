@@ -3,6 +3,7 @@ const bcryptUtils = require('./bcryptUtils');
 const catchAsync = require('./catchAsync');
 const cronJobsUtils = require('./cronJobsUtils');
 const dateUtils = require('./dateUtils');
+const expressUtils = require('./expressUtils');
 const extraReqUtils = require('./extraReqUtils');
 const fileUtils = require('./fileUtils');
 const generalUtils = require('./general');
@@ -28,4 +29,5 @@ module.exports = {
   userUtils,
   otpUtils,
   bcryptUtils,
+  expressUtils,
 };

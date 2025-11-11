@@ -1,28 +1,36 @@
 const logger = require('./loggerMiddleware');
 
 const {GeneralErrorsFactories} = require('../factories');
+const {finalizeResponse} = require('../utils/expressUtils');
 const {checkErrorType} = require('../utils/general');
 
-module.exports = (data, req, res, next) => {
-  const {isAppError, isError} = checkErrorType({error: data});
+module.exports = (error, req, res, next) => {
+  //Special Case: Otp flow middleware add that flag to skip further processing if it's an OTP required response
+  if (req.extra.flags?.isOtpResponse) {
+    req.extra.appResponse = error;
 
-  if (!isAppError && !isError) return next(data);
+    return finalizeResponse({req, res});
+  }
 
-  logger.error(data);
+  const {isAppError} = checkErrorType({error});
 
-  if (isError && !isAppError) data = GeneralErrorsFactories.internalErr();
+  logger.error(error);
 
-  data.statusCode = data.statusCode || 500;
-  data.status = data.status ?? 'error';
+  if (!isAppError) error = GeneralErrorsFactories.internalErr();
 
-  data.message =
-    data.statusCode === 500 ? 'Something went wrong' : data.message;
+  error.statusCode = error.statusCode || 500;
+  error.status = error.status ?? 'error';
+
+  error.message =
+    error.statusCode === 500 ? 'Something went wrong' : error.message;
 
   const errData = {
-    statusCode: data.statusCode,
-    message: data.message,
-    error: data.internalErr?.type ? data.internalErr : undefined,
+    statusCode: error.statusCode,
+    message: error.message,
+    error: error.internalErr?.type ? error.internalErr : undefined,
   };
 
-  return next(errData);
+  req.extra.errResponse = errData;
+
+  return finalizeResponse({req, res});
 };

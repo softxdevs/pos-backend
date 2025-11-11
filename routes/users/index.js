@@ -142,31 +142,6 @@ router.patch(
 );
 
 router.patch(
-  '/:_id',
-  authMiddleware,
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUserIdParams,
-    reqProperty: 'params',
-  }),
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'update',
-  }),
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUpdateUserRequest,
-    reqProperty: 'body',
-  }),
-  catchAsync((req, res, next) =>
-    GeneralController.updateById({
-      model: UsersModel,
-      _id: req.params._id,
-      key: 'User',
-      data: req.body,
-    })(req, res, next)
-  )
-);
-
-router.patch(
   '/reset/:token',
   validatorMiddleware({
     validateFunction: usersSchema.validateResetPasswordRequest,

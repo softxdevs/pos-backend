@@ -1,8 +1,12 @@
 // eslint-disable-next-line local-rules/enforce-single-object-param
 module.exports = (fn) => async (req, res, next) => {
   try {
-    await fn(req, res, next);
+    const appResponse = await fn(req, res, next);
+
+    if (appResponse) req.extra.appResponse = appResponse;
+
+    next();
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
