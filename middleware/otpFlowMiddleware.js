@@ -1,7 +1,6 @@
 const {secretKeyLength} = require('../constants/generalConstant');
 const {UsersErrorsFactories, UsersResponsesFactories} = require('../factories');
-const {UsersModel} = require('../models');
-const GeneralServices = require('../services/generalServices');
+const UsersServices = require('../services/usersServices');
 
 const {otpUtils, generateRandomString, jwtUtils} = require('../utils');
 const actions = require('../utils/actions');
@@ -11,6 +10,26 @@ module.exports = async (req, res, next) => {
     const user = req.extra.entities.user;
 
     if (!user) throw UsersErrorsFactories.userNotFoundErr();
+
+    const {
+      success,
+      user: retrievedUser,
+      error,
+    } = await UsersServices.getUserById({
+      _id: user._id,
+      options: {
+        fieldsInclusion: {
+          include: [
+            'secretKeys.auth',
+            'secretKeys.otp',
+            'OTPs.email',
+            'OTPs.phone',
+          ],
+        },
+      },
+    })({req});
+
+    if (!success) throw error;
 
     const inputData = req.body;
 
@@ -29,54 +48,27 @@ module.exports = async (req, res, next) => {
         },
       });
 
-      const dataToUpdate = {
-        OTPs: {
-          ...user.OTPs,
-          email: otpJwtTokenForEmail,
-          phone: otpJwtTokenForPhone,
-        },
-        secretKeys: {
-          ...user.secretKeys,
-          auth:
-            user.secretKeys?.auth ??
-            generateRandomString({
-              length: secretKeyLength,
-            }),
-          otp: dbSecretKey,
-        },
-      };
+      retrievedUser.OTPs.email = otpJwtTokenForEmail;
+      retrievedUser.OTPs.phone = otpJwtTokenForPhone;
 
-      const {error: updatingUserErr} = await GeneralServices.findByIdAndUpdate({
-        model: UsersModel,
-        _id: user._id,
-        data: dataToUpdate,
-        options: {
-          fieldsInclusion: {
-            include: [
-              'secretKeys.auth',
-              'secretKeys.otp',
-              'OTPs.email',
-              'OTPs.phone',
-              'organizations',
-            ],
-          },
-        },
-      })({req});
+      retrievedUser.secretKeys.otp = dbSecretKey;
 
-      if (updatingUserErr) throw updatingUserErr;
+      await retrievedUser.save();
 
       await actions.users.sendOtp.multiple({
         user: {
-          ...(user.toObject ? user.toObject() : user),
-          email: inputData?.email ?? user.email,
-          phoneNo: inputData?.phoneNo ?? user.phoneNo,
+          ...(retrievedUser.toObject
+            ? retrievedUser.toObject()
+            : retrievedUser),
+          email: inputData?.email ?? retrievedUser.email,
+          phoneNo: inputData?.phoneNo ?? retrievedUser.phoneNo,
         },
         OTPs: {email: plainOtpForEmail, phone: plainOtpForPhone},
       });
 
       const {token} = otpUtils.generateOtpJwtToken({
         payload: {
-          _id: user._id,
+          _id: retrievedUser._id,
           isOtpForEmail: true,
           isOtpForPhone: true,
         },
@@ -108,8 +100,8 @@ module.exports = async (req, res, next) => {
       isOTPsInvalidOrExpired,
       isOTPsVerified,
     } = await otpUtils.verifyOTPs({
-      OTPs: user.OTPs,
-      secretKeys: user.secretKeys,
+      OTPs: retrievedUser.OTPs,
+      secretKeys: retrievedUser.secretKeys,
       neededVerificationForOTPs: {
         email: true,
         phone: true,
@@ -122,40 +114,18 @@ module.exports = async (req, res, next) => {
     if (isOTPsInvalidOrExpired || !isOTPsVerified)
       throw UsersErrorsFactories.otpInvalidOrExpiredErr();
 
-    const dataToUpdate = {
-      $unset: {
-        OTPs: '',
-      },
-      secretKeys: {
-        ...user.secretKeys,
-        auth:
-          user.secretKeys?.auth ??
-          generateRandomString({length: secretKeyLength}),
-        otp: undefined,
-      },
-    };
+    retrievedUser.OTPs = undefined;
 
-    const {error: updatingUserErr, doc: updatedUser} =
-      await GeneralServices.findByIdAndUpdate({
-        model: UsersModel,
-        _id: user._id,
-        data: dataToUpdate,
-        options: {
-          fieldsInclusion: {
-            include: [
-              'secretKeys.auth',
-              'secretKeys.otp',
-              'OTPs.email',
-              'OTPs.phone',
-              'organizations',
-            ],
-          },
-        },
-      })({req});
+    retrievedUser.secretKeys.otp = undefined;
 
-    if (updatingUserErr) throw updatingUserErr;
+    if (!retrievedUser.secretKeys?.auth)
+      retrievedUser.secretKeys.auth = generateRandomString({
+        length: secretKeyLength,
+      });
 
-    req.extra.entities.user = updatedUser;
+    await retrievedUser.save();
+
+    req.extra.entities.user = retrievedUser;
 
     next();
   } catch (error) {

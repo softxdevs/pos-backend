@@ -271,13 +271,7 @@ module.exports = class UsersController {
       options: {
         fieldsInclusion: {
           // Include organizations so currentActiveOrganization virtual is available
-          include: [
-            'secretKeys.auth',
-            'secretKeys.otp',
-            'OTPs.email',
-            'OTPs.phone',
-            'organizations',
-          ],
+          include: ['secretKeys.auth', 'organizations'],
         },
       },
     })({req});
@@ -305,15 +299,8 @@ module.exports = class UsersController {
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
 
-      // Including all necessary fields such as secret keys and OTPs 'secretKeys.auth' is used for authentication (login), while 'OTPs' is used for OTP verification and related flows.
-      optionsInclude: [
-        'password',
-        'organizations',
-        'secretKeys.auth',
-        'secretKeys.otp',
-        'OTPs.email',
-        'OTPs.phone',
-      ],
+      // Including all necessary fields such as 'secretKeys.auth' is used for authentication (login).
+      optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
     })({req});
 
     if (!isSuccessful) throw error;
@@ -371,7 +358,7 @@ module.exports = class UsersController {
       _id: decodedToken._id,
       options: {
         fieldsInclusion: {
-          include: ['secretKeys.otp', 'secretKeys.auth'],
+          include: ['secretKeys.otp', 'OTPs.email', 'OTPs.phone'],
         },
       },
     })({req});
@@ -393,16 +380,10 @@ module.exports = class UsersController {
       },
     });
 
-    retrievedUser.secretKeys = {
-      ...retrievedUser.secretKeys,
-      otp: dbSecretKey,
-    };
+    retrievedUser.secretKeys.otp = dbSecretKey;
 
-    retrievedUser.OTPs = {
-      ...retrievedUser.OTPs,
-      email: otpJwtTokenForEmail,
-      phone: otpJwtTokenForPhone,
-    };
+    retrievedUser.OTPs.email = otpJwtTokenForEmail;
+    retrievedUser.OTPs.phone = otpJwtTokenForPhone;
 
     await retrievedUser.save();
 
@@ -575,78 +556,85 @@ module.exports = class UsersController {
     // Check if current password is provided
     const hasCurrentPassword = Boolean(data.currentPassword);
 
-    const {
-      success: isSuccessful,
-      user: retrievedUser,
-      error: gettingUserErr,
-    } = await UsersServices.getUserById({
-      _id: loggedInUser._id,
-      options: {
-        fieldsInclusion: {
-          include: [
-            'password',
-            'secretKeys.auth',
-            'secretKeys.otp',
-            'OTPs.email',
-            'OTPs.phone',
-            'organizations',
-          ],
-        },
-      },
-    })({req});
+    let session = null;
 
-    if (!isSuccessful) throw gettingUserErr;
+    try {
+      session = await mongoose.startSession();
+      session.startTransaction();
 
-    //Update the password
-    if (hasCurrentPassword) {
-      const {isPasswordVerified, error: verificationError} =
-        await UsersServices.verifyUserPassword({
-          inputPassword: data.currentPassword,
-          dbPassword: retrievedUser.password,
-        })({req});
-
-      if (verificationError) throw verificationError;
-
-      if (!isPasswordVerified)
-        throw UsersErrorsFactories.wrongCurrentPasswordErr();
-
-      data.password = data.newPassword;
-      data.currentPassword = undefined;
-
-      if (data.isLogoutFromAllDevices) {
-        data.secretKeys = {
-          ...retrievedUser.secretKeys,
-          auth: generateRandomString({length: secretKeyLength}),
-        };
-        data.isLogoutFromAllDevices = undefined;
-      }
-    }
-
-    const {doc: updatedUser, error: updatingUserErr} =
-      await GeneralServices.findByIdAndUpdate({
-        model: UsersModel,
+      const {
+        success: isSuccessful,
+        user: retrievedUser,
+        error: gettingUserErr,
+      } = await UsersServices.getUserById({
         _id: loggedInUser._id,
-        data,
         options: {
           fieldsInclusion: {
-            include: [
-              'organizations',
-              'secretKeys.auth',
-              'secretKeys.otp',
-              'OTPs.email',
-              'OTPs.phone',
-            ],
+            include: ['password', 'secretKeys.auth', 'organizations'],
           },
         },
       })({req});
-    if (isDocumentDuplicationError({error: updatingUserErr})) {
-      throw UsersErrorsFactories.userAlreadyRegisteredErr();
+
+      if (!isSuccessful) throw gettingUserErr;
+
+      //Update the password
+      if (hasCurrentPassword) {
+        const {isPasswordVerified, error: verificationError} =
+          await UsersServices.verifyUserPassword({
+            inputPassword: data.currentPassword,
+            dbPassword: retrievedUser.password,
+          })({req});
+
+        if (verificationError) throw verificationError;
+
+        if (!isPasswordVerified)
+          throw UsersErrorsFactories.wrongCurrentPasswordErr();
+
+        data.password = data.newPassword;
+        data.currentPassword = undefined;
+
+        if (data.isLogoutFromAllDevices) {
+          data.secretKeys = {
+            ...retrievedUser.secretKeys,
+            auth: generateRandomString({length: secretKeyLength}),
+          };
+
+          data.isLogoutFromAllDevices = undefined;
+
+          retrievedUser.secretKeys.auth = data.secretKeys.auth;
+        }
+      }
+
+      const {doc: updatedUser, error: updatingUserErr} =
+        await GeneralServices.findByIdAndUpdate({
+          model: UsersModel,
+          _id: loggedInUser._id,
+          data,
+          options: {
+            fieldsInclusion: {
+              include: ['secretKeys.auth', 'organizations'],
+            },
+          },
+          session,
+        })({req});
+      if (isDocumentDuplicationError({error: updatingUserErr})) {
+        throw UsersErrorsFactories.userAlreadyRegisteredErr();
+      }
+
+      if (updatingUserErr) throw updatingUserErr;
+
+      await retrievedUser.save({session});
+
+      req.extra.entities.user = updatedUser;
+
+      await session.commitTransaction();
+
+      return UsersResponsesFactories.profileUpdatedSuccessfully();
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
     }
-
-    if (updatingUserErr) throw updatingUserErr;
-
-    req.extra.entities.user = updatedUser;
-
-    return UsersResponsesFactories.profileUpdatedSuccessfully();
   }
 };
