@@ -14,10 +14,11 @@ module.exports.dynamicRoutesMiddlewareChecker =
     try {
       const params = req.params || {};
       let dynamicRoute = req.path;
-      Object.keys(params).forEach((key) => {
+
+      for (const key of Object.keys(params)) {
         dynamicRoute = dynamicRoute.replace(params[key], `:${key}`);
         req.params[key] = String(params[key]);
-      });
+      }
 
       if (dynamicRoute === req.path) return fn();
 
