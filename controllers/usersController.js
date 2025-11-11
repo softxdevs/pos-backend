@@ -2,7 +2,7 @@ const config = require('config');
 const mongoose = require('mongoose');
 
 const {usersConstants, accessConstants} = require('../constants');
-const {TOKEN_TYPES} = require('../constants/generalConstant');
+const {TOKEN_TYPES, secretKeyLength} = require('../constants/generalConstant');
 
 const {
   UsersErrorsFactories,
@@ -20,6 +20,7 @@ const {
   isEnvProd,
   userUtils,
   otpUtils,
+  generateRandomString,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -582,7 +583,14 @@ module.exports = class UsersController {
       _id: loggedInUser._id,
       options: {
         fieldsInclusion: {
-          include: ['password'],
+          include: [
+            'password',
+            'secretKeys.auth',
+            'secretKeys.otp',
+            'OTPs.email',
+            'OTPs.phone',
+            'organizations',
+          ],
         },
       },
     })({req});
@@ -604,18 +612,40 @@ module.exports = class UsersController {
 
       data.password = data.newPassword;
       data.currentPassword = undefined;
+
+      if (data.isLogoutFromAllDevices) {
+        data.secretKeys = {
+          ...retrievedUser.secretKeys,
+          auth: generateRandomString({length: secretKeyLength}),
+        };
+        data.isLogoutFromAllDevices = undefined;
+      }
     }
 
-    const {error: updatingUserErr} = await GeneralServices.findByIdAndUpdate({
-      model: UsersModel,
-      _id: loggedInUser._id,
-      data,
-    })({req});
+    const {doc: updatedUser, error: updatingUserErr} =
+      await GeneralServices.findByIdAndUpdate({
+        model: UsersModel,
+        _id: loggedInUser._id,
+        data,
+        options: {
+          fieldsInclusion: {
+            include: [
+              'organizations',
+              'secretKeys.auth',
+              'secretKeys.otp',
+              'OTPs.email',
+              'OTPs.phone',
+            ],
+          },
+        },
+      })({req});
     if (isDocumentDuplicationError({error: updatingUserErr})) {
       throw UsersErrorsFactories.userAlreadyRegisteredErr();
     }
 
     if (updatingUserErr) throw updatingUserErr;
+
+    req.extra.entities.user = updatedUser;
 
     return UsersResponsesFactories.profileUpdatedSuccessfully();
   }
