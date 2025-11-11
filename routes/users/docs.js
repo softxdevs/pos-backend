@@ -162,26 +162,19 @@ module.exports = {
       description: 'Logs in a user with email and password',
       isAuthorizedEndpoint: false,
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                email: {
-                  type: 'string',
-                  description: "User's email",
-                  example: 'awais.tahir@desolint.com',
-                },
-                password: {
-                  type: 'string',
-                  description: "User's password",
-                  example: 'yourpassword123',
-                },
-              },
-            },
+        fields: {
+          email: {
+            type: 'string',
+            description: "User's email",
+            example: 'john.doe@example.com',
+          },
+          password: {
+            type: 'string',
+            description: "User's password",
+            example: 'yourpassword123',
           },
         },
+        required: ['email', 'password'],
       },
       responses: {
         200: {
@@ -228,7 +221,7 @@ module.exports = {
                           email: {
                             type: 'string',
                             description: 'Email address of the user',
-                            example: 'awais.tahir@desolint.com',
+                            example: 'john.doe@example.com',
                           },
                           role: {
                             type: 'string',
@@ -349,42 +342,17 @@ module.exports = {
   '/api/v1/users/signup': {
     post: createSwaggerDocs({
       tags: ['Users'],
-      summary: 'Registers a new user',
-      description:
-        'Registers a new user with first name, last name, email, and password',
+      summary: 'Register a new user',
+      description: 'Registers a new user with name, email, and password.',
       isAuthorizedEndpoint: false,
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                firstName: {
-                  type: 'string',
-                  description: 'First name of the user',
-                  example: 'Awais',
-                },
-                lastName: {
-                  type: 'string',
-                  description: 'Last name of the user',
-                  example: 'Tahir',
-                },
-                email: {
-                  type: 'string',
-                  description: "User's email",
-                  example: 'awais.tahir@desolint.com',
-                },
-                password: {
-                  type: 'string',
-                  description: "User's password",
-                  example: 'yourpassword123',
-                },
-              },
-              required: ['firstName', 'lastName', 'email', 'password'],
-            },
-          },
+        fields: {
+          firstName: {type: 'string', example: 'John'},
+          lastName: {type: 'string', example: 'Doe'},
+          email: {type: 'string', example: 'john.doe@example.com'},
+          password: {type: 'string', example: 'StrongP@ssw0rd!'},
         },
+        required: ['firstName', 'lastName', 'email', 'password'],
       },
       responses: {
         201: {
@@ -451,6 +419,7 @@ module.exports = {
       },
     }),
   },
+
   '/api/v1/users/forgot-password': {
     post: createSwaggerDocs({
       tags: ['Users'],
@@ -458,22 +427,14 @@ module.exports = {
       description: "Sends a reset token and URL to the user's email if found",
       isAuthorizedEndpoint: false,
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                email: {
-                  type: 'string',
-                  description: 'Email of the user requesting the reset',
-                  example: 'awais.tahir@desolint.com',
-                },
-              },
-              required: ['email'],
-            },
+        fields: {
+          email: {
+            type: 'string',
+            description: 'Email of the user requesting the reset',
+            example: 'john.doe@example.com',
           },
         },
+        required: ['email'],
       },
       responses: {
         200: {
@@ -536,27 +497,19 @@ module.exports = {
       description:
         'Invite a new user by email and assign a role. If the email is already registered, it returns an error.',
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              required: ['email', 'role'],
-              properties: {
-                email: {
-                  type: 'string',
-                  description: 'Email of the user to invite',
-                  example: 'user@example.com',
-                },
-                role: {
-                  type: 'string',
-                  description: 'Role to assign to the invited user',
-                  example: 'employee',
-                },
-              },
-            },
+        fields: {
+          email: {
+            type: 'string',
+            description: 'Email of the user to invite',
+            example: 'user@example.com',
+          },
+          role: {
+            type: 'string',
+            description: 'Role to assign to the invited user',
+            example: 'employee',
           },
         },
+        required: ['email', 'role'],
       },
       responses: {
         201: {
@@ -829,22 +782,14 @@ module.exports = {
       summary: 'Update user language',
       description: 'Updates the language preference for the authenticated user',
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                language: {
-                  type: 'string',
-                  description:
-                    "Language code for the user's preferred language",
-                  example: 'en',
-                },
-              },
-            },
+        fields: {
+          language: {
+            type: 'string',
+            description: "Language code for the user's preferred language",
+            example: 'en',
           },
         },
+        required: ['language'],
       },
       responses: {
         200: {
@@ -998,22 +943,15 @@ module.exports = {
       description: 'Requests a new email verification token for the user',
       isAuthorizedEndpoint: false,
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                email: {
-                  type: 'string',
-                  description:
-                    'Email of the user requesting a new verification token',
-                  example: 'awais.tahir@desolint.com',
-                },
-              },
-            },
+        fields: {
+          email: {
+            type: 'string',
+            description:
+              'Email of the user requesting a new verification token',
+            example: 'john.doe@example.com',
           },
         },
+        required: ['email'],
       },
       responses: {
         200: {
@@ -1118,31 +1056,24 @@ module.exports = {
         },
       ],
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                password: {
-                  type: 'string',
-                  description: 'Password for the new user account',
-                  example: 'StrongP@ssw0rd!',
-                },
-                firstName: {
-                  type: 'string',
-                  description: 'First name of the user',
-                  example: 'New',
-                },
-                lastName: {
-                  type: 'string',
-                  description: 'Last name of the user',
-                  example: 'User',
-                },
-              },
-            },
+        fields: {
+          password: {
+            type: 'string',
+            description: 'Password for the new user account',
+            example: 'StrongP@ssw0rd!',
+          },
+          firstName: {
+            type: 'string',
+            description: 'First name of the user',
+            example: 'New',
+          },
+          lastName: {
+            type: 'string',
+            description: 'Last name of the user',
+            example: 'User',
           },
         },
+        required: ['password', 'firstName', 'lastName'],
       },
       responses: {
         200: {
@@ -1356,21 +1287,14 @@ module.exports = {
         },
       ],
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                password: {
-                  type: 'string',
-                  description: 'New password for the user',
-                  example: 'newpassword123',
-                },
-              },
-            },
+        fields: {
+          password: {
+            type: 'string',
+            description: 'New password for the user',
+            example: 'newpassword123',
           },
         },
+        required: ['password'],
       },
       responses: {
         200: {
@@ -1565,32 +1489,25 @@ module.exports = {
         },
       ],
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                firstName: {
-                  type: 'string',
-                  example: 'UpdatedFirstName',
-                },
-                lastName: {
-                  type: 'string',
-                  example: 'UpdatedLastName',
-                },
-                email: {
-                  type: 'string',
-                  example: 'updated.email@example.com',
-                },
-                role: {
-                  type: 'string',
-                  example: 'manager',
-                },
-              },
-            },
+        fields: {
+          firstName: {
+            type: 'string',
+            example: 'UpdatedFirstName',
+          },
+          lastName: {
+            type: 'string',
+            example: 'UpdatedLastName',
+          },
+          email: {
+            type: 'string',
+            example: 'updated.email@example.com',
+          },
+          role: {
+            type: 'string',
+            example: 'manager',
           },
         },
+        required: ['firstName', 'lastName', 'email', 'role'],
       },
       responses: {
         200: {
