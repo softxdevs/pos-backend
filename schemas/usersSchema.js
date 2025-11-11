@@ -107,16 +107,6 @@ module.exports.validateVerifyInvitedUserRequest = ({data}) => {
   return validatorUtils.validate({schema: verifySchema, data});
 };
 
-// ✏️ Update User
-module.exports.validateUpdateUserRequest = ({data}) => {
-  const updateSchema = Yup.object().shape({
-    firstName: nameFieldsSchema.firstName.required('First Name is required'),
-    lastName: nameFieldsSchema.lastName.required('Last Name is required'),
-  });
-
-  return validatorUtils.validate({schema: updateSchema, data});
-};
-
 // 🌐 Update Language
 module.exports.validateLanguage = ({data}) => {
   const languageSchema = Yup.object().shape({
