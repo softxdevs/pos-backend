@@ -19,11 +19,9 @@ module.exports.dynamicRoutesMiddlewareChecker =
         req.params[key] = String(params[key]);
       });
 
-      if (dynamicRoute === req.path) {
-        return fn();
-      } else {
-        next();
-      }
+      if (dynamicRoute === req.path) return fn();
+
+      next();
     } catch (error) {
       next(error);
     }

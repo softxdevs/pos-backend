@@ -60,8 +60,8 @@ module.exports = async (req, res, next) => {
           ...(retrievedUser.toObject
             ? retrievedUser.toObject()
             : retrievedUser),
-          email: inputData?.email ?? retrievedUser.email,
-          phoneNo: inputData?.phoneNo ?? retrievedUser.phoneNo,
+          email: inputData.email ?? retrievedUser.email,
+          phoneNo: inputData.phoneNo ?? retrievedUser.phoneNo,
         },
         OTPs: {email: plainOtpForEmail, phone: plainOtpForPhone},
       });
