@@ -3,10 +3,7 @@ const path = require('path');
 
 const config = require('config');
 
-const {
-  PLATFORMS,
-  SWAGGER_SECURITY_SCHEMES,
-} = require('./constants/generalConstant');
+const {PLATFORMS} = require('./constants/generalConstant');
 const swaggerConstants = require('./constants/swaggerConstants');
 const {getValuesFromObj} = require('./utils');
 const {getTokenHeaderName} = require('./utils/getTokenHeaderUtils');
@@ -61,7 +58,6 @@ function loadSwaggerDocs() {
         },
       },
     },
-    security: SWAGGER_SECURITY_SCHEMES,
     paths,
   };
 }
