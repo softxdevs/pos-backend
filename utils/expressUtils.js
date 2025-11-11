@@ -10,17 +10,9 @@ module.exports.finalizeResponse = ({req, res}) => {
 
 /* eslint-disable local-rules/enforce-single-object-param */
 module.exports.dynamicRoutesMiddlewareChecker =
-  (fn) => async (req, _, next) => {
+  (fn) => async (req, res, next) => {
     try {
-      const params = req.params || {};
-      let dynamicRoute = req.path;
-
-      for (const key of Object.keys(params)) {
-        dynamicRoute = dynamicRoute.replace(params[key], `:${key}`);
-        req.params[key] = String(params[key]);
-      }
-
-      if (dynamicRoute === req.path) return fn();
+      if (!req?.extra?.flags?.isRequestFullFilled) return fn(req, res, next);
 
       next();
     } catch (error) {

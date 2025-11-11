@@ -5,6 +5,8 @@ module.exports = (fn) => async (req, res, next) => {
 
     if (appResponse) req.extra.appResponse = appResponse;
 
+    req.extra.flags.isRequestFullFilled = true;
+
     next();
   } catch (error) {
     return next(error);
