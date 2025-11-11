@@ -85,7 +85,7 @@ module.exports = {
       description:
         'Creates a new entity and updates permissions for non-admin users',
       requestBody: {
-        requestBodyFields: {
+        fields: {
           title: {
             type: 'string',
             description: 'Title of the entity',
@@ -168,7 +168,7 @@ module.exports = {
       summary: 'Bulk update entities',
       description: 'Updates multiple entities at once by their IDs',
       requestBody: {
-        requestBodyFields: {
+        fields: {
           ids: {
             type: 'array',
             description: 'List of entity IDs to update',
@@ -267,7 +267,7 @@ module.exports = {
       summary: 'Bulk delete entities',
       description: 'Deletes multiple entities by their IDs',
       requestBody: {
-        requestBodyFields: {
+        fields: {
           ids: {
             type: 'array',
             description: 'List of entity IDs to delete',
@@ -365,7 +365,7 @@ module.exports = {
         },
       ],
       requestBody: {
-        requestBodyFields: {
+        fields: {
           title: {
             type: 'string',
             description: 'Updated title for the entity',

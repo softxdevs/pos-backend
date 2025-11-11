@@ -1,15 +1,15 @@
 const {
-  SWAGGER_SECURITY_SCHEMES,
+  OBJECT_SCHEMA_TYPE,
+  JSON_CONTENT_TYPE,
   SWAGGER_PLATFORM_HEADER_REF,
-  DEFAULT_CONTENT_TYPE,
-  DEFAULT_SCHEMA_TYPE,
-} = require('../constants/generalConstant');
+  SWAGGER_SECURITY_SCHEMES,
+} = require('../constants/swaggerConstants');
 
 /**
  * Builds a Swagger-compatible requestBody object.
  *
- * @param {Object} requestBody - Object containing requestBodyFields and required fields.
- * @param {Object} requestBody.requestBodyFields - Field definitions.
+ * @param {Object} requestBody - Object containing fields and required fields.
+ * @param {Object} requestBody.fields - Field definitions.
  * @param {Array<string>} [requestBody.required=[]] - List of required field names.
  * @param {string} [requestBody.schemaType='object'] - Schema type (e.g. 'object', 'array').
  * @param {string} [requestBody.contentType='application/json'] - Content type of the request.
@@ -18,7 +18,7 @@ const {
  * @example
  * buildRequestBody({
  *   requestBody: {
- *     requestBodyFields: {
+ *     fields: {
  *       email: { type: 'string', example: 'user@example.com' },
  *       password: { type: 'string', example: '123456' },
  *     },
@@ -30,10 +30,10 @@ const {
  */
 const buildRequestBody = ({requestBody}) => {
   const {
-    requestBodyFields,
+    fields,
     required = [],
-    schemaType = DEFAULT_SCHEMA_TYPE,
-    contentType = DEFAULT_CONTENT_TYPE,
+    schemaType = OBJECT_SCHEMA_TYPE,
+    contentType = JSON_CONTENT_TYPE,
   } = requestBody;
 
   return {
@@ -42,8 +42,8 @@ const buildRequestBody = ({requestBody}) => {
       [contentType]: {
         schema: {
           type: schemaType,
-          properties: requestBodyFields,
-          ...(required.length > 0 ? {required} : {}),
+          properties: fields,
+          required,
         },
       },
     },
@@ -139,10 +139,10 @@ const buildResponses = ({responses}) => {
  * @param {Array<string>} [options.tags] - Tags categorizing the endpoint.
  * @param {string} [options.summary] - A short summary for the endpoint.
  * @param {string} [options.description] - A detailed description for the endpoint.
- * @param {Object} [options.requestBody] - Contains requestBodyFields, required, schemaType, and contentType.
- * @param {Object} [options.responses] - Simple responses definition (converted internally to Swagger format).
- * @param {boolean} [options.isAuthorizedEndpoint=true] - Whether the endpoint requires authorization.
- * @param {Array<Object>} [options.parameters=[]] - Additional Swagger parameters.
+ * @param {Object} [options.requestBody] - Contains fields, required, schemaType, and contentType.
+ * @param {Object} [options.responses] - Swagger responses definition.
+ * @param {boolean} [options.isAuthorizedEndpoint=true] - Whether the endpoint requires authorization using the default security scheme.
+ * @param {Array<Object>} [options.parameters=[]] - Additional Swagger parameters to include before the platform header.
  * @returns {Object} Swagger schema definition for the HTTP method.
  */
 const createSwaggerDocs = ({

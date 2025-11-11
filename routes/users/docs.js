@@ -115,7 +115,7 @@ module.exports = {
       description: 'Logs in a user with email and password',
       isAuthorizedEndpoint: false,
       requestBody: {
-        requestBodyFields: {
+        fields: {
           email: {
             type: 'string',
             description: "User's email",
@@ -248,7 +248,7 @@ module.exports = {
       description: 'Registers a new user with name, email, and password.',
       isAuthorizedEndpoint: false,
       requestBody: {
-        requestBodyFields: {
+        fields: {
           firstName: {type: 'string', example: 'John'},
           lastName: {type: 'string', example: 'Doe'},
           email: {type: 'string', example: 'john.doe@example.com'},
@@ -290,7 +290,7 @@ module.exports = {
       description: "Sends a reset token and URL to the user's email if found",
       isAuthorizedEndpoint: false,
       requestBody: {
-        requestBodyFields: {
+        fields: {
           email: {
             type: 'string',
             description: 'Email of the user requesting the reset',
@@ -335,7 +335,7 @@ module.exports = {
       description:
         'Invite a new user by email and assign a role. If the email is already registered, it returns an error.',
       requestBody: {
-        requestBodyFields: {
+        fields: {
           email: {
             type: 'string',
             description: 'Email of the user to invite',
@@ -492,7 +492,7 @@ module.exports = {
       summary: 'Update user language',
       description: 'Updates the language preference for the authenticated user',
       requestBody: {
-        requestBodyFields: {
+        fields: {
           language: {
             type: 'string',
             description: "Language code for the user's preferred language",
@@ -551,7 +551,7 @@ module.exports = {
       description: 'Requests a new email verification token for the user',
       isAuthorizedEndpoint: false,
       requestBody: {
-        requestBodyFields: {
+        fields: {
           email: {
             type: 'string',
             description:
@@ -623,7 +623,7 @@ module.exports = {
         },
       ],
       requestBody: {
-        requestBodyFields: {
+        fields: {
           password: {
             type: 'string',
             description: 'Password for the new user account',
@@ -752,7 +752,7 @@ module.exports = {
         },
       ],
       requestBody: {
-        requestBodyFields: {
+        fields: {
           password: {
             type: 'string',
             description: 'New password for the user',
@@ -899,7 +899,7 @@ module.exports = {
         },
       ],
       requestBody: {
-        requestBodyFields: {
+        fields: {
           firstName: {
             type: 'string',
             example: 'UpdatedFirstName',

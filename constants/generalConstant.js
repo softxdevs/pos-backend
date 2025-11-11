@@ -20,12 +20,6 @@ module.exports.PLATFORMS = {
   },
 };
 
-module.exports.SWAGGER_PLATFORM_HEADER_REF = {
-  $ref: '#/components/parameters/platformHeader',
-};
-
-module.exports.SWAGGER_SECURITY_SCHEMES = [{cookieAuth: []}, {bearerAuth: []}];
-
 module.exports.TOKEN_TYPES = {
   loginReset: {
     value: 'loginReset',
@@ -37,5 +31,3 @@ module.exports.TOKEN_TYPES = {
     value: 'invitation',
   },
 };
-module.exports.DEFAULT_CONTENT_TYPE = 'application/json';
-module.exports.DEFAULT_SCHEMA_TYPE = 'object';
