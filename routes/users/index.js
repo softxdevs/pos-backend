@@ -14,6 +14,7 @@ const {
 const {UsersModel} = require('../../models');
 const {usersSchema} = require('../../schemas');
 const {catchAsync} = require('../../utils');
+const {dynamicRoutesMiddlewareChecker} = require('../../utils/expressUtils');
 
 const router = express.Router();
 
@@ -111,14 +112,19 @@ router.post(
 
 router.post(
   '/verify/:token',
-  validatorMiddleware({
-    validateFunction: usersSchema.validateVerifyInvitedUserRequest,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.verifyInvitedUser)
+  dynamicRoutesMiddlewareChecker(
+    validatorMiddleware({
+      validateFunction: usersSchema.validateVerifyInvitedUserRequest,
+      reqProperty: 'body',
+    })
+  ),
+  dynamicRoutesMiddlewareChecker(catchAsync(UsersController.verifyInvitedUser))
 );
 
-router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
+router.post(
+  '/verify/new/:token',
+  dynamicRoutesMiddlewareChecker(catchAsync(UsersController.verifyUser))
+);
 
 router.patch(
   '/profile',
@@ -143,25 +149,31 @@ router.patch(
 
 router.patch(
   '/reset/:token',
-  validatorMiddleware({
-    validateFunction: usersSchema.validateResetPasswordRequest,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.resetPassword)
+  dynamicRoutesMiddlewareChecker(
+    validatorMiddleware({
+      validateFunction: usersSchema.validateResetPasswordRequest,
+      reqProperty: 'body',
+    })
+  ),
+  dynamicRoutesMiddlewareChecker(catchAsync(UsersController.resetPassword))
 );
 
 router.delete(
   '/:_id',
-  authMiddleware,
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUserIdParams,
-    reqProperty: 'params',
-  }),
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'remove',
-  }),
-  catchAsync(UsersController.deleteUser)
+  dynamicRoutesMiddlewareChecker(authMiddleware),
+  dynamicRoutesMiddlewareChecker(
+    validatorMiddleware({
+      validateFunction: usersSchema.validateUserIdParams,
+      reqProperty: 'params',
+    })
+  ),
+  dynamicRoutesMiddlewareChecker(
+    aclAccessMiddleware({
+      entityToCheck: SYSTEM_ENTITIES.users.value,
+      permissionKey: 'remove',
+    })
+  ),
+  dynamicRoutesMiddlewareChecker(catchAsync(UsersController.deleteUser))
 );
 
 module.exports = router;
