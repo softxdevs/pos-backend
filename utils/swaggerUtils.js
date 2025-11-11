@@ -1,7 +1,7 @@
 const {
-  SWAGGER_SECURITY_SCHEMES,
   SWAGGER_PLATFORM_HEADER_REF,
-} = require('../constants/generalConstant');
+  SWAGGER_SECURITY_SCHEMES,
+} = require('../constants/swaggerConstants');
 
 const {
   OBJECT_SCHEMA_TYPE,

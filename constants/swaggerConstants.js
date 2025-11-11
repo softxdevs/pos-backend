@@ -6,4 +6,8 @@ module.exports = {
   apiPrefix: '/api/v1/',
   JSON_CONTENT_TYPE: 'application/json',
   OBJECT_SCHEMA_TYPE: 'object',
+  SWAGGER_PLATFORM_HEADER_REF: {
+    $ref: '#/components/parameters/platformHeader',
+  },
+  SWAGGER_SECURITY_SCHEMES: [{cookieAuth: []}, {bearerAuth: []}],
 };
