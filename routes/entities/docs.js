@@ -1,4 +1,7 @@
-const {createSwaggerDocs} = require('../../utils/swaggerUtils');
+const {
+  createSwaggerDocs,
+  createIdPathParam,
+} = require('../../utils/swaggerUtils');
 
 module.exports = {
   '/api/v1/entities': {
@@ -67,13 +70,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Not found',
-          },
-        },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -151,13 +147,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Access denied',
-          },
-        },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -252,13 +241,6 @@ module.exports = {
             example: 'Access denied',
           },
         },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
 
@@ -340,13 +322,6 @@ module.exports = {
             example: 'Access denied',
           },
         },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -356,13 +331,10 @@ module.exports = {
       summary: 'Update entity by ID',
       description: 'Updates a single entity by its ID',
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: '_id',
-          required: true,
-          schema: {type: 'string'},
           description: 'The unique ID of the entity to update',
-        },
+        }),
       ],
       requestBody: {
         fields: {
@@ -440,13 +412,6 @@ module.exports = {
             example: 'Entity not found',
           },
         },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
 
@@ -456,13 +421,10 @@ module.exports = {
       description:
         'Permanently deletes a single entity by its ID (hard delete)',
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: '_id',
-          required: true,
-          schema: {type: 'string'},
           description: 'The unique ID of the entity to delete',
-        },
+        }),
       ],
       responses: {
         200: {
@@ -528,13 +490,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Entity not found',
-          },
-        },
-        500: {
-          description: 'Internal Server Error',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
