@@ -1,8 +1,11 @@
 const {
-  OBJECT_SCHEMA_TYPE,
   JSON_CONTENT_TYPE,
   SWAGGER_PLATFORM_HEADER_REF,
   SWAGGER_SECURITY_SCHEMES,
+  DEFAULT_HTTP_STATUS_CODE_DESCRIPTION,
+  DEFAULT_MESSAGE_DESCRIPTION,
+  SCHEMA_TYPES,
+  DEFAULT_RESPONSE_DESCRIPTION,
 } = require('../constants/swaggerConstants');
 
 /**
@@ -32,7 +35,7 @@ const buildRequestBody = ({requestBody}) => {
   const {
     fields,
     required = [],
-    schemaType = OBJECT_SCHEMA_TYPE,
+    schemaType = SCHEMA_TYPES.object,
     contentType = JSON_CONTENT_TYPE,
   } = requestBody;
 
@@ -95,22 +98,23 @@ const buildResponses = ({responses}) => {
 
     const properties = {
       statusCode: {
-        type: 'integer',
-        description: statusField?.description || 'HTTP status code',
+        type: SCHEMA_TYPES.integer,
+        description:
+          statusField?.description || DEFAULT_HTTP_STATUS_CODE_DESCRIPTION,
         example: statusCode,
       },
 
       ...(message && {
         message: {
-          type: 'string',
-          description: message.description || 'Response message',
+          type: SCHEMA_TYPES.string,
+          description: message.description || DEFAULT_MESSAGE_DESCRIPTION,
           example: message.example,
         },
       }),
       ...(body && {
         body: {
-          type: body.type || OBJECT_SCHEMA_TYPE,
-          description: body.description || 'Response body',
+          type: body.type || SCHEMA_TYPES.object,
+          description: body.description || DEFAULT_RESPONSE_DESCRIPTION,
           ...(body.properties ? {properties: body.properties} : {}),
         },
       }),
@@ -121,7 +125,7 @@ const buildResponses = ({responses}) => {
       content: {
         [JSON_CONTENT_TYPE]: {
           schema: {
-            type: 'object',
+            type: SCHEMA_TYPES.object,
             properties,
           },
         },
