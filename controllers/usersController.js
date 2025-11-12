@@ -299,7 +299,7 @@ module.exports = class UsersController {
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
 
-      // Including all necessary fields such as 'secretKeys.auth' is used for authentication (login).
+      //secretKeys.auth is included as the user will be set in the entities and further used by the refresh token and needs the auth to refresh
       optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
     })({req});
 
