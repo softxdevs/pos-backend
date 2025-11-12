@@ -161,14 +161,14 @@ module.exports = {
           const firstStmt = routeStack[0].node.parent;
           const lastStmt = routeStack[routeStack.length - 1].node.parent;
 
-          // Build replacement text with a single newline between each route statement (idempotent)
+          // Build replacement text with double newlines between each route statement for readability
           const newBlock = sorted
             .map((r) =>
               stripTrailingWhitespaceSafe({
                 text: sourceCode.getText(r.node.parent),
               })
             )
-            .join('\n');
+            .join('\n\n');
 
           // Find a representative mismatch to produce a meaningful message
           let offending = null;
