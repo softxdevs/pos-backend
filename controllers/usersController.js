@@ -321,13 +321,6 @@ module.exports = class UsersController {
     if (!userToLogin.isVerified)
       throw UsersErrorsFactories.userNotVerifiedErr();
 
-    if (!userToLogin.secretKeys?.auth)
-      userToLogin.secretKeys.auth = generateRandomString({
-        length: secretKeyLength,
-      });
-
-    await userToLogin.save();
-
     userToLogin.password = undefined;
 
     req.extra.entities.user = userToLogin;

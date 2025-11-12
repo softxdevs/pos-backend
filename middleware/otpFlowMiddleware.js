@@ -1,8 +1,7 @@
-const {secretKeyLength} = require('../constants/generalConstant');
 const {UsersErrorsFactories, UsersResponsesFactories} = require('../factories');
 const UsersServices = require('../services/usersServices');
 
-const {otpUtils, generateRandomString, jwtUtils} = require('../utils');
+const {otpUtils, jwtUtils} = require('../utils');
 const actions = require('../utils/actions');
 
 module.exports = async (req, res, next) => {
@@ -117,11 +116,6 @@ module.exports = async (req, res, next) => {
     retrievedUser.OTPs = undefined;
 
     retrievedUser.secretKeys.otp = undefined;
-
-    if (!retrievedUser.secretKeys?.auth)
-      retrievedUser.secretKeys.auth = generateRandomString({
-        length: secretKeyLength,
-      });
 
     await retrievedUser.save();
 
