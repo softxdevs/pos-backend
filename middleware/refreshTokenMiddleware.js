@@ -12,7 +12,7 @@ const BASE_URL = config.get('frontendURL');
 
 module.exports = async (req, res, next) => {
   try {
-    if (req?.extra?.flags.isNeedToFetchUserInRefreshTokenMiddleware) {
+    if (req?.extra?.flags.isNeedsToFetchUserInRefreshTokenMiddleware) {
       const {
         success: isSuccessful,
         user: retrievedUser,

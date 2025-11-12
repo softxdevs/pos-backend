@@ -294,7 +294,7 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
-      optionsInclude: ['password', 'organizations'],
+      optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
     })({req});
 
     if (!isSuccessful) throw error;
@@ -319,9 +319,17 @@ module.exports = class UsersController {
     if (!userToLogin.isVerified)
       throw UsersErrorsFactories.userNotVerifiedErr();
 
+    if (!userToLogin.secretKeys?.auth)
+      userToLogin.secretKeys.auth = generateRandomString({
+        length: secretKeyLength,
+      });
+
+    await userToLogin.save();
+
     userToLogin.password = undefined;
 
-    req.extra.flags.isNeedToFetchUserInRefreshTokenMiddleware = true;
+    req.extra.entities.user = userToLogin;
+    req.extra.flags.isNeedsToFetchUserInRefreshTokenMiddleware = true;
 
     return UsersResponsesFactories.userLoggedInSuccessfully({
       user: userUtils.sanitizeUser({user: userToLogin}),
@@ -603,7 +611,7 @@ module.exports = class UsersController {
 
       await retrievedUser.save({session});
 
-      req.extra.flags.isNeedToFetchUserInRefreshTokenMiddleware = true;
+      req.extra.flags.isNeedsToFetchUserInRefreshTokenMiddleware = true;
 
       await session.commitTransaction();
 
