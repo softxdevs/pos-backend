@@ -89,18 +89,12 @@ const buildResponses = ({responses}) => {
   const built = {};
 
   for (const [statusCode, responseDefinition] of Object.entries(responses)) {
-    const {
-      description,
-      message,
-      body,
-      statusCode: statusField,
-    } = responseDefinition;
+    const {description, message, body} = responseDefinition;
 
     const properties = {
       statusCode: {
         type: SCHEMA_TYPES.integer,
-        description:
-          statusField?.description || DEFAULT_HTTP_STATUS_CODE_DESCRIPTION,
+        description: DEFAULT_HTTP_STATUS_CODE_DESCRIPTION,
         example: statusCode,
       },
 
