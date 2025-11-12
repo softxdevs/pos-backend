@@ -1,4 +1,7 @@
-const {createSwaggerDocs} = require('../../utils/swaggerUtils');
+const {
+  createSwaggerDocs,
+  createIdPathParam,
+} = require('../../utils/swaggerUtils');
 
 module.exports = {
   '/api/v1/users/me': {
@@ -96,13 +99,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Forbidden - Access denied',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -229,14 +225,6 @@ module.exports = {
             example: 'User is not verified',
           },
         },
-
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -270,13 +258,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User already registered with this email',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -316,13 +297,6 @@ module.exports = {
                 example: 'RESET_PASSWORD_LINK_GENERATED_SUCCESSFULLY',
               },
             },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -374,13 +348,6 @@ module.exports = {
             example: 'User is already registered',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -402,13 +369,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User not logged in',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -476,13 +436,6 @@ module.exports = {
             example: 'Access denied',
           },
         },
-        500: {
-          description: 'Internal Server Error - Unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -532,13 +485,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Unauthorized access',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },
@@ -594,13 +540,6 @@ module.exports = {
             example: 'User not found',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -612,15 +551,10 @@ module.exports = {
         'Verifies an invited user using the invitation token, sets their password, first name, and last name.',
       isAuthorizedEndpoint: false,
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: 'token',
-          required: true,
-          schema: {
-            type: 'string',
-          },
           description: 'Invitation token provided to the user',
-        },
+        }),
       ],
       requestBody: {
         fields: {
@@ -668,13 +602,6 @@ module.exports = {
             example: 'User is already registered',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -685,15 +612,10 @@ module.exports = {
       description: "Verifies a user's email with a verification token",
       isAuthorizedEndpoint: false,
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: 'token',
-          required: true,
-          schema: {
-            type: 'string',
-          },
           description: 'Verification token for email verification',
-        },
+        }),
       ],
       responses: {
         200: {
@@ -724,13 +646,6 @@ module.exports = {
             example: 'User not found',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -741,15 +656,10 @@ module.exports = {
       description: "Resets the user's password using a reset token",
       isAuthorizedEndpoint: false,
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: 'token',
-          required: true,
-          schema: {
-            type: 'string',
-          },
           description: 'Password reset token',
-        },
+        }),
       ],
       requestBody: {
         fields: {
@@ -783,13 +693,6 @@ module.exports = {
             example: 'User not found for this reset token',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
   },
@@ -799,13 +702,10 @@ module.exports = {
       summary: 'Delete a user',
       description: 'Deletes a user by their ID. Requires authentication.',
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: 'id',
-          required: true,
-          schema: {type: 'string'},
           description: 'The unique ID of the user to be deleted',
-        },
+        }),
       ],
       responses: {
         200: {
@@ -874,13 +774,6 @@ module.exports = {
             example: 'User not found',
           },
         },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
       },
     }),
 
@@ -890,13 +783,10 @@ module.exports = {
       description:
         "Updates a user's information by their ID. Requires authentication.",
       parameters: [
-        {
-          in: 'path',
+        createIdPathParam({
           name: 'id',
-          required: true,
-          schema: {type: 'string'},
           description: 'The unique ID of the user to be updated',
-        },
+        }),
       ],
       requestBody: {
         fields: {
@@ -985,13 +875,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'User not found',
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          message: {
-            description: 'Error message',
-            example: 'Internal server error',
           },
         },
       },

@@ -53,6 +53,15 @@ const buildRequestBody = ({requestBody}) => {
   };
 };
 
+// Common reusable 500 response
+const defaultInternalServerError = {
+  description: 'Internal Server Error',
+  message: {
+    description: 'Error message',
+    example: 'Internal server error',
+  },
+};
+
 /**
  * Builds Swagger-compatible response definitions for API documentation.
  *
@@ -87,6 +96,10 @@ const buildRequestBody = ({requestBody}) => {
  */
 const buildResponses = ({responses}) => {
   const built = {};
+  const includes500Error = responses[500];
+
+  // If no 500 response, then just added it to the array so it gets processed
+  if (!includes500Error) responses[500] = defaultInternalServerError;
 
   for (const [statusCode, responseDefinition] of Object.entries(responses)) {
     const {description, message, body} = responseDefinition;
@@ -173,6 +186,26 @@ const createSwaggerDocs = ({
   return doc;
 };
 
+/**
+ * Creates a reusable Swagger path parameter for an ID.
+ *
+ * @param {Object} [options] - Parameter options.
+ * @param {string} [options.name='id'] - Parameter name.
+ * @param {string} [options.description='The unique ID of the resource'] - Parameter description.
+ * @returns {Object} Swagger path parameter object.
+ */
+const createIdPathParam = ({
+  name = 'id',
+  description = 'The unique ID of the resource',
+} = {}) => ({
+  in: 'path',
+  name,
+  required: true,
+  schema: {type: 'string', pattern: '^[a-fA-F0-9]{24}$'},
+  description,
+});
+
 module.exports = {
   createSwaggerDocs,
+  createIdPathParam,
 };
