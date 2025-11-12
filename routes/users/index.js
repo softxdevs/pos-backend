@@ -30,6 +30,7 @@ router.get(
     })(req, res, next)
   )
 );
+
 router.get(
   '/me',
   authMiddleware,

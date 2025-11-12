@@ -4,23 +4,10 @@
  * Ensures:
  * 1. Routes are grouped by HTTP method (GET, POST, PATCH, DELETE, etc.)
  * 2. Within each method group, static routes come BEFORE dynamic ones (/:param)
+ *    Note: We DO NOT enforce lexicographic order among static routes (or among dynamic ones).
+ *    The original relative order within static and within dynamic groups is preserved.
  *
- * Why?
- * - Express matches routes top-to-bottom
- * - Grouping by method improves readability and maintainability
- * - Static routes before dynamic prevents incorrect matching
- *
- * ✅ Correct:
- * router.get('/users', handler);
- * router.get('/:id', handler);
- * router.post('/users', handler);
- * router.post('/:id', handler);
- *
- * ❌ Incorrect:
- * router.get('/:id', handler);        // Dynamic before static
- * router.get('/users', handler);
- * router.post('/users', handler);
- * router.get('/settings', handler);   // GET after POST
+ * Now includes autofix for misplaced HTTP methods.
  *
  * → Desol Int. internal rule
  */
@@ -47,7 +34,6 @@ module.exports = {
     const routerIdentifiers = new Set();
     const routeStacksByRouter = new Map();
 
-    // Define standard HTTP method order
     const METHOD_ORDER = ['get', 'post', 'put', 'patch', 'delete', 'all'];
 
     const METHOD_ORDER_MAP = new Map(
@@ -84,7 +70,30 @@ module.exports = {
     }
 
     function isDynamicRoute({routePath}) {
-      return typeof routePath === 'string' && routePath.includes('/:');
+      if (typeof routePath !== 'string') return false;
+
+      // Consider a route dynamic if it has param segments like ":id", wildcard "*",
+      // or express-style regex params like ":id(\\d+)".
+
+      return routePath.includes('/:') || routePath.includes('*');
+    }
+
+    // Safe trailing whitespace stripper to avoid any potential regex backtracking issues.
+    // Removes standard Unicode whitespace via trimEnd, then explicitly removes NBSP (\u00A0)
+    // and BOM/ZWNBSP (\uFEFF) from the end without using regex.
+    function stripTrailingWhitespaceSafe({text}) {
+      const s = String(text).trimEnd();
+      let end = s.length;
+      while (end > 0) {
+        const ch = s.charCodeAt(end - 1);
+        if (ch === 0x00a0 || ch === 0xfeff) {
+          end--;
+        } else {
+          break;
+        }
+      }
+
+      return end === s.length ? s : s.slice(0, end);
     }
 
     return {
@@ -116,117 +125,86 @@ module.exports = {
       },
 
       'Program:exit'() {
+        const sourceCode = context.getSourceCode();
+
         for (const [, routeStack] of routeStacksByRouter) {
-          if (routeStack.length === 0) continue;
+          if (routeStack.length <= 1) continue;
 
-          // Check 1: Validate HTTP method grouping
-          let lastMethodOrder = -1;
-          const seenMethods = new Set();
+          // Build desired order WITHOUT enforcing lexicographic sorting inside groups.
+          // For each method (in METHOD_ORDER), place all static routes first (preserving
+          // original order), then all dynamic routes (preserving their original order).
+          const byMethod = new Map();
+          for (const r of routeStack) {
+            if (!byMethod.has(r.method)) byMethod.set(r.method, []);
+            byMethod.get(r.method).push(r);
+          }
 
+          const sorted = [];
+          for (const method of METHOD_ORDER) {
+            const items = byMethod.get(method);
+            if (!items || items.length === 0) continue;
+            const staticOnes = items.filter((x) => !x.isDynamic);
+            const dynamicOnes = items.filter((x) => x.isDynamic);
+            sorted.push(...staticOnes, ...dynamicOnes);
+          }
+
+          // Check if already in desired order
+          let alreadySorted = true;
           for (let i = 0; i < routeStack.length; i++) {
-            const current = routeStack[i];
-            const currentMethodOrder = current.methodOrder;
-
-            // If we've seen this method before and there was a different method after it
-            if (
-              seenMethods.has(current.method) &&
-              currentMethodOrder < lastMethodOrder
-            ) {
-              // Find the last occurrence of the same method before this one
-              let lastSameMethodIndex = -1;
-              for (let j = i - 1; j >= 0; j--) {
-                if (routeStack[j].method === current.method) {
-                  lastSameMethodIndex = j;
-                  break;
-                }
-              }
-
-              if (lastSameMethodIndex !== -1) {
-                // Find what method came after the last same method
-                let methodBetween = null;
-                for (let j = lastSameMethodIndex + 1; j < i; j++) {
-                  if (routeStack[j].method !== current.method) {
-                    methodBetween = routeStack[j].method.toUpperCase();
-                    break;
-                  }
-                }
-
-                context.report({
-                  node: current.node,
-                  messageId: 'methodOutOfOrder',
-                  data: {
-                    method: current.method.toUpperCase(),
-                    route: current.route,
-                    lastMethod: methodBetween || 'other',
-                    expectedOrder: METHOD_ORDER.map((m) =>
-                      m.toUpperCase()
-                    ).join(' → '),
-                  },
-                });
-              }
+            if (routeStack[i].node !== sorted[i].node) {
+              alreadySorted = false;
+              break;
             }
+          }
+          if (alreadySorted) continue;
 
-            seenMethods.add(current.method);
-            lastMethodOrder = Math.max(lastMethodOrder, currentMethodOrder);
+          const firstStmt = routeStack[0].node.parent;
+          const lastStmt = routeStack[routeStack.length - 1].node.parent;
+
+          // Build replacement text with double newlines between each route statement for readability
+          const newBlock = sorted
+            .map((r) =>
+              stripTrailingWhitespaceSafe({
+                text: sourceCode.getText(r.node.parent),
+              })
+            )
+            .join('\n\n');
+
+          // Find a representative mismatch to produce a meaningful message
+          let offending = null;
+          for (let i = 0; i < routeStack.length; i++) {
+            if (routeStack[i].node !== sorted[i].node) {
+              offending = {current: routeStack[i], target: sorted[i]};
+              break;
+            }
           }
 
-          // Check 2: Within each method group, validate static before dynamic
-          const methodGroups = new Map();
-
-          routeStack.forEach((route) => {
-            if (!methodGroups.has(route.method)) {
-              methodGroups.set(route.method, []);
-            }
-            methodGroups.get(route.method).push(route);
+          context.report({
+            node: offending?.current?.node || firstStmt,
+            messageId:
+              offending &&
+              offending.current.methodOrder !== offending.target.methodOrder
+                ? 'methodOutOfOrder'
+                : 'dynamicBeforeStatic',
+            data: offending
+              ? {
+                  method: offending.current.method.toUpperCase(),
+                  route: offending.current.route,
+                  lastMethod: offending.target.method.toUpperCase(),
+                  expectedOrder: METHOD_ORDER.map((m) => m.toUpperCase()).join(
+                    ' → '
+                  ),
+                  staticRoute: offending.target.route,
+                  staticLine: offending.target.line,
+                }
+              : {},
+            fix(fixer) {
+              return fixer.replaceTextRange(
+                [firstStmt.range[0], lastStmt.range[1]],
+                newBlock
+              );
+            },
           });
-
-          for (const [method, routes] of methodGroups) {
-            for (let i = 0; i < routes.length; i++) {
-              const current = routes[i];
-
-              if (!current.isDynamic) continue;
-
-              // Find the last static route after this dynamic one in the same method group
-              let lastStaticAfter = null;
-              for (let j = i + 1; j < routes.length; j++) {
-                if (!routes[j].isDynamic) {
-                  lastStaticAfter = routes[j];
-                }
-              }
-
-              if (lastStaticAfter) {
-                context.report({
-                  node: current.node,
-                  messageId: 'dynamicBeforeStatic',
-                  data: {
-                    method: method.toUpperCase(),
-                    route: current.route,
-                    staticRoute: lastStaticAfter.route,
-                    staticLine: lastStaticAfter.line,
-                  },
-                  fix(fixer) {
-                    const sourceCode = context.getSourceCode();
-                    const currentText = sourceCode.getText(current.node.parent);
-
-                    const removeRange = [
-                      current.node.parent.range[0],
-                      current.node.parent.range[1] + 1,
-                    ];
-
-                    const insertAfter = lastStaticAfter.node.parent;
-
-                    return [
-                      fixer.removeRange(removeRange),
-                      fixer.insertTextAfterRange(
-                        insertAfter.range,
-                        '\n' + currentText
-                      ),
-                    ];
-                  },
-                });
-              }
-            }
-          }
         }
       },
     };
