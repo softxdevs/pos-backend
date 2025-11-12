@@ -125,7 +125,7 @@ module.exports = async (req, res, next) => {
 
     await retrievedUser.save();
 
-    req.extra.flags.isNeedsToFetchUserInRefreshTokenMiddleware = true;
+    req.extra.flags.needsToFetchUserInRefreshTokenMiddleware = true;
 
     next();
   } catch (error) {

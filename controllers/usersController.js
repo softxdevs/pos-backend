@@ -329,7 +329,7 @@ module.exports = class UsersController {
     userToLogin.password = undefined;
 
     req.extra.entities.user = userToLogin;
-    req.extra.flags.isNeedsToFetchUserInRefreshTokenMiddleware = true;
+    req.extra.flags.needsToFetchUserInRefreshTokenMiddleware = true;
 
     return UsersResponsesFactories.userLoggedInSuccessfully({
       user: userUtils.sanitizeUser({user: userToLogin}),
@@ -611,7 +611,7 @@ module.exports = class UsersController {
 
       await retrievedUser.save({session});
 
-      req.extra.flags.isNeedsToFetchUserInRefreshTokenMiddleware = true;
+      req.extra.flags.needsToFetchUserInRefreshTokenMiddleware = true;
 
       await session.commitTransaction();
 
