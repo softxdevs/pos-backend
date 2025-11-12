@@ -5,6 +5,9 @@ module.exports = (fn) => async (req, res, next) => {
 
     if (appResponse) req.extra.appResponse = appResponse;
 
+    //Temporary flag to indicate that the request has been fully processed for skipping dynamic route checks
+    req.extra.flags.isRequestFullFilled = true;
+
     next();
   } catch (error) {
     return next(error);

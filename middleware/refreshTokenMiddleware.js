@@ -1,6 +1,7 @@
 const config = require('config');
 
 const {generalConstant} = require('../constants');
+const UsersServices = require('../services/usersServices');
 const {jwtUtils, extraReqUtils} = require('../utils');
 const {getPlatformsFlags} = require('../utils/extraReqUtils');
 const {isEnvProd} = require('../utils/general');
@@ -9,8 +10,27 @@ const {getCookieDomain} = require('../utils/urlUtils');
 
 const BASE_URL = config.get('frontendURL');
 
-module.exports = (req, res, next) => {
+module.exports = async (req, res, next) => {
   try {
+    if (req?.extra?.flags.needsToFetchUserInRefreshTokenMiddleware) {
+      const {
+        success: isSuccessful,
+        user: retrievedUser,
+        error: gettingUserErr,
+      } = await UsersServices.getUserById({
+        _id: req?.extra?.entities?.user._id,
+        options: {
+          fieldsInclusion: {
+            include: ['secretKeys.auth', 'organizations'],
+          },
+        },
+      })({req});
+
+      if (!isSuccessful) throw gettingUserErr;
+
+      req.extra.entities.user = retrievedUser;
+    }
+
     const data = req.extra.appResponse;
 
     const {user, dbSecretKey} = extraReqUtils.extractReqData({req});
