@@ -294,6 +294,8 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
+
+      // secretKeys.auth is included as the user will be set in the entities and further used by the refresh token and needs the auth to refresh
       optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
     })({req});
 
