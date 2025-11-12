@@ -54,26 +54,11 @@ const buildRequestBody = ({requestBody}) => {
 };
 
 // Common reusable 500 response
-const defaultServerError = {
+const defaultInternalServerError = {
   description: 'Internal Server Error',
-  content: {
-    [DEFAULT_CONTENT_TYPE]: {
-      schema: {
-        type: DEFAULT_SCHEMA_TYPE,
-        properties: {
-          statusCode: {
-            type: 'integer',
-            description: 'HTTP status code',
-            example: 500,
-          },
-          message: {
-            type: 'string',
-            description: 'Error message',
-            example: 'Internal server error',
-          },
-        },
-      },
-    },
+  message: {
+    description: 'Error message',
+    example: 'Internal server error',
   },
 };
 
@@ -111,6 +96,10 @@ const defaultServerError = {
  */
 const buildResponses = ({responses}) => {
   const built = {};
+  const includes500Error = responses[500];
+
+  // If no 500 response, then just added it to the array so it gets processed
+  if (!includes500Error) responses[500] = defaultInternalServerError;
 
   for (const [statusCode, responseDefinition] of Object.entries(responses)) {
     const {
@@ -156,9 +145,6 @@ const buildResponses = ({responses}) => {
       },
     };
   }
-
-  // ✅ Add default 500 response if not already provided
-  if (!built['500']) built['500'] = defaultServerError;
 
   return built;
 };
