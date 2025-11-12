@@ -356,11 +356,6 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserById({
       _id: decodedToken._id,
-      options: {
-        fieldsInclusion: {
-          include: ['secretKeys.otp', 'OTPs.email', 'OTPs.phone'],
-        },
-      },
     })({req});
 
     if (!isSuccessful) throw error;
@@ -570,7 +565,15 @@ module.exports = class UsersController {
         _id: loggedInUser._id,
         options: {
           fieldsInclusion: {
-            include: ['password', 'secretKeys.auth', 'organizations'],
+            include: [
+              'password',
+              'organizations',
+              'secretKeys.auth',
+              'secretKeys.otp',
+              'secretKeys.invitation',
+              'secretKeys.verification',
+              'secretKeys.loginReset',
+            ],
           },
         },
       })({req});
