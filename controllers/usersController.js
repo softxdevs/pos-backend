@@ -271,7 +271,7 @@ module.exports = class UsersController {
       options: {
         fieldsInclusion: {
           // Include organizations so currentActiveOrganization virtual is available
-          include: ['secretKeys.auth', 'organizations'],
+          include: ['organizations'],
         },
       },
     })({req});
@@ -279,10 +279,6 @@ module.exports = class UsersController {
     if (!success) throw error;
 
     if (!user) throw UsersErrorsFactories.userNotFoundErr();
-
-    // Keep req user enriched to allow downstream middlewares (like refresh token)
-    // to correctly compute currentActiveOrganization
-    req.extra.entities.user = user;
 
     return UsersResponsesFactories.singleUserInfoRetrievedRes({
       user: userUtils.sanitizeUser({user: user}),
@@ -298,9 +294,7 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
-
-      //secretKeys.auth is included as the user will be set in the entities and further used by the refresh token and needs the auth to refresh
-      optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
+      optionsInclude: ['password', 'organizations'],
     })({req});
 
     if (!isSuccessful) throw error;
@@ -327,7 +321,7 @@ module.exports = class UsersController {
 
     userToLogin.password = undefined;
 
-    req.extra.entities.user = userToLogin;
+    req.extra.flags.isNeedToFetchUserInRefreshTokenMiddleware = true;
 
     return UsersResponsesFactories.userLoggedInSuccessfully({
       user: userUtils.sanitizeUser({user: userToLogin}),
@@ -565,7 +559,7 @@ module.exports = class UsersController {
         _id: loggedInUser._id,
         options: {
           fieldsInclusion: {
-            include: ['password', 'organizations', 'secretKeys.auth'],
+            include: ['password', 'organizations'],
           },
         },
       })({req});
@@ -587,37 +581,29 @@ module.exports = class UsersController {
 
         data.password = data.newPassword;
         data.currentPassword = undefined;
-
-        if (data.isLogoutFromAllDevices) {
-          data.isLogoutFromAllDevices = undefined;
-
-          retrievedUser.secretKeys.auth = generateRandomString({
-            length: secretKeyLength,
-          });
-        }
       }
 
-      await retrievedUser.save({session});
-
-      const {doc: updatedUser, error: updatingUserErr} =
-        await GeneralServices.findByIdAndUpdate({
-          model: UsersModel,
-          _id: loggedInUser._id,
-          data,
-          options: {
-            fieldsInclusion: {
-              include: ['secretKeys.auth', 'organizations'],
-            },
-          },
-          session,
-        })({req});
+      const {error: updatingUserErr} = await GeneralServices.updateOne({
+        model: UsersModel,
+        query: {_id: loggedInUser._id},
+        data,
+        session,
+      })({req});
       if (isDocumentDuplicationError({error: updatingUserErr})) {
         throw UsersErrorsFactories.userAlreadyRegisteredErr();
       }
 
       if (updatingUserErr) throw updatingUserErr;
 
-      req.extra.entities.user = updatedUser;
+      if (data.isLogoutFromAllDevices) {
+        retrievedUser.secretKeys.auth = generateRandomString({
+          length: secretKeyLength,
+        });
+      }
+
+      await retrievedUser.save({session});
+
+      req.extra.flags.isNeedToFetchUserInRefreshTokenMiddleware = true;
 
       await session.commitTransaction();
 
