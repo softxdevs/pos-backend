@@ -3,11 +3,14 @@ const path = require('path');
 
 const config = require('config');
 
+const {PLATFORMS} = require('./constants/generalConstant');
+
 const {
-  PLATFORMS,
-  SWAGGER_SECURITY_SCHEMES,
-} = require('./constants/generalConstant');
-const swaggerConstants = require('./constants/swaggerConstants');
+  PROJECT_DESCRIPTION,
+  OPENAPI_VERSION,
+  PROJECT_TITLE,
+  PROJECT_VERSION,
+} = require('./constants/swaggerConstants');
 const {getValuesFromObj} = require('./utils');
 const {getTokenHeaderName} = require('./utils/getTokenHeaderUtils');
 
@@ -27,11 +30,11 @@ function loadSwaggerDocs() {
   });
 
   return {
-    openapi: swaggerConstants.openapiVersion,
+    openapi: OPENAPI_VERSION,
     info: {
-      title: swaggerConstants.projectTitle,
-      version: swaggerConstants.projectVersion,
-      description: swaggerConstants.projectDescription,
+      title: PROJECT_TITLE,
+      version: PROJECT_VERSION,
+      description: PROJECT_DESCRIPTION,
     },
     components: {
       securitySchemes: {
@@ -61,7 +64,6 @@ function loadSwaggerDocs() {
         },
       },
     },
-    security: SWAGGER_SECURITY_SCHEMES,
     paths,
   };
 }
