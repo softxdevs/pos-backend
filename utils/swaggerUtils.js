@@ -109,7 +109,7 @@ const buildResponses = ({responses}) => {
       }),
       ...(body && {
         body: {
-          type: body.type || DEFAULT_SCHEMA_TYPE,
+          type: body.type || OBJECT_SCHEMA_TYPE,
           description: body.description || 'Response body',
           ...(body.properties ? {properties: body.properties} : {}),
         },
@@ -119,7 +119,7 @@ const buildResponses = ({responses}) => {
     built[statusCode] = {
       description: description || '',
       content: {
-        [DEFAULT_CONTENT_TYPE]: {
+        [JSON_CONTENT_TYPE]: {
           schema: {
             type: 'object',
             properties,
@@ -170,7 +170,7 @@ const createSwaggerDocs = ({
   if (requestBody) doc.requestBody = buildRequestBody({requestBody});
 
   // 💡 Use buildResponses automatically
-  if (responses) doc.responses = buildResponses({responses});
+  doc.responses = responses ? buildResponses({responses}) : {};
 
   return doc;
 };
