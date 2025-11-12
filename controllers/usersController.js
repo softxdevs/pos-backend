@@ -565,15 +565,7 @@ module.exports = class UsersController {
         _id: loggedInUser._id,
         options: {
           fieldsInclusion: {
-            include: [
-              'password',
-              'organizations',
-              'secretKeys.auth',
-              'secretKeys.otp',
-              'secretKeys.invitation',
-              'secretKeys.verification',
-              'secretKeys.loginReset',
-            ],
+            include: ['password', 'organizations', 'secretKeys.auth'],
           },
         },
       })({req});
@@ -597,16 +589,15 @@ module.exports = class UsersController {
         data.currentPassword = undefined;
 
         if (data.isLogoutFromAllDevices) {
-          data.secretKeys = {
-            ...retrievedUser.secretKeys,
-            auth: generateRandomString({length: secretKeyLength}),
-          };
-
           data.isLogoutFromAllDevices = undefined;
 
-          retrievedUser.secretKeys.auth = data.secretKeys.auth;
+          retrievedUser.secretKeys.auth = generateRandomString({
+            length: secretKeyLength,
+          });
         }
       }
+
+      await retrievedUser.save({session});
 
       const {doc: updatedUser, error: updatingUserErr} =
         await GeneralServices.findByIdAndUpdate({
@@ -625,8 +616,6 @@ module.exports = class UsersController {
       }
 
       if (updatingUserErr) throw updatingUserErr;
-
-      await retrievedUser.save({session});
 
       req.extra.entities.user = updatedUser;
 
