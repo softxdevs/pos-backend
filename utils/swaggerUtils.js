@@ -1,8 +1,11 @@
 const {
-  OBJECT_SCHEMA_TYPE,
   JSON_CONTENT_TYPE,
   SWAGGER_PLATFORM_HEADER_REF,
   SWAGGER_SECURITY_SCHEMES,
+  DEFAULT_HTTP_STATUS_CODE_DESCRIPTION,
+  DEFAULT_MESSAGE_DESCRIPTION,
+  SCHEMA_TYPES,
+  DEFAULT_RESPONSE_DESCRIPTION,
 } = require('../constants/swaggerConstants');
 
 /**
@@ -32,7 +35,7 @@ const buildRequestBody = ({requestBody}) => {
   const {
     fields,
     required = [],
-    schemaType = OBJECT_SCHEMA_TYPE,
+    schemaType = SCHEMA_TYPES.object,
     contentType = JSON_CONTENT_TYPE,
   } = requestBody;
 
@@ -48,6 +51,96 @@ const buildRequestBody = ({requestBody}) => {
       },
     },
   };
+};
+
+// Common reusable 500 response
+const defaultInternalServerError = {
+  description: 'Internal Server Error',
+  message: {
+    description: 'Error message',
+    example: 'Internal server error',
+  },
+};
+
+/**
+ * Builds Swagger-compatible response definitions for API documentation.
+ *
+ * @param {Object} params - The parameters object.
+ * @param {Object} params.responses - Response definitions keyed by HTTP status code.
+ * Each response entry describes what the API returns for that status.
+ * @returns {Object} Swagger-compatible `responses` object suitable for inclusion in API docs.
+ *
+ * @example
+ * buildResponses({
+ *   responses: {
+ *     200: {
+ *       description: 'Successful operation',
+ *       statusCode: { description: 'HTTP status code'},
+ *       message: { description: 'Success message', example: 'User created successfully' },
+ *       body: {
+ *         description: 'Main response body',
+ *         type: 'object',
+ *         properties: {
+ *           id: { type: 'string', example: '123abc' },
+ *           name: { type: 'string', example: 'John Doe' },
+ *         },
+ *       },
+ *     },
+ *     400: {
+ *       description: 'Bad Request',
+ *       statusCode: { description: 'HTTP status code'},
+ *       message: { description: 'Error message', example: 'Invalid input' },
+ *     },
+ *   },
+ * });
+ */
+const buildResponses = ({responses}) => {
+  const built = {};
+  const includes500Error = responses[500];
+
+  // If no 500 response, then just added it to the array so it gets processed
+  if (!includes500Error) responses[500] = defaultInternalServerError;
+
+  for (const [statusCode, responseDefinition] of Object.entries(responses)) {
+    const {description, message, body} = responseDefinition;
+
+    const properties = {
+      statusCode: {
+        type: SCHEMA_TYPES.integer,
+        description: DEFAULT_HTTP_STATUS_CODE_DESCRIPTION,
+        example: statusCode,
+      },
+
+      ...(message && {
+        message: {
+          type: SCHEMA_TYPES.string,
+          description: message.description || DEFAULT_MESSAGE_DESCRIPTION,
+          example: message.example,
+        },
+      }),
+      ...(body && {
+        body: {
+          type: body.type || SCHEMA_TYPES.object,
+          description: body.description || DEFAULT_RESPONSE_DESCRIPTION,
+          ...(body.properties ? {properties: body.properties} : {}),
+        },
+      }),
+    };
+
+    built[statusCode] = {
+      description: description || '',
+      content: {
+        [JSON_CONTENT_TYPE]: {
+          schema: {
+            type: SCHEMA_TYPES.object,
+            properties,
+          },
+        },
+      },
+    };
+  }
+
+  return built;
 };
 
 /**
@@ -87,11 +180,32 @@ const createSwaggerDocs = ({
   // 🧩 Handle requestBody if provided
   if (requestBody) doc.requestBody = buildRequestBody({requestBody});
 
-  if (responses) doc.responses = responses;
+  // 💡 Use buildResponses automatically
+  doc.responses = responses ? buildResponses({responses}) : {};
 
   return doc;
 };
 
+/**
+ * Creates a reusable Swagger path parameter for an ID.
+ *
+ * @param {Object} [options] - Parameter options.
+ * @param {string} [options.name='id'] - Parameter name.
+ * @param {string} [options.description='The unique ID of the resource'] - Parameter description.
+ * @returns {Object} Swagger path parameter object.
+ */
+const createIdPathParam = ({
+  name = 'id',
+  description = 'The unique ID of the resource',
+} = {}) => ({
+  in: 'path',
+  name,
+  required: true,
+  schema: {type: 'string', pattern: '^[a-fA-F0-9]{24}$'},
+  description,
+});
+
 module.exports = {
   createSwaggerDocs,
+  createIdPathParam,
 };
