@@ -128,14 +128,14 @@ module.exports = {
             example: 'yourtoken123',
           },
           emailOtp: {
-             type: 'string',
-             description: "User's email OTP",
-             example: '11111111',
+            type: 'string',
+            description: "User's email OTP",
+            example: '11111111',
           },
           phoneOtp: {
-             type: 'string',
-             description: "User's phone OTP",
-             example: '11111111',
+            type: 'string',
+            description: "User's phone OTP",
+            example: '11111111',
           },
         },
         required: ['email', 'password'],
@@ -244,267 +244,115 @@ module.exports = {
     }),
   },
   '/api/v1/users/otp/regenerate/public': {
-    post: {
+    post: createSwaggerDocs({
       tags: ['Users'],
-      summary: 'Regenerate OTP',
-      description: 'Regenerates the OTP for the user',
+      summary: 'Regenerate OTP (Public)',
+      description: 'Regenerates the OTP for the user using a public token.',
+      isAuthorizedEndpoint: false,
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                token: {
-                  type: 'string',
-                  description: "User's login token",
-                  example: 'yourtoken123',
-                },
-              },
-              required: ['token'],
-            },
+        fields: {
+          token: {
+            type: 'string',
+            description: "User's login token",
+            example: 'yourtoken123',
           },
         },
+        required: ['token'],
       },
       responses: {
         200: {
           description: 'OTP regenerated successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  message: {
-                    type: 'string',
-                    description:
-                      'A message describing the result of the operation',
-                    example: 'OTP regenerated successfully',
-                  },
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 200,
-                  },
-                  body: {
-                    type: 'object',
-                    description: 'The main content of the response',
-                    properties: {
-                      type: {
-                        type: 'string',
-                        description: 'Type of response',
-                        example: 'OTP_RESENT_SUCCESSFULLY',
-                      },
-                    },
-                  },
-                },
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'OTP regenerated successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'OTP_RESENT_SUCCESSFULLY',
               },
             },
           },
         },
         400: {
           description: 'Bad Request - Invalid or malformed token',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 400,
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Invalid or malformed token',
           },
         },
         403: {
           description: 'Forbidden - OTP regeneration attempted too soon',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 403,
-                  },
-                  message: {
-                    example: 'Please wait before requesting another OTP',
-                  },
-                },
-              },
-            },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 500,
-                  },
-                  message: {
-                    type: 'string',
-                    description: 'Error message',
-                    example: 'Internal server error',
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Please wait before requesting another OTP',
           },
         },
       },
-    },
+    }),
   },
   '/api/v1/users/otp/regenerate/private': {
-    post: {
+    post: createSwaggerDocs({
       tags: ['Users'],
-      summary: 'Regenerate OTP',
-      description: 'Regenerates the OTP for the user',
-      security: SWAGGER_SECURITY_SCHEMES,
-      parameters: [SWAGGER_PLATFORM_HEADER_REF],
+      summary: 'Regenerate OTP (Private)',
+      description: 'Regenerates the OTP for the authenticated user.',
+      isAuthorizedEndpoint: true,
       requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              properties: {
-                token: {
-                  type: 'string',
-                  description: "User's login token",
-                  example: 'yourtoken123',
-                },
-              },
-              required: ['token'],
-            },
+        fields: {
+          token: {
+            type: 'string',
+            description: "User's login token",
+            example: 'yourtoken123',
           },
         },
+        required: ['token'],
       },
       responses: {
         200: {
           description: 'OTP regenerated successfully',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  message: {
-                    type: 'string',
-                    description:
-                      'A message describing the result of the operation',
-                    example: 'OTP regenerated successfully',
-                  },
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 200,
-                  },
-                  body: {
-                    type: 'object',
-                    description: 'The main content of the response',
-                    properties: {
-                      type: {
-                        type: 'string',
-                        description: 'Type of response',
-                        example: 'OTP_RESENT_SUCCESSFULLY',
-                      },
-                    },
-                  },
-                },
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'OTP regenerated successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'OTP_RESENT_SUCCESSFULLY',
               },
             },
           },
         },
         400: {
           description: 'Bad Request - Invalid or malformed token',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 400,
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Invalid or malformed token',
           },
         },
         401: {
           description: 'Unauthorized - User not logged in or invalid session',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    example: 401,
-                  },
-                  message: {
-                    type: 'string',
-                    example: 'User not logged in',
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'User not logged in',
           },
         },
         403: {
           description: 'Forbidden - OTP regeneration attempted too soon',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 403,
-                  },
-                  message: {
-                    example: 'Please wait before requesting another OTP',
-                  },
-                },
-              },
-            },
-          },
-        },
-        500: {
-          description: 'Internal Server Error - An unexpected error occurred',
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                properties: {
-                  statusCode: {
-                    type: 'integer',
-                    description: 'HTTP status code of the response',
-                    example: 500,
-                  },
-                  message: {
-                    type: 'string',
-                    description: 'Error message',
-                    example: 'Internal server error',
-                  },
-                },
-              },
-            },
+          message: {
+            description: 'Error message',
+            example: 'Please wait before requesting another OTP',
           },
         },
       },
-    },
+    }),
   },
   '/api/v1/users/signup': {
     post: createSwaggerDocs({
@@ -723,8 +571,6 @@ module.exports = {
       summary: 'Update profile',
       description:
         'Allows a logged-in user to update their profile information. OTP verification required before saving changes.',
-      security: SWAGGER_SECURITY_SCHEMES,
-      parameters: [SWAGGER_PLATFORM_HEADER_REF],
       requestBody: {
         required: true,
         content: {
@@ -1226,6 +1072,6 @@ module.exports = {
           },
         },
       },
-    },
+    }),
   },
 };
