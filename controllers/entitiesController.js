@@ -1,7 +1,12 @@
 const mongoose = require('mongoose');
 
 const {SYSTEM_ROLES} = require('../constants/usersConstants');
-const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
+
+const {
+  GeneralResponsesFactories,
+  GeneralErrorsFactories,
+} = require('../factories');
+
 const EntitiesModel = require('../models/EntitiesModel');
 
 const {
@@ -15,7 +20,7 @@ const checkIsRoleAdmin = ({role}) => role === SYSTEM_ROLES.admin.value;
 
 module.exports = class EntitiesController {
   static async create(req, res, next) {
-    const {user} = req.jwtToken;
+    const {user} = req.extra.jwtToken;
     const {permissions, role, organizationId} = user.currentActiveOrganization;
 
     const isAdmin = checkIsRoleAdmin({role});
@@ -50,12 +55,10 @@ module.exports = class EntitiesController {
         await session.commitTransaction();
       }
 
-      next(
-        GeneralResponsesFactory.dataSavedSuccessfully({
-          data: entity,
-          key: 'entity',
-        })
-      );
+      return GeneralResponsesFactories.dataSavedSuccessfully({
+        data: entity,
+        key: 'entity',
+      });
     } catch (error) {
       if (session) await session.abortTransaction();
       throw error;
@@ -73,14 +76,12 @@ module.exports = class EntitiesController {
 
     if (!success) throw error;
     if (docs) {
-      next(
-        GeneralResponsesFactory.dataRetrievedSuccessfully({
-          data: docs,
-          key: 'entities',
-        })
-      );
+      return GeneralResponsesFactories.dataRetrievedSuccessfully({
+        data: docs,
+        key: 'entities',
+      });
     } else {
-      throw GeneralErrorsFactory.notFoundErr();
+      throw GeneralErrorsFactories.notFoundErr();
     }
   }
 
@@ -99,13 +100,11 @@ module.exports = class EntitiesController {
 
     if (error) throw error;
     if (docs && areDocumentsUpdated)
-      next(
-        GeneralResponsesFactory.dataUpdatedSuccessfully({
-          data: docs,
-          key: 'entities',
-        })
-      );
-    else throw GeneralErrorsFactory.notFoundErr();
+      return GeneralResponsesFactories.dataUpdatedSuccessfully({
+        data: docs,
+        key: 'entities',
+      });
+    else throw GeneralErrorsFactories.notFoundErr();
   }
 
   static async deleteManyEntities(req, res, next) {
@@ -122,12 +121,10 @@ module.exports = class EntitiesController {
 
     if (error) throw error;
     if (docs && areDocumentsDeleted)
-      next(
-        GeneralResponsesFactory.dataDeletedSuccessfully({
-          data: docs,
-          key: 'entities',
-        })
-      );
-    else throw GeneralErrorsFactory.notFoundErr();
+      return GeneralResponsesFactories.dataDeletedSuccessfully({
+        data: docs,
+        key: 'entities',
+      });
+    else throw GeneralErrorsFactories.notFoundErr();
   }
 };

@@ -8,8 +8,8 @@ module.exports.USER_ERRORS_TYPES = {
   wrongEmailOrPassword: {
     value: 'WRONG_EMAIL_OR_PASSWORD',
   },
-  invalidResetToken: {
-    value: 'INVALID_RESET_TOKEN',
+  invalidToken: {
+    value: 'INVALID_TOKEN',
   },
   passwordResetFailed: {
     value: 'PASSWORD_RESET_FAILED',
@@ -19,5 +19,17 @@ module.exports.USER_ERRORS_TYPES = {
   },
   userAlreadyVerified: {
     value: 'USER_ALREADY_VERIFIED',
+  },
+  otpInvalidOrExpired: {
+    value: 'OTP_INVALID_OR_EXPIRED',
+  },
+  otpRegenerateTooSoon: {
+    value: 'OTP_REGENERATE_TOO_SOON',
+  },
+  wrongCurrentPasswordErr: {
+    value: 'WRONG_CURRENT_PASSWORD_ERR',
+  },
+  emailAlreadyRegistered: {
+    value: 'EMAIL_ALREADY_REGISTERED',
   },
 };

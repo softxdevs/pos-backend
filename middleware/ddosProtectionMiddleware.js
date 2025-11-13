@@ -1,7 +1,7 @@
 const config = require('config');
 const {rateLimit} = require('express-rate-limit');
 
-const {GeneralErrorsFactory} = require('../factories');
+const {GeneralErrorsFactories} = require('../factories');
 
 module.exports = rateLimit({
   windowMs: config.get('windowSizeInMinutes') * 60 * 1000,
@@ -12,6 +12,6 @@ module.exports = rateLimit({
     return req.method === 'OPTIONS' || req.url === '/favicon.ico';
   },
   handler: (req, res, next, options) => {
-    next(GeneralErrorsFactory.tooManyRequestsErr());
+    return next(GeneralErrorsFactories.tooManyRequestsErr());
   },
 });

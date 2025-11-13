@@ -1,8 +1,20 @@
-const AppResponse = require('./AppResponse');
+const AppResponse = require('./app');
 
 const {USER_SUCCESS_TYPES} = require('../../constants/responses/success/users');
 
-module.exports = class UsersResponsesFactory {
+const prepareUserResponse = ({user}) => {
+  return {
+    _id: user._id,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    phoneNo: user.phoneNo,
+    language: user?.language,
+    currentActiveOrganization: user.currentActiveOrganization,
+  };
+};
+
+module.exports = class UsersResponsesFactories {
   constructor() {}
 
   static userRegisteredSuccessfully() {
@@ -21,21 +33,36 @@ module.exports = class UsersResponsesFactory {
     });
   }
   static userLoggedInSuccessfully({user}) {
+    const preparedUserResponse = prepareUserResponse({
+      user: user,
+    });
+
     return new AppResponse({
       message: 'User logged in successfully',
       statusCode: 200,
       body: {
-        user,
+        user: {
+          ...preparedUserResponse,
+        },
         type: USER_SUCCESS_TYPES.userLoggedInSuccessfully.value,
       },
     });
   }
 
   static singleUserInfoRetrievedRes({user} = {}) {
+    const preparedUserResponse = prepareUserResponse({
+      user: user,
+    });
+
     return new AppResponse({
       message: 'User info retrieved successfully',
       statusCode: 200,
-      body: {user, type: USER_SUCCESS_TYPES.UserInfoRetrievedRes.value},
+      body: {
+        user: {
+          ...preparedUserResponse,
+        },
+        type: USER_SUCCESS_TYPES.UserInfoRetrievedRes.value,
+      },
     });
   }
 
@@ -86,6 +113,39 @@ module.exports = class UsersResponsesFactory {
       message: 'Language updated successfully',
       statusCode: 200,
       body: {type: USER_SUCCESS_TYPES.languageUpdatedSuccessfully.value},
+    });
+  }
+
+  static otpRequired({token, OTPsRequired}) {
+    return new AppResponse({
+      message: 'OTP required',
+      statusCode: 200,
+      body: {
+        token,
+        OTPsRequired,
+        type: USER_SUCCESS_TYPES.otpRequired.value,
+      },
+    });
+  }
+
+  static otpResentSuccessfully({token}) {
+    return new AppResponse({
+      message: 'OTP resent successfully',
+      statusCode: 200,
+      body: {
+        token,
+        type: USER_SUCCESS_TYPES.otpResentSuccessfully.value,
+      },
+    });
+  }
+
+  static profileUpdatedSuccessfully() {
+    return new AppResponse({
+      message: 'Profile updated successfully',
+      statusCode: 200,
+      body: {
+        type: USER_SUCCESS_TYPES.profileUpdatedSuccessfully.value,
+      },
     });
   }
 };

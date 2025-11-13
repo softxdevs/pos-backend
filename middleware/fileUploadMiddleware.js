@@ -2,7 +2,7 @@ const path = require('path');
 
 const multer = require('multer');
 
-const {GeneralErrorsFactory} = require('../factories');
+const {GeneralErrorsFactories} = require('../factories');
 
 // Define the middleware function that accepts options
 module.exports = ({
@@ -34,7 +34,7 @@ module.exports = ({
     } else {
       // Reject the file upload if it is not an allowed type
       return cb(
-        GeneralErrorsFactory.fileTypeNotAllowedErr({
+        GeneralErrorsFactories.fileTypeNotAllowedErr({
           allowedTypes: allowedTypes.join(', '),
         }),
         false
@@ -55,18 +55,18 @@ module.exports = ({
     const uploadFn = multiple ? upload.array('files') : upload.single('file');
 
     // Invoke the upload function
-    uploadFn(req, res, (err) => {
-      if (err) {
+    uploadFn(req, res, (error) => {
+      if (error) {
         // If an error occurs during file upload, pass it to the error handler
-        return next(err);
+        throw error;
       }
       if (multiple) {
         if ((!req.files || req.files.length === 0) && require)
-          return next(GeneralErrorsFactory.fileNotFoundErr());
+          throw GeneralErrorsFactories.fileNotFoundErr();
       }
 
       if (!multiple && !req.file && require)
-        return next(GeneralErrorsFactory.fileNotFoundErr());
+        throw GeneralErrorsFactories.fileNotFoundErr();
 
       // Proceed to the next middleware or controller if the file upload is successful
       next();

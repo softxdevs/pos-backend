@@ -3,6 +3,7 @@ import {defineConfig} from 'eslint/config';
 import importPlugin from 'eslint-plugin-import';
 import globals from 'globals';
 
+import enforceRouteOrder from './eslint-rules/enforceRouteOrder.js';
 import enforceSingleObjectParam from './eslint-rules/enforceSingleObjectParam.js';
 
 export default defineConfig([
@@ -27,6 +28,7 @@ export default defineConfig([
       'local-rules': {
         rules: {
           'enforce-single-object-param': enforceSingleObjectParam,
+          'enforce-route-order': enforceRouteOrder,
         },
       },
     },
@@ -104,6 +106,7 @@ export default defineConfig([
       ],
 
       'local-rules/enforce-single-object-param': ['error'],
+      'local-rules/enforce-route-order': ['error'],
     },
   },
 

@@ -1,11 +1,24 @@
 const fs = require('fs');
 const path = require('path');
 
-const swaggerConstants = require('./constants/swaggerConstants');
+const config = require('config');
+
+const {PLATFORMS} = require('./constants/generalConstant');
+
+const {
+  PROJECT_DESCRIPTION,
+  OPENAPI_VERSION,
+  PROJECT_TITLE,
+  PROJECT_VERSION,
+} = require('./constants/swaggerConstants');
+const {getValuesFromObj} = require('./utils');
 const {getTokenHeaderName} = require('./utils/getTokenHeaderUtils');
+
+const platformHeader = config.get('platformHeader');
 
 function loadSwaggerDocs() {
   const routesDir = path.join(__dirname, 'routes');
+  const platformsList = getValuesFromObj({obj: PLATFORMS, key: 'value'});
   let paths = {};
 
   fs.readdirSync(routesDir).forEach((folder) => {
@@ -17,11 +30,11 @@ function loadSwaggerDocs() {
   });
 
   return {
-    openapi: swaggerConstants.openapiVersion,
+    openapi: OPENAPI_VERSION,
     info: {
-      title: swaggerConstants.projectTitle,
-      version: swaggerConstants.projectVersion,
-      description: swaggerConstants.projectDescription,
+      title: PROJECT_TITLE,
+      version: PROJECT_VERSION,
+      description: PROJECT_DESCRIPTION,
     },
     components: {
       securitySchemes: {
@@ -30,13 +43,27 @@ function loadSwaggerDocs() {
           in: 'cookie',
           name: getTokenHeaderName(),
         },
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Enter your JWT token',
+        },
+      },
+      parameters: {
+        platformHeader: {
+          name: platformHeader,
+          in: 'header',
+          description: "Platform type (e.g., 'web', 'mobile')",
+          required: false,
+          schema: {
+            type: 'string',
+            enum: platformsList,
+            default: PLATFORMS.web.value,
+          },
+        },
       },
     },
-    security: [
-      {
-        cookieAuth: [],
-      },
-    ],
     paths,
   };
 }

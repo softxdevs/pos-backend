@@ -14,6 +14,7 @@ const emailStyles = {
   warning: 'color: #ff6600; font-size: 14px; margin: 10px 0;',
   success: 'color: #00cc66; font-size: 14px; margin: 10px 0;',
   error: 'color: #cc0000; font-size: 14px; margin: 10px 0;',
+  otp: 'color: #333333; font-size: 20px; font-weight: bold; margin: 20px 0;',
 };
 
 module.exports = emailStyles;

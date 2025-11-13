@@ -1,4 +1,7 @@
-const {GeneralResponsesFactory, GeneralErrorsFactory} = require('../factories');
+const {
+  GeneralResponsesFactories,
+  GeneralErrorsFactories,
+} = require('../factories');
 const {GeneralServices} = require('../services');
 const {createOptions, isDocumentDuplicationError} = require('../utils');
 
@@ -12,13 +15,16 @@ module.exports = class GeneralController {
       })({req});
 
       if (isDocumentDuplicationError({error})) {
-        throw GeneralErrorsFactory.duplicateRecordErr({error});
+        throw GeneralErrorsFactories.duplicateRecordErr({error});
       }
 
       if (error) throw error;
 
       if (doc) {
-        next(GeneralResponsesFactory.dataSavedSuccessfully({data: doc, key}));
+        return GeneralResponsesFactories.dataSavedSuccessfully({
+          data: doc,
+          key,
+        });
       }
     };
   }
@@ -35,11 +41,12 @@ module.exports = class GeneralController {
       })({req});
       if (!success) throw error;
       if (docs) {
-        next(
-          GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
-        );
+        return GeneralResponsesFactories.dataRetrievedSuccessfully({
+          data: docs,
+          key,
+        });
       } else {
-        throw GeneralErrorsFactory.notFoundErr();
+        throw GeneralErrorsFactories.notFoundErr();
       }
     };
   }
@@ -54,11 +61,12 @@ module.exports = class GeneralController {
       })({req});
       if (!success) throw error;
       if (docs) {
-        next(
-          GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
-        );
+        return GeneralResponsesFactories.dataRetrievedSuccessfully({
+          data: docs,
+          key,
+        });
       } else {
-        throw GeneralErrorsFactory.notFoundErr();
+        throw GeneralErrorsFactories.notFoundErr();
       }
     };
   }
@@ -74,11 +82,12 @@ module.exports = class GeneralController {
       })({req});
       if (!success) throw error;
       if (docs) {
-        next(
-          GeneralResponsesFactory.dataRetrievedSuccessfully({data: docs, key})
-        );
+        return GeneralResponsesFactories.dataRetrievedSuccessfully({
+          data: docs,
+          key,
+        });
       } else {
-        throw GeneralErrorsFactory.notFoundErr();
+        throw GeneralErrorsFactories.notFoundErr();
       }
     };
   }
@@ -95,16 +104,19 @@ module.exports = class GeneralController {
       })({req});
 
       if (isDocumentDuplicationError({error})) {
-        throw GeneralErrorsFactory.duplicateRecordErr({error});
+        throw GeneralErrorsFactories.duplicateRecordErr({error});
       }
 
       if (error) throw error;
 
       if (!doc) {
-        throw GeneralErrorsFactory.notFoundErr();
+        throw GeneralErrorsFactories.notFoundErr();
       }
 
-      next(GeneralResponsesFactory.dataUpdatedSuccessfully({data: doc, key}));
+      return GeneralResponsesFactories.dataUpdatedSuccessfully({
+        data: doc,
+        key,
+      });
     };
   }
 
@@ -120,9 +132,12 @@ module.exports = class GeneralController {
       if (!success) throw error;
 
       if (!doc) {
-        throw GeneralErrorsFactory.notFoundErr();
+        throw GeneralErrorsFactories.notFoundErr();
       } else {
-        next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
+        return GeneralResponsesFactories.dataDeletedSuccessfully({
+          data: doc,
+          key,
+        });
       }
     };
   }
@@ -139,9 +154,12 @@ module.exports = class GeneralController {
       if (!success) throw error;
 
       if (!doc) {
-        throw GeneralErrorsFactory.notFoundErr();
+        throw GeneralErrorsFactories.notFoundErr();
       } else {
-        next(GeneralResponsesFactory.dataDeletedSuccessfully({data: doc, key}));
+        return GeneralResponsesFactories.dataDeletedSuccessfully({
+          data: doc,
+          key,
+        });
       }
     };
   }

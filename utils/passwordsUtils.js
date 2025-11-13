@@ -1,7 +1,7 @@
-const bcrypt = require('bcrypt');
+const {hashString, compareHashedString} = require('./bcryptUtils');
 
 module.exports.saltHashPassword = async ({password}) =>
-  await bcrypt.hash(password, 10);
+  hashString({string: password});
 
 module.exports.verify = async ({inputPassword, dbPassword}) =>
-  await bcrypt.compare(inputPassword, dbPassword);
+  compareHashedString({simpleString: inputPassword, hashedString: dbPassword});

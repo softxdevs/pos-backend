@@ -1,9 +1,9 @@
-const AppResponse = require('./AppResponse');
-const GeneralResponsesFactory = require('./general');
-const UsersResponsesFactory = require('./users');
+const AppResponse = require('./app');
+const GeneralResponsesFactories = require('./general');
+const UsersResponsesFactories = require('./users');
 
 module.exports = {
   AppResponse,
-  GeneralResponsesFactory,
-  UsersResponsesFactory,
+  GeneralResponsesFactories,
+  UsersResponsesFactories,
 };

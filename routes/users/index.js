@@ -9,12 +9,29 @@ const {
   validatorMiddleware,
   authMiddleware,
   aclAccessMiddleware,
+  otpFlowMiddleware,
 } = require('../../middleware');
 const {UsersModel} = require('../../models');
 const {usersSchema} = require('../../schemas');
 const {catchAsync} = require('../../utils');
+const {dynamicRoutesMiddlewareChecker} = require('../../utils/expressUtils');
 
 const router = express.Router();
+
+router.get(
+  '/',
+  authMiddleware,
+  aclAccessMiddleware({
+    entityToCheck: SYSTEM_ENTITIES.users.value,
+    permissionKey: 'view',
+  }),
+  catchAsync((req, res, next) =>
+    GeneralController.findAll({
+      model: UsersModel,
+      key: 'Users',
+    })(req, res, next)
+  )
+);
 
 router.get(
   '/me',
@@ -28,7 +45,27 @@ router.post(
     validateFunction: usersSchema.validateLoginRequest,
     reqProperty: 'body',
   }),
-  catchAsync(UsersController.loginUser)
+  catchAsync(UsersController.loginUser),
+  otpFlowMiddleware
+);
+
+router.post(
+  '/otp/regenerate/public',
+  validatorMiddleware({
+    validateFunction: usersSchema.validateRegenerateOtpRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.regenerateOtp)
+);
+
+router.post(
+  '/otp/regenerate/private',
+  authMiddleware,
+  validatorMiddleware({
+    validateFunction: usersSchema.validateRegenerateOtpRequest,
+    reqProperty: 'body',
+  }),
+  catchAsync(UsersController.regenerateOtp)
 );
 
 router.post(
@@ -63,6 +100,8 @@ router.post(
   catchAsync(UsersController.inviteUser)
 );
 
+router.post('/logout', catchAsync(UsersController.logout));
+
 router.post(
   '/verify/refresh',
   validatorMiddleware({
@@ -74,53 +113,29 @@ router.post(
 
 router.post(
   '/verify/:token',
-  validatorMiddleware({
-    validateFunction: usersSchema.validateVerifyInvitedUserRequest,
-    reqProperty: 'body',
-  }),
-  catchAsync(UsersController.verifyInvitedUser)
+  dynamicRoutesMiddlewareChecker(
+    validatorMiddleware({
+      validateFunction: usersSchema.validateVerifyInvitedUserRequest,
+      reqProperty: 'body',
+    })
+  ),
+  dynamicRoutesMiddlewareChecker(catchAsync(UsersController.verifyInvitedUser))
+);
+
+router.post(
+  '/verify/new/:token',
+  dynamicRoutesMiddlewareChecker(catchAsync(UsersController.verifyUser))
 );
 
 router.patch(
-  '/reset/:token',
+  '/profile',
+  authMiddleware,
   validatorMiddleware({
-    validateFunction: usersSchema.validateResetPasswordRequest,
+    validateFunction: usersSchema.validateProfileUpdateRequest,
     reqProperty: 'body',
   }),
-  catchAsync(UsersController.resetPassword)
-);
-
-router.post('/logout', catchAsync(UsersController.logout));
-
-router.post('/verify/new/:token', catchAsync(UsersController.verifyUser));
-
-router.get(
-  '/',
-  authMiddleware,
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'view',
-  }),
-  catchAsync((req, res, next) =>
-    GeneralController.findAll({
-      model: UsersModel,
-      key: 'Users',
-    })(req, res, next)
-  )
-);
-
-router.delete(
-  '/:_id',
-  authMiddleware,
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUserIdParams,
-    reqProperty: 'params',
-  }),
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'remove',
-  }),
-  catchAsync(UsersController.deleteUser)
+  otpFlowMiddleware,
+  catchAsync(UsersController.updateProfile)
 );
 
 router.patch(
@@ -134,28 +149,32 @@ router.patch(
 );
 
 router.patch(
+  '/reset/:token',
+  dynamicRoutesMiddlewareChecker(
+    validatorMiddleware({
+      validateFunction: usersSchema.validateResetPasswordRequest,
+      reqProperty: 'body',
+    })
+  ),
+  dynamicRoutesMiddlewareChecker(catchAsync(UsersController.resetPassword))
+);
+
+router.delete(
   '/:_id',
-  authMiddleware,
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUserIdParams,
-    reqProperty: 'params',
-  }),
-  aclAccessMiddleware({
-    entityToCheck: SYSTEM_ENTITIES.users.value,
-    permissionKey: 'update',
-  }),
-  validatorMiddleware({
-    validateFunction: usersSchema.validateUpdateUserRequest,
-    reqProperty: 'body',
-  }),
-  catchAsync((req, res, next) =>
-    GeneralController.updateById({
-      model: UsersModel,
-      _id: req.params._id,
-      key: 'User',
-      data: req.body,
-    })(req, res, next)
-  )
+  dynamicRoutesMiddlewareChecker(authMiddleware),
+  dynamicRoutesMiddlewareChecker(
+    validatorMiddleware({
+      validateFunction: usersSchema.validateUserIdParams,
+      reqProperty: 'params',
+    })
+  ),
+  dynamicRoutesMiddlewareChecker(
+    aclAccessMiddleware({
+      entityToCheck: SYSTEM_ENTITIES.users.value,
+      permissionKey: 'remove',
+    })
+  ),
+  dynamicRoutesMiddlewareChecker(catchAsync(UsersController.deleteUser))
 );
 
 module.exports = router;

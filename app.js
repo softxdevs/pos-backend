@@ -14,6 +14,7 @@ const {
   finalResponseMiddleware,
   errorMiddleware,
   ddosProtectionMiddleware,
+  setPlatformMiddleware,
 } = require('./middleware');
 const maintenanceMiddleware = require('./middleware/maintenanceMiddleware');
 
@@ -36,6 +37,9 @@ app.use((req, res, next) => {
   next();
 });
 
+// set platform early so routes and downstream middleware can use it
+app.use(setPlatformMiddleware);
+
 app.use(ddosProtectionMiddleware);
 v1.prepareV1Routes({app});
 
@@ -48,6 +52,7 @@ app.get('/awake', (req, res) => {
 
 // All other GET requests not handled before will return simple HTML
 app.use((req, res, next) => {
+  if (req?.extra?.appResponse) return next();
   res.status(200).setHeader('Content-Type', 'text/html');
   res.end('<html><body><h1>This is an Express Server</h1></body></html>');
 });
@@ -57,7 +62,7 @@ app.use(refreshTokenMiddleware);
 // sentry error handler after all other routes and middlewares but before other error handlers
 Sentry.setupExpressErrorHandler(app);
 
-app.use(errorMiddleware);
 app.use(finalResponseMiddleware);
+app.use(errorMiddleware);
 
 module.exports = app;

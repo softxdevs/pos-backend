@@ -1,4 +1,4 @@
-const {AuthErrors, GeneralErrorsFactory} = require('../factories');
+const {AuthErrorsFactories, GeneralErrorsFactories} = require('../factories');
 const {PermissionsModel} = require('../models');
 const {GeneralServices} = require('../services');
 const {aclUtils} = require('../utils');
@@ -12,10 +12,10 @@ module.exports =
         req,
       });
 
-      const userId = req.jwtToken.user._id;
+      const userId = req.extra.jwtToken.user._id;
 
       const {role, organizationId} =
-        req.jwtToken.user.currentActiveOrganization;
+        req.extra.jwtToken.user.currentActiveOrganization;
 
       req.extra.queries = aclUtils.buildOrganizationQuery({
         entityToCheck,
@@ -33,13 +33,11 @@ module.exports =
       }); // Check if the user has static access to the entity (check permissions from the ACL constants)
 
       if (entityPermissionDoesNotExists)
-        return next(
-          GeneralErrorsFactory.badRequestErr({
-            customMessage: 'Permission does not exist',
-          })
-        );
+        throw GeneralErrorsFactories.badRequestErr({
+          customMessage: 'Permission does not exist',
+        });
 
-      if (!hasStaticAccess) return next(AuthErrors.unauthorized());
+      if (!hasStaticAccess) throw AuthErrorsFactories.unauthorized();
 
       if (!isCustomPermissions) {
         // If is not custom permission, then the user have access by default, but if they provide resourcesIds, then we need to restrict their action to only those provided ids.
@@ -59,7 +57,8 @@ module.exports =
       })({req});
 
       if (error) throw error;
-      if (!permissions) return next(AuthErrors.unauthorized());
+
+      if (!permissions) throw AuthErrorsFactories.unauthorized();
 
       const {hasDynamicAccess, restrictedEntitiesIds} =
         aclUtils.checkDynamicPermissions({
@@ -69,7 +68,7 @@ module.exports =
           resourcesIds,
         }); // Check if the user has dynamic access to the entity (check permissions from the permissions model)
 
-      if (!hasDynamicAccess) return next(AuthErrors.unauthorized());
+      if (!hasDynamicAccess) throw AuthErrorsFactories.unauthorized();
 
       // Add IDs to request for controller filtering
       if (restrictedEntitiesIds)
@@ -80,6 +79,6 @@ module.exports =
 
       next();
     } catch (error) {
-      return next(GeneralErrorsFactory.internalErr());
+      throw GeneralErrorsFactories.internalErr();
     }
   };

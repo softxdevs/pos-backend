@@ -1,7 +1,9 @@
-module.exports = (data, req, res, next) => {
-  const header = {
-    'Content-Type': 'application/json',
-  };
+const {finalizeResponse} = require('../utils/expressUtils');
 
-  return res.status(data.statusCode).set(header).json(data);
+module.exports = (req, res, next) => {
+  try {
+    return finalizeResponse({req, res});
+  } catch (error) {
+    next(error);
+  }
 };

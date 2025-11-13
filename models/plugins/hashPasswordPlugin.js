@@ -10,8 +10,8 @@ module.exports = function hashPasswordPlugin(schema) {
         password: this.password,
       });
       next();
-    } catch (err) {
-      next(err);
+    } catch (error) {
+      next(error);
     }
   });
 
@@ -35,8 +35,8 @@ module.exports = function hashPasswordPlugin(schema) {
       }
 
       next();
-    } catch (err) {
-      next(err);
+    } catch (error) {
+      next(error);
     }
   };
 
