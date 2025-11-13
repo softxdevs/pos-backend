@@ -14,5 +14,9 @@
   "maxRequestsAllowed": 30,
   "socket": "socketIo",
   "maintenanceMode": false,
-  "platformHeader": "x-platform"
+  "platformHeader": "x-platform",
+  "twilioAccountSid": "AC1234567890abcdef1234567890abcdef",
+  "twilioAuthToken": "1234567890abcdef1234567890abcdef",
+  "twilioPhoneNumber": "+123456789012",
+  "defaultDevOtp": "11111111"
 }

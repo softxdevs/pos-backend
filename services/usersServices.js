@@ -1,7 +1,8 @@
+const {secretKeyLength} = require('../constants/generalConstant');
 const {MongosFactory} = require('../factories');
 const OrganizationsModel = require('../models/OrganizationsModel');
 const UsersModel = require('../models/UsersModel');
-const {passwordsUtils} = require('../utils');
+const {passwordsUtils, generateRandomString} = require('../utils');
 const {asyncTryCatch} = require('../utils/tryCatchUtils');
 
 module.exports = class UsersServices {
@@ -77,8 +78,14 @@ module.exports = class UsersServices {
     const query = {_id};
 
     const update = {
-      password: newPassword,
-      $unset: {'secretKeys.loginReset': 1},
+      $set: {
+        password: newPassword,
+        'secretKeys.auth': generateRandomString({length: secretKeyLength}),
+      },
+      $unset: {
+        'secretKeys.loginReset': 1,
+        'secretKeys.otp': 1,
+      },
     };
 
     const {success, error, isDocumentUpdated, responseObj} =

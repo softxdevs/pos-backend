@@ -2,7 +2,7 @@ const config = require('config');
 const mongoose = require('mongoose');
 
 const {usersConstants, accessConstants} = require('../constants');
-const {secretKeyLength, TOKEN_TYPES} = require('../constants/generalConstant');
+const {TOKEN_TYPES, secretKeyLength} = require('../constants/generalConstant');
 
 const {
   UsersErrorsFactories,
@@ -18,8 +18,9 @@ const {
   getLocaleFromCookie,
   isDocumentDuplicationError,
   isEnvProd,
-  generateRandomString,
   userUtils,
+  otpUtils,
+  generateRandomString,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -135,7 +136,7 @@ module.exports = class UsersController {
 
       await session.commitTransaction();
 
-      next(UsersResponsesFactories.userRegisteredSuccessfully());
+      return UsersResponsesFactories.userRegisteredSuccessfully();
     } catch (error) {
       if (session) await session.abortTransaction();
       throw error;
@@ -232,7 +233,7 @@ module.exports = class UsersController {
 
       await session.commitTransaction(); // Commit the transaction
 
-      return next(UsersResponsesFactories.userInvitedSuccessfully());
+      return UsersResponsesFactories.userInvitedSuccessfully();
     } catch (error) {
       if (session) await session.abortTransaction(); // Rollback the transaction on error
 
@@ -261,7 +262,7 @@ module.exports = class UsersController {
 
     await user.save();
 
-    return next(UsersResponsesFactories.userVerifiedSuccessfully());
+    return UsersResponsesFactories.userVerifiedSuccessfully();
   }
 
   static async getLoggedInUserInformation(req, res, next) {
@@ -270,7 +271,7 @@ module.exports = class UsersController {
       options: {
         fieldsInclusion: {
           // Include organizations so currentActiveOrganization virtual is available
-          include: ['secretKeys.auth', 'organizations'],
+          include: ['organizations'],
         },
       },
     })({req});
@@ -279,15 +280,9 @@ module.exports = class UsersController {
 
     if (!user) throw UsersErrorsFactories.userNotFoundErr();
 
-    // Keep req user enriched to allow downstream middlewares (like refresh token)
-    // to correctly compute currentActiveOrganization
-    req.extra.entities.user = user;
-
-    return next(
-      UsersResponsesFactories.singleUserInfoRetrievedRes({
-        user: userUtils.sanitizeUser({user: user}),
-      })
-    );
+    return UsersResponsesFactories.singleUserInfoRetrievedRes({
+      user: userUtils.sanitizeUser({user: user}),
+    });
   }
 
   static async loginUser(req, res, next) {
@@ -299,6 +294,8 @@ module.exports = class UsersController {
       error,
     } = await UsersServices.getUserByEmail({
       email: inputData.email,
+
+      // secretKeys.auth is included as the user will be set in the entities and further used by the refresh token and needs the auth to refresh
       optionsInclude: ['password', 'organizations', 'secretKeys.auth'],
     })({req});
 
@@ -324,23 +321,84 @@ module.exports = class UsersController {
     if (!userToLogin.isVerified)
       throw UsersErrorsFactories.userNotVerifiedErr();
 
-    userToLogin.secretKeys = {
-      ...userToLogin.secretKeys,
-      auth:
-        userToLogin.secretKeys?.auth ??
-        generateRandomString({length: secretKeyLength}),
-    };
-
-    await userToLogin.save();
     userToLogin.password = undefined;
 
     req.extra.entities.user = userToLogin;
+    req.extra.flags.needsToFetchUserInRefreshTokenMiddleware = true;
 
-    return next(
-      UsersResponsesFactories.userLoggedInSuccessfully({
-        user: userUtils.sanitizeUser({user: userToLogin}),
-      })
+    return UsersResponsesFactories.userLoggedInSuccessfully({
+      user: userUtils.sanitizeUser({user: userToLogin}),
+    });
+  }
+
+  static async regenerateOtp(req, res, next) {
+    const inputData = req.body;
+
+    const decodedToken = jwtUtils.decodeToken({token: inputData.token});
+
+    if (!decodedToken) throw UsersErrorsFactories.otpInvalidOrExpiredErr();
+
+    const {isOtpRegenerationAllowed} = otpUtils.verifyRegenerateOtpTokenAllowed(
+      {
+        decodedToken,
+      }
     );
+
+    if (!isOtpRegenerationAllowed)
+      throw UsersErrorsFactories.otpRegenerateTooSoonErr();
+
+    const {
+      success: isSuccessful,
+      user: retrievedUser,
+      error,
+    } = await UsersServices.getUserById({
+      _id: decodedToken._id,
+    })({req});
+
+    if (!isSuccessful) throw error;
+
+    if (!retrievedUser) throw UsersErrorsFactories.userNotFoundErr();
+
+    const {
+      plainOtpForEmail,
+      otpJwtTokenForEmail,
+      plainOtpForPhone,
+      otpJwtTokenForPhone,
+      dbSecretKey,
+    } = await otpUtils.createOTPs({
+      neededOTPs: {
+        email: decodedToken?.isOtpForEmail,
+        phone: decodedToken?.isOtpForPhone,
+      },
+    });
+
+    retrievedUser.secretKeys.otp = dbSecretKey;
+
+    retrievedUser.OTPs.email = otpJwtTokenForEmail;
+    retrievedUser.OTPs.phone = otpJwtTokenForPhone;
+
+    await retrievedUser.save();
+
+    await actions.users.sendOtp.multiple({
+      user: retrievedUser,
+      OTPs: {
+        ...(decodedToken?.isOtpForEmail ? {email: plainOtpForEmail} : {}),
+        ...(decodedToken?.isOtpForPhone ? {phone: plainOtpForPhone} : {}),
+      },
+    });
+
+    const {token} = otpUtils.generateOtpJwtToken({
+      payload: {
+        _id: retrievedUser._id,
+        ...(decodedToken?.isOtpForEmail ? {isOtpForEmail: true} : {}), // This token is used to send the OTP to the user's email
+        ...(decodedToken?.isOtpForPhone ? {isOtpForPhone: true} : {}), // This token is used to send the OTP to the user's phone
+      },
+      isRegenerateAllowTimeNeeded: true,
+    });
+
+    return UsersResponsesFactories.otpResentSuccessfully({
+      token,
+    });
   }
 
   static async forgetPassword(req, res, next) {
@@ -351,9 +409,7 @@ module.exports = class UsersController {
     if (!success) throw error;
 
     if (!user)
-      return next(
-        UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully()
-      );
+      return UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully();
 
     const resetToken = user.generateToken({type: TOKEN_TYPES.loginReset.value});
     await user.save();
@@ -364,7 +420,7 @@ module.exports = class UsersController {
       locale: getLocaleFromCookie({req}),
     });
 
-    next(UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully());
+    return UsersResponsesFactories.resetPasswordLinkGeneratedSuccessfully();
   }
 
   static async resetPassword(req, res, next) {
@@ -391,7 +447,7 @@ module.exports = class UsersController {
 
     if (!isDocumentUpdated) throw UsersErrorsFactories.loginResetTokenUserErr();
 
-    next(UsersResponsesFactories.passwordResetSuccessfully());
+    return UsersResponsesFactories.passwordResetSuccessfully();
   }
 
   static async logout(req, res, next) {
@@ -404,7 +460,7 @@ module.exports = class UsersController {
       ...(isEnvProd && {domain: cookieDomain}),
     });
 
-    next(UsersResponsesFactories.logoutSuccessfully());
+    return UsersResponsesFactories.logoutSuccessfully();
   }
 
   static async verifyUser(req, res, next) {
@@ -426,7 +482,7 @@ module.exports = class UsersController {
     if (verificationError) throw verificationError;
 
     if (isDocumentUpdated)
-      return next(UsersResponsesFactories.userVerifiedSuccessfully());
+      return UsersResponsesFactories.userVerifiedSuccessfully();
   }
 
   static async regenerateVerifyToken(req, res, next) {
@@ -450,7 +506,7 @@ module.exports = class UsersController {
 
     await actions.users.verifyUser({user, token: generatedToken});
 
-    next(UsersResponsesFactories.resendVerificationEmail());
+    return UsersResponsesFactories.resendVerificationEmail();
   }
 
   static async deleteUser(req, res, next) {
@@ -463,12 +519,10 @@ module.exports = class UsersController {
     })({req});
     if (error) throw error;
     if (doc)
-      next(
-        GeneralResponsesFactories.dataDeletedSuccessfully({
-          data: doc,
-          key: 'user',
-        })
-      );
+      return GeneralResponsesFactories.dataDeletedSuccessfully({
+        data: doc,
+        key: 'user',
+      });
     else throw UsersErrorsFactories.userNotFoundErr();
   }
 
@@ -484,6 +538,84 @@ module.exports = class UsersController {
 
     if (!success) throw error;
 
-    next(UsersResponsesFactories.languageUpdatedSuccessfully());
+    return UsersResponsesFactories.languageUpdatedSuccessfully();
+  }
+
+  static async updateProfile(req, res, next) {
+    const loggedInUser = req.extra.jwtToken.user;
+    const data = req.body;
+
+    // Check if current password is provided
+    const hasCurrentPassword = Boolean(data.currentPassword);
+
+    let session = null;
+
+    try {
+      session = await mongoose.startSession();
+      session.startTransaction();
+
+      const {
+        success: isSuccessful,
+        user: retrievedUser,
+        error: gettingUserErr,
+      } = await UsersServices.getUserById({
+        _id: loggedInUser._id,
+        options: {
+          fieldsInclusion: {
+            include: ['password', 'organizations'],
+          },
+        },
+      })({req});
+
+      if (!isSuccessful) throw gettingUserErr;
+
+      //Update the password
+      if (hasCurrentPassword) {
+        const {isPasswordVerified, error: verificationError} =
+          await UsersServices.verifyUserPassword({
+            inputPassword: data.currentPassword,
+            dbPassword: retrievedUser.password,
+          })({req});
+
+        if (verificationError) throw verificationError;
+
+        if (!isPasswordVerified)
+          throw UsersErrorsFactories.wrongCurrentPasswordErr();
+
+        data.password = data.newPassword;
+        data.currentPassword = undefined;
+      }
+
+      const {error: updatingUserErr} = await GeneralServices.updateOne({
+        model: UsersModel,
+        query: {_id: loggedInUser._id},
+        data,
+        session,
+      })({req});
+      if (isDocumentDuplicationError({error: updatingUserErr})) {
+        throw UsersErrorsFactories.userAlreadyRegisteredErr();
+      }
+
+      if (updatingUserErr) throw updatingUserErr;
+
+      if (data.isLogoutFromAllDevices) {
+        retrievedUser.secretKeys.auth = generateRandomString({
+          length: secretKeyLength,
+        });
+      }
+
+      await retrievedUser.save({session});
+
+      req.extra.flags.needsToFetchUserInRefreshTokenMiddleware = true;
+
+      await session.commitTransaction();
+
+      return UsersResponsesFactories.profileUpdatedSuccessfully();
+    } catch (error) {
+      if (session) await session.abortTransaction();
+      throw error;
+    } finally {
+      if (session) session.endSession();
+    }
   }
 };

@@ -7,7 +7,6 @@ module.exports = async (req, res, next) => {
   try {
     // 1. Extract token (header for mobile, cookie for web)
     const token = extractTokenFromReqBasedOnPlatform({req});
-
     if (!token) throw GeneralErrorsFactories.invalidTokenErr();
 
     // 2. Decode token to get user ID
@@ -20,7 +19,10 @@ module.exports = async (req, res, next) => {
     const {success, user, error} = await UsersServices.getUserById({
       _id: userId,
       options: {
-        fieldsInclusion: {include: ['secretKeys.auth', 'organizations']},
+        // secretKeys.auth is included as the user will be set in the entities and further used by the refresh token and needs the auth to refresh
+        fieldsInclusion: {
+          include: ['secretKeys.auth', 'organizations'],
+        },
       },
     })({req});
 
@@ -39,7 +41,7 @@ module.exports = async (req, res, next) => {
     req.extra.jwtToken = verifiedToken;
 
     next();
-  } catch (err) {
+  } catch (error) {
     throw GeneralErrorsFactories.invalidTokenErr();
   }
 };

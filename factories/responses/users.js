@@ -8,6 +8,7 @@ const prepareUserResponse = ({user}) => {
     firstName: user.firstName,
     lastName: user.lastName,
     email: user.email,
+    phoneNo: user.phoneNo,
     language: user?.language,
     currentActiveOrganization: user.currentActiveOrganization,
   };
@@ -112,6 +113,39 @@ module.exports = class UsersResponsesFactories {
       message: 'Language updated successfully',
       statusCode: 200,
       body: {type: USER_SUCCESS_TYPES.languageUpdatedSuccessfully.value},
+    });
+  }
+
+  static otpRequired({token, OTPsRequired}) {
+    return new AppResponse({
+      message: 'OTP required',
+      statusCode: 200,
+      body: {
+        token,
+        OTPsRequired,
+        type: USER_SUCCESS_TYPES.otpRequired.value,
+      },
+    });
+  }
+
+  static otpResentSuccessfully({token}) {
+    return new AppResponse({
+      message: 'OTP resent successfully',
+      statusCode: 200,
+      body: {
+        token,
+        type: USER_SUCCESS_TYPES.otpResentSuccessfully.value,
+      },
+    });
+  }
+
+  static profileUpdatedSuccessfully() {
+    return new AppResponse({
+      message: 'Profile updated successfully',
+      statusCode: 200,
+      body: {
+        type: USER_SUCCESS_TYPES.profileUpdatedSuccessfully.value,
+      },
     });
   }
 };

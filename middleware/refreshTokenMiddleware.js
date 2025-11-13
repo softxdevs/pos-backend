@@ -1,7 +1,8 @@
 const config = require('config');
 
 const {generalConstant} = require('../constants');
-const {jwtUtils, checkErrorType, extraReqUtils} = require('../utils');
+const UsersServices = require('../services/usersServices');
+const {jwtUtils, extraReqUtils} = require('../utils');
 const {getPlatformsFlags} = require('../utils/extraReqUtils');
 const {isEnvProd} = require('../utils/general');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -9,40 +10,61 @@ const {getCookieDomain} = require('../utils/urlUtils');
 
 const BASE_URL = config.get('frontendURL');
 
-module.exports = (data, req, res, next) => {
-  const {isAppError, isError} = checkErrorType({error: data});
+module.exports = async (req, res, next) => {
+  try {
+    if (req?.extra?.flags.needsToFetchUserInRefreshTokenMiddleware) {
+      const {
+        success: isSuccessful,
+        user: retrievedUser,
+        error: gettingUserErr,
+      } = await UsersServices.getUserById({
+        _id: req?.extra?.entities?.user._id,
+        options: {
+          fieldsInclusion: {
+            include: ['secretKeys.auth', 'organizations'],
+          },
+        },
+      })({req});
 
-  if (isError || isAppError) return next(data);
+      if (!isSuccessful) throw gettingUserErr;
 
-  const {user, dbSecretKey} = extraReqUtils.extractReqData({req});
+      req.extra.entities.user = retrievedUser;
+    }
 
-  if (!user) return next(data);
+    const data = req.extra.appResponse;
 
-  const jwtTokenPayload = extraReqUtils.generateJWTTokenPayload({req});
+    const {user, dbSecretKey} = extraReqUtils.extractReqData({req});
 
-  const {token} = jwtUtils.generateToken({
-    payload: jwtTokenPayload,
-    tokenSecret: dbSecretKey,
-  });
+    if (!user) return next();
 
-  const {isWebsite} = getPlatformsFlags({flags: req.extra.flags});
+    const jwtTokenPayload = extraReqUtils.generateJWTTokenPayload({req});
 
-  if (isWebsite) {
-    const cookieDomain = getCookieDomain({url: BASE_URL});
+    const {token} = jwtUtils.generateToken({
+      payload: jwtTokenPayload,
+      tokenSecret: dbSecretKey,
+    });
 
-    // Setting cookies
-    const cookiesOpts = {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'None',
-      maxAge: generalConstant.cookieExpirationTime,
-      ...(isEnvProd && {domain: cookieDomain}),
-    };
-    res.cookie(getTokenHeaderName(), token, cookiesOpts);
-  } else {
-    // For mobile, send the token in response body
-    data.loginToken = token;
+    const {isWebsite} = getPlatformsFlags({flags: req.extra.flags});
+
+    if (isWebsite) {
+      const cookieDomain = getCookieDomain({url: BASE_URL});
+
+      // Setting cookies
+      const cookiesOpts = {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'None',
+        maxAge: generalConstant.cookieExpirationTime,
+        ...(isEnvProd && {domain: cookieDomain}),
+      };
+      res.cookie(getTokenHeaderName(), token, cookiesOpts);
+    } else {
+      // For mobile, send the token in response body
+      data.loginToken = token;
+    }
+
+    next();
+  } catch (error) {
+    next(error);
   }
-
-  return next(data);
 };

@@ -8,22 +8,20 @@ const commonFieldsSchema = commonSchema();
 
 // 🧩 Common reusable fields
 const nameFieldsSchema = {
-  firstName: commonFieldsSchema
-    .name({fieldName: 'First Name'})
-    .required('First Name is required'),
-  lastName: commonFieldsSchema
-    .name({fieldName: 'Last Name'})
-    .required('Last Name is required'),
+  firstName: commonFieldsSchema.name({fieldName: 'First Name'}),
+  lastName: commonFieldsSchema.name({fieldName: 'Last Name'}),
 };
 
 // 🧾 Create User
 module.exports.validateCreateRequest = ({data: user}) => {
   const userSchema = Yup.object().shape({
     email: commonFieldsSchema.email().required('Email is required'),
+    phoneNo: commonFieldsSchema.phoneNo().required('Phone number is required'),
     password: commonFieldsSchema
       .passwordWithValidation()
       .required('Password is required'),
-    ...nameFieldsSchema,
+    firstName: nameFieldsSchema.firstName.required('First Name is required'),
+    lastName: nameFieldsSchema.lastName.required('Last Name is required'),
   });
 
   return validatorUtils.validate({schema: userSchema, data: user});
@@ -36,9 +34,20 @@ module.exports.validateLoginRequest = ({data: user}) => {
     password: commonFieldsSchema
       .passwordWithOutValidation()
       .required('Password is required'),
+    token: Yup.string(),
+    emailOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
+    phoneOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
   });
 
   return validatorUtils.validate({schema: loginSchema, data: user});
+};
+
+module.exports.validateRegenerateOtpRequest = ({data: user}) => {
+  const otpRegenerateSchema = Yup.object().shape({
+    token: Yup.string().required('Token is required'),
+  });
+
+  return validatorUtils.validate({schema: otpRegenerateSchema, data: user});
 };
 
 // 📧 Send Reset Link
@@ -91,19 +100,11 @@ module.exports.validateVerifyInvitedUserRequest = ({data}) => {
     password: commonFieldsSchema
       .passwordWithValidation()
       .required('Password is required'),
-    ...nameFieldsSchema,
+    firstName: nameFieldsSchema.firstName.required('First Name is required'),
+    lastName: nameFieldsSchema.lastName.required('Last Name is required'),
   });
 
   return validatorUtils.validate({schema: verifySchema, data});
-};
-
-// ✏️ Update User
-module.exports.validateUpdateUserRequest = ({data}) => {
-  const updateSchema = Yup.object().shape({
-    ...nameFieldsSchema,
-  });
-
-  return validatorUtils.validate({schema: updateSchema, data});
 };
 
 // 🌐 Update Language
@@ -118,4 +119,42 @@ module.exports.validateLanguage = ({data}) => {
   });
 
   return validatorUtils.validate({schema: languageSchema, data});
+};
+
+//Profile update
+module.exports.validateProfileUpdateRequest = ({data: user}) => {
+  const profileUpdateSchema = Yup.object().shape({
+    firstName: nameFieldsSchema.firstName,
+    lastName: nameFieldsSchema.lastName,
+    email: commonFieldsSchema.email(),
+    phoneNo: commonFieldsSchema.phoneNo(),
+    currentPassword: Yup.string().nullable(),
+    newPassword: Yup.string()
+      .nullable()
+      .when('currentPassword', {
+        is: (val) => !!val, // If currentPassword is provided
+        then: (schema) =>
+          schema
+            .required('New password is required')
+            .min(
+              8,
+              'Must contain at least 8 characters and at least 1 uppercase letter'
+            )
+            .matches(
+              /[A-Z]/,
+              'Must contain at least 8 characters and at least 1 uppercase letter'
+            )
+            .notOneOf(
+              [Yup.ref('currentPassword')],
+              'New password must be different from current password'
+            ),
+        otherwise: (schema) => schema.notRequired().nullable(),
+      }),
+    token: Yup.string(),
+    emailOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
+    phoneOtp: Yup.string().length(8, 'OTP must be exactly 8 characters'),
+    isLogoutFromAllDevices: Yup.boolean().default(false),
+  });
+
+  return validatorUtils.validate({schema: profileUpdateSchema, data: user});
 };

@@ -122,6 +122,21 @@ module.exports = {
             description: "User's password",
             example: 'yourpassword123',
           },
+          token: {
+            type: 'string',
+            description: "User's login token",
+            example: 'yourtoken123',
+          },
+          emailOtp: {
+            type: 'string',
+            description: "User's email OTP",
+            example: '11111111',
+          },
+          phoneOtp: {
+            type: 'string',
+            description: "User's phone OTP",
+            example: '11111111',
+          },
         },
         required: ['email', 'password'],
       },
@@ -228,7 +243,117 @@ module.exports = {
       },
     }),
   },
-
+  '/api/v1/users/otp/regenerate/public': {
+    post: createSwaggerDocs({
+      tags: ['Users'],
+      summary: 'Regenerate OTP (Public)',
+      description: 'Regenerates the OTP for the user using a public token.',
+      isAuthorizedEndpoint: false,
+      requestBody: {
+        fields: {
+          token: {
+            type: 'string',
+            description: "User's login token",
+            example: 'yourtoken123',
+          },
+        },
+        required: ['token'],
+      },
+      responses: {
+        200: {
+          description: 'OTP regenerated successfully',
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'OTP regenerated successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'OTP_RESENT_SUCCESSFULLY',
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid or malformed token',
+          message: {
+            description: 'Error message',
+            example: 'Invalid or malformed token',
+          },
+        },
+        403: {
+          description: 'Forbidden - OTP regeneration attempted too soon',
+          message: {
+            description: 'Error message',
+            example: 'Please wait before requesting another OTP',
+          },
+        },
+      },
+    }),
+  },
+  '/api/v1/users/otp/regenerate/private': {
+    post: createSwaggerDocs({
+      tags: ['Users'],
+      summary: 'Regenerate OTP (Private)',
+      description: 'Regenerates the OTP for the authenticated user.',
+      isAuthorizedEndpoint: true,
+      requestBody: {
+        fields: {
+          token: {
+            type: 'string',
+            description: "User's login token",
+            example: 'yourtoken123',
+          },
+        },
+        required: ['token'],
+      },
+      responses: {
+        200: {
+          description: 'OTP regenerated successfully',
+          message: {
+            description: 'A message describing the result of the operation',
+            example: 'OTP regenerated successfully',
+          },
+          body: {
+            description: 'The main content of the response',
+            type: 'object',
+            properties: {
+              type: {
+                type: 'string',
+                description: 'Type of response',
+                example: 'OTP_RESENT_SUCCESSFULLY',
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid or malformed token',
+          message: {
+            description: 'Error message',
+            example: 'Invalid or malformed token',
+          },
+        },
+        401: {
+          description: 'Unauthorized - User not logged in or invalid session',
+          message: {
+            description: 'Error message',
+            example: 'User not logged in',
+          },
+        },
+        403: {
+          description: 'Forbidden - OTP regeneration attempted too soon',
+          message: {
+            description: 'Error message',
+            example: 'Please wait before requesting another OTP',
+          },
+        },
+      },
+    }),
+  },
   '/api/v1/users/signup': {
     post: createSwaggerDocs({
       tags: ['Users'],
@@ -240,9 +365,10 @@ module.exports = {
           firstName: {type: 'string', example: 'John'},
           lastName: {type: 'string', example: 'Doe'},
           email: {type: 'string', example: 'john.doe@example.com'},
+          phoneNo: {type: 'string', example: '+123456789'},
           password: {type: 'string', example: 'StrongP@ssw0rd!'},
         },
-        required: ['firstName', 'lastName', 'email', 'password'],
+        required: ['firstName', 'lastName', 'email', 'phoneNo', 'password'],
       },
       responses: {
         201: {
@@ -438,6 +564,177 @@ module.exports = {
         },
       },
     }),
+  },
+  '/api/v1/users/profile': {
+    patch: {
+      tags: ['Users'],
+      summary: 'Update profile',
+      description:
+        'Allows a logged-in user to update their profile information. OTP verification required before saving changes.',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                token: {
+                  type: 'string',
+                  description: 'Token for verifying OTP-based requests',
+                  example: 'yourtoken123',
+                },
+                emailOtp: {
+                  type: 'string',
+                  description: 'OTP received on email (if required)',
+                  example: '111111',
+                },
+                phoneOtp: {
+                  type: 'string',
+                  description: 'OTP received on phone (if required)',
+                  example: '111111',
+                },
+                firstName: {
+                  type: 'string',
+                  description: "User's updated first name",
+                  example: 'Awais',
+                },
+                lastName: {
+                  type: 'string',
+                  description: "User's updated last name",
+                  example: 'Tahir',
+                },
+                email: {
+                  type: 'string',
+                  description: "User's updated email address",
+                  example: 'awais.tahir@desolint.com',
+                },
+                phoneNo: {
+                  type: 'string',
+                  description: "User's updated phone number",
+                  example: '+923001234567',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Profile updated successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    description: 'HTTP status code of the response',
+                    example: 200,
+                  },
+                  message: {
+                    type: 'string',
+                    description:
+                      'A message describing the result of the operation',
+                    example: 'Profile updated successfully',
+                  },
+                  body: {
+                    type: 'object',
+                    description: 'The main content of the response',
+                    properties: {
+                      type: {
+                        type: 'string',
+                        description: 'Type of response',
+                        example: 'PROFILE_UPDATED_SUCCESSFULLY',
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        400: {
+          description: 'Bad Request - Invalid input data',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 400,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Invalid input data',
+                  },
+                },
+              },
+            },
+          },
+        },
+        401: {
+          description: 'Unauthorized - Invalid or missing token',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 401,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Unauthorized - Invalid or missing token',
+                  },
+                },
+              },
+            },
+          },
+        },
+        403: {
+          description: 'Forbidden - OTP verification required or not completed',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 403,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'OTP verification required',
+                  },
+                },
+              },
+            },
+          },
+        },
+        500: {
+          description: 'Internal Server Error - An unexpected error occurred',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  statusCode: {
+                    type: 'integer',
+                    example: 500,
+                  },
+                  message: {
+                    type: 'string',
+                    example: 'Internal server error',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   },
   '/api/v1/users/language': {
     patch: createSwaggerDocs({
@@ -758,109 +1055,6 @@ module.exports = {
           message: {
             description: 'Error message',
             example: 'Invalid or missing user ID',
-          },
-        },
-        401: {
-          description: 'Unauthorized - User not authenticated',
-          message: {
-            description: 'Error message',
-            example: 'Unauthorized access',
-          },
-        },
-        404: {
-          description: 'User not found',
-          message: {
-            description: 'Error message',
-            example: 'User not found',
-          },
-        },
-      },
-    }),
-
-    patch: createSwaggerDocs({
-      tags: ['Users'],
-      summary: 'Update user by ID',
-      description:
-        "Updates a user's information by their ID. Requires authentication.",
-      parameters: [
-        createIdPathParam({
-          name: 'id',
-          description: 'The unique ID of the user to be updated',
-        }),
-      ],
-      requestBody: {
-        fields: {
-          firstName: {
-            type: 'string',
-            example: 'UpdatedFirstName',
-          },
-          lastName: {
-            type: 'string',
-            example: 'UpdatedLastName',
-          },
-        },
-        required: ['firstName', 'lastName'],
-      },
-      responses: {
-        200: {
-          description: 'User updated successfully',
-          message: {
-            description: 'Success message',
-            example: 'User updated successfully',
-          },
-          body: {
-            description: 'The main content of the response',
-            type: 'object',
-            properties: {
-              user: {
-                type: 'object',
-                description: 'Details of the logged-in user',
-                properties: {
-                  _id: {
-                    type: 'string',
-                    description: 'Unique identifier of the user',
-                    example: '6718b50850537de87e6805e8',
-                  },
-                  firstName: {
-                    type: 'string',
-                    description: 'First name of the user',
-                    example: 'John',
-                  },
-                  lastName: {
-                    type: 'string',
-                    description: 'Last name of the user',
-                    example: 'doe',
-                  },
-                  email: {
-                    type: 'string',
-                    description: 'Email address of the user',
-                    example: 'john.doe@example.com',
-                  },
-                  language: {
-                    type: 'string',
-                    description: "User's preferred language",
-                    example: 'en',
-                  },
-                  isVerified: {
-                    type: 'boolean',
-                    description: 'Whether the user is verified',
-                    example: true,
-                  },
-                },
-              },
-              type: {
-                type: 'string',
-                description: 'Type of response',
-                example: 'DATA_UPDATED_SUCCESSFULLY',
-              },
-            },
-          },
-        },
-        400: {
-          description: 'Bad Request - Invalid or missing user data',
-          message: {
-            description: 'Error message',
-            example: 'Invalid user data',
           },
         },
         401: {

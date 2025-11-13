@@ -13,6 +13,8 @@ const refreshTokenMiddleware = require('./refreshTokenMiddleware');
 const setPlatformMiddleware = require('./setPlatformMiddleware');
 const socketJWTMiddleware = require('./socketJWTMiddleware');
 
+const otpFlowMiddleware = require(`./otpFlowMiddleware`);
+
 module.exports = {
   authMiddleware,
   validatorMiddleware,
@@ -28,4 +30,5 @@ module.exports = {
   aclAccessMiddleware,
   idempotencyMiddleware,
   setPlatformMiddleware,
+  otpFlowMiddleware,
 };

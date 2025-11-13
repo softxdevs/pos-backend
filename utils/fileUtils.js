@@ -35,9 +35,9 @@ module.exports.uploadFile = async ({file, fileDir}) => {
     const data = await upload.done();
 
     return {url: data.Location, key: fileName};
-  } catch (err) {
-    logger.error(err);
-    throw err;
+  } catch (error) {
+    logger.error(error);
+    throw error;
   }
 };
 
@@ -50,9 +50,9 @@ module.exports.deleteFile = async ({key}) => {
     await client.send(command);
 
     return {key};
-  } catch (err) {
-    logger.error(err);
-    throw err;
+  } catch (error) {
+    logger.error(error);
+    throw error;
   }
 };
 
@@ -67,10 +67,10 @@ module.exports.getFile = async ({key}) => {
     const fileUrl = `https://${Bucket}.s3.${region}.amazonaws.com/${encoded}`;
 
     return {url: fileUrl, key};
-  } catch (err) {
-    if (err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404) {
+  } catch (error) {
+    if (error.name === 'NotFound' || error.$metadata?.httpStatusCode === 404) {
       return {url: null, key, error: FILE_NOT_FOUND};
     }
-    throw err;
+    throw error;
   }
 };
