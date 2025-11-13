@@ -6,102 +6,115 @@ const GeneralServices = require('../services/generalServices');
 const UsersServices = require('../services/usersServices');
 const {isDocumentDuplicationError, getLocaleFromCookie} = require('../utils');
 const actions = require('../utils/actions');
+const {wrapWithTransaction} = require('../utils/mongooseUtils');
 
 module.exports = class UsersControllerHelpers {
-  // Create User With Check
-  static createUser({data, session}) {
-    return async function ({req}) {
-      const {user, error} = await UsersServices.createUser({
-        data,
-        session,
-        optionsInclude: ['organizations'],
-      })({req});
+  // Add user to system
+  static async addUserToSystem({
+    dataToCreateOrUpdate = null,
+    existingUserMongoDoc = null,
+    organizationIdToAddTo = null,
+    role,
+    req = {},
+    requireSession = false,
+  }) {
+    return await wrapWithTransaction({requireSession})({
+      fn: async (session) => {
+        let user = existingUserMongoDoc;
 
-      if (isDocumentDuplicationError({error})) {
-        throw UsersErrorsFactories.userAlreadyRegisteredErr();
-      }
+        if (!existingUserMongoDoc) {
+          const {user: createdUser, error} = await UsersServices.createUser({
+            data: dataToCreateOrUpdate,
+            session,
+            optionsInclude: ['organizations'],
+          })({req});
 
-      if (error) throw error;
+          if (isDocumentDuplicationError({error})) {
+            throw UsersErrorsFactories.userAlreadyRegisteredErr();
+          }
 
-      return user;
-    };
-  }
+          if (error) throw error;
 
-  // Create Organization
-  static createOrganizationForUser({user, session}) {
-    return async function ({req}) {
-      const {error, organization} = await UsersServices.createUserOrganization({
-        organizationData: {
-          organizationName: `${user.firstName}'s Organization`,
-          creatorId: user._id,
-        },
-        session,
-      })({req});
+          user = createdUser;
+        }
 
-      if (error) throw error;
+        if (!organizationIdToAddTo) {
+          const {error: organizationError, organization: createdOrganization} =
+            await UsersServices.createUserOrganization({
+              organizationData: {
+                organizationName: `${user.firstName}'s Organization`,
+                creatorId: user._id,
+              },
+              session,
+            })({req});
 
-      return organization;
-    };
-  }
+          if (organizationError) throw organizationError;
 
-  // Assign Permissions
-  static assignDefaultPermissions({user, organization, session}) {
-    return async function ({req}) {
-      const {doc: permissions, error} = await GeneralServices.create({
-        model: PermissionsModel,
-        data: {
-          userId: user._id,
-          organizationId: organization._id,
-          levels: {
-            users: {
-              view: [accessConstants.ACCESS_LEVELS.all],
-              update: [accessConstants.ACCESS_LEVELS.all],
+          organizationIdToAddTo = createdOrganization?._id;
+        }
+
+        const {doc: permissions, error: permissionsError} =
+          await GeneralServices.create({
+            model: PermissionsModel,
+            data: {
+              userId: user._id,
+              organizationId: organizationIdToAddTo,
+              levels: {
+                users: {
+                  view: [accessConstants.ACCESS_LEVELS.all],
+                  update: [accessConstants.ACCESS_LEVELS.all],
+                },
+                ...(role !== usersConstants.SYSTEM_ROLES.employee.value && {
+                  entities: {
+                    view: [accessConstants.ACCESS_LEVELS.all],
+                    update: [accessConstants.ACCESS_LEVELS.all],
+                    remove: [accessConstants.ACCESS_LEVELS.all],
+                  },
+                }),
+              },
             },
-            entities: {
-              view: [accessConstants.ACCESS_LEVELS.all],
-              update: [accessConstants.ACCESS_LEVELS.all],
-              remove: [accessConstants.ACCESS_LEVELS.all],
-            },
-          },
-        },
-        session,
-      })({req});
+            session,
+          })({req});
 
-      if (error) throw error;
+        if (permissionsError) throw permissionsError;
 
-      return permissions;
-    };
-  }
+        user.organizations.push({
+          organizationId: organizationIdToAddTo,
+          permissions: permissions._id,
+          role: role ?? usersConstants.SYSTEM_ROLES.admin.value,
+          isActive: !existingUserMongoDoc,
+        });
 
-  // Finalize User Creation
-  static finalizeUserCreation({user, organization, permissions, session}) {
-    return async function () {
-      user.organizations.push({
-        organizationId: organization._id,
-        permissions: permissions._id,
-        role: usersConstants.SYSTEM_ROLES.admin.value,
-        isActive: true,
-      });
+        await user.save({session});
 
-      await user.save({session});
-
-      return user;
-    };
+        return user;
+      },
+    });
   }
 
   // Send Verification Email
 
-  static sendVerificationEmail({user}) {
-    return async function ({req}) {
-      const generatedToken = user.generateToken({
-        type: TOKEN_TYPES.verification.value,
-      });
+  static async sendVerificationEmail({user, req}) {
+    const generatedToken = user.generateToken({
+      type: TOKEN_TYPES.verification.value,
+    });
 
-      await actions.users.verifyUser({
-        user,
-        locale: getLocaleFromCookie({req}),
-        token: generatedToken,
-      });
-    };
+    await actions.users.verifyUser({
+      user,
+      locale: getLocaleFromCookie({req}),
+      token: generatedToken,
+    });
+  }
+
+  static async sendInvitationEmail({user, req}) {
+    const generatedToken = user.generateToken({
+      type: TOKEN_TYPES.invitation.value,
+    });
+
+    await actions.users.inviteUser({
+      user,
+      locale: getLocaleFromCookie({req}),
+      token: generatedToken,
+    });
   }
 };

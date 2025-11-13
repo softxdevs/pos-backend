@@ -1,5 +1,4 @@
 const config = require('config');
-const mongoose = require('mongoose');
 
 const {secretKeyLength, TOKEN_TYPES} = require('../constants/generalConstant');
 
@@ -9,9 +8,8 @@ const {
   UsersResponsesFactories,
   GeneralResponsesFactories,
 } = require('../factories');
-const {wrapWithTransaction} = require('../factories/MongoFactories');
 const {UsersControllerHelpers} = require('../helpers');
-const {PermissionsModel, UsersModel} = require('../models');
+const {UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
 
 const {
@@ -59,138 +57,55 @@ const decodeAndVerifyTokenAction = async ({
 
 module.exports = class UsersController {
   static async createUser(req, res, next) {
-    await wrapWithTransaction()({
-      fn: async (session) => {
-        const data = req.body;
+    const data = req.body;
 
-        const user = await UsersControllerHelpers.createUser({
-          data,
-          session,
-        })({req});
-
-        const organization =
-          await UsersControllerHelpers.createOrganizationForUser({
-            user,
-            session,
-          })({req});
-
-        const permissions =
-          await UsersControllerHelpers.assignDefaultPermissions({
-            user,
-            organization,
-            session,
-          })({req});
-
-        await UsersControllerHelpers.finalizeUserCreation({
-          user,
-          organization,
-          permissions,
-          session,
-        })();
-
-        await UsersControllerHelpers.sendVerificationEmail({user})({req});
-
-        next(UsersResponsesFactories.userRegisteredSuccessfully());
-      },
+    const user = await UsersControllerHelpers.addUserToSystem({
+      dataToCreateOrUpdate: data,
+      existingUserMongoDoc: null,
+    })({
+      req,
+      requireSession: true,
     });
+
+    next(UsersResponsesFactories.userRegisteredSuccessfully());
+
+    await UsersControllerHelpers.sendVerificationEmail({user})({req});
   }
 
   static async inviteUser(req, res, next) {
     const {email, role} = req.body;
+
     const token = req.extra.jwtToken;
 
     const organizationId = token.user.currentActiveOrganization.organizationId;
 
-    let session = null;
-    let invitedUser = null;
+    // Check if the user with the given email already exists
+    const {user: existingUser} = await UsersServices.getUserByEmail({
+      email,
+      optionsInclude: ['organizations'],
+    })({req});
 
-    try {
-      // Check if the user with the given email already exists
-      const {user: existingUser} = await UsersServices.getUserByEmail({
-        email,
-        optionsInclude: ['organizations'],
-      })({req});
+    const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
+      (org) => org.organizationId.toString() === organizationId
+    );
 
-      const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
-        (org) => org.organizationId.toString() === organizationId
-      );
+    // If the user exists and is already part of the organization, return an error
+    if (isUserPartOfCurrentOrganization)
+      throw UsersErrorsFactories.userAlreadyRegisteredErr();
 
-      // If the user exists and is already part of the organization, return an error
-      if (isUserPartOfCurrentOrganization)
-        throw UsersErrorsFactories.userAlreadyRegisteredErr();
+    const user = await UsersControllerHelpers.addUserToSystem({
+      dataToCreateOrUpdate: {email},
+      existingUserMongoDoc: existingUser,
+      organizationIdToAddTo: organizationId,
+      role,
+    })({
+      req,
+      requireSession: true,
+    });
 
-      session = await mongoose.startSession();
-      session.startTransaction();
+    next(UsersResponsesFactories.userInvitedSuccessfully());
 
-      if (existingUser) {
-        // Reuse the existing user if found
-        invitedUser = existingUser;
-      } else {
-        // Create a new user if not found
-        const {doc, error} = await GeneralServices.create({
-          data: {email},
-          model: UsersModel,
-          session,
-          options: {
-            fieldsInclusion: {include: ['organizations']},
-            bypassExtraQueries: true,
-          },
-        })({req});
-
-        if (error) throw error;
-        invitedUser = doc;
-      }
-
-      const {doc: permissions, error: createPermissionError} =
-        await GeneralServices.create({
-          model: PermissionsModel,
-          data: {
-            userId: invitedUser._id,
-            organizationId,
-            levels: {
-              users: {
-                view: [invitedUser._id],
-                update: [invitedUser._id],
-              },
-            },
-          },
-          session, // Pass session to ensure atomicity
-          options: {
-            bypassExtraQueries: true,
-          },
-        })({req});
-
-      if (createPermissionError) throw createPermissionError;
-
-      invitedUser.organizations.push({
-        organizationId,
-        permissions: permissions._id,
-        role,
-        isActive: !existingUser,
-      });
-
-      const generatedToken = invitedUser.generateToken({
-        type: TOKEN_TYPES.invitation.value,
-      });
-
-      await invitedUser.save({session}); // Save user within the session
-
-      await actions.users.inviteUser({
-        user: invitedUser,
-        locale: getLocaleFromCookie({req}),
-        token: generatedToken,
-      });
-
-      await session.commitTransaction(); // Commit the transaction
-
-      return UsersResponsesFactories.userInvitedSuccessfully();
-    } catch (error) {
-      if (session) await session.abortTransaction(); // Rollback the transaction on error
-
-      throw error;
-    } finally {
-      if (session) session.endSession(); // Ensure the session is always ended
-    }
+    await UsersControllerHelpers.sendVerificationEmail({user})({req});
   }
 
   static async verifyInvitedUser(req, res, next) {
