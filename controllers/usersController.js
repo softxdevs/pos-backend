@@ -1,6 +1,9 @@
 const config = require('config');
 
-const {secretKeyLength, TOKEN_TYPES} = require('../constants/generalConstant');
+const {
+  usersConstants,
+  generalConstant: {secretKeyLength, TOKEN_TYPES},
+} = require('../constants');
 
 const {
   UsersErrorsFactories,
@@ -61,10 +64,9 @@ module.exports = class UsersController {
 
     const user = await UsersControllerHelpers.addUserToSystem({
       dataToCreateOrUpdate: data,
-      existingUserMongoDoc: null,
+      role: usersConstants.SYSTEM_ROLES.admin.value,
     })({
       req,
-      requireSession: true,
     });
 
     next(UsersResponsesFactories.userRegisteredSuccessfully());
@@ -100,7 +102,6 @@ module.exports = class UsersController {
       role,
     })({
       req,
-      requireSession: true,
     });
 
     next(UsersResponsesFactories.userInvitedSuccessfully());

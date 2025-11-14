@@ -1,9 +1,7 @@
 const mongoose = require('mongoose');
 
-module.exports.wrapWithTransaction = function ({requireSession = false}) {
+module.exports.wrapWithTransaction = function () {
   return async function ({fn}) {
-    if (!requireSession) return await fn();
-
     const session = await mongoose.startSession();
     session.startTransaction();
 

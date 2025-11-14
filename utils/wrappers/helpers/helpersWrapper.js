@@ -3,14 +3,14 @@ const {GeneralErrorsFactories} = require('../../../factories');
 /* eslint-disable local-rules/enforce-single-object-param */
 function wrapHelperFn({fn}) {
   return (params) => {
-    return async ({req, requireSession = false}) => {
+    return async ({req}) => {
       if (!req) {
         throw GeneralErrorsFactories.badRequestErr({
           customMessage: 'Missing req in helper call',
         });
       }
 
-      return await fn({...params, req, requireSession});
+      return await fn({...params, req});
     };
   };
 }

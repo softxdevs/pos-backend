@@ -1,8 +1,6 @@
-const {accessConstants, usersConstants} = require('../constants');
 const {TOKEN_TYPES} = require('../constants/generalConstant');
 const {UsersErrorsFactories} = require('../factories');
-const {PermissionsModel} = require('../models');
-const GeneralServices = require('../services/generalServices');
+const PermissionsServices = require('../services/permissionsServices');
 const UsersServices = require('../services/usersServices');
 const {isDocumentDuplicationError, getLocaleFromCookie} = require('../utils');
 const actions = require('../utils/actions');
@@ -16,9 +14,8 @@ module.exports = class UsersControllerHelpers {
     organizationIdToAddTo = null,
     role,
     req = {},
-    requireSession = false,
   }) {
-    return await wrapWithTransaction({requireSession})({
+    return await wrapWithTransaction()({
       fn: async (session) => {
         let user = existingUserMongoDoc;
 
@@ -54,25 +51,10 @@ module.exports = class UsersControllerHelpers {
         }
 
         const {doc: permissions, error: permissionsError} =
-          await GeneralServices.create({
-            model: PermissionsModel,
-            data: {
-              userId: user._id,
-              organizationId: organizationIdToAddTo,
-              levels: {
-                users: {
-                  view: [accessConstants.ACCESS_LEVELS.all],
-                  update: [accessConstants.ACCESS_LEVELS.all],
-                },
-                ...(role !== usersConstants.SYSTEM_ROLES.employee.value && {
-                  entities: {
-                    view: [accessConstants.ACCESS_LEVELS.all],
-                    update: [accessConstants.ACCESS_LEVELS.all],
-                    remove: [accessConstants.ACCESS_LEVELS.all],
-                  },
-                }),
-              },
-            },
+          await PermissionsServices.createInitialPermissions({
+            userId: user?._id,
+            organizationId: organizationIdToAddTo,
+            role,
             session,
           })({req});
 
@@ -81,7 +63,7 @@ module.exports = class UsersControllerHelpers {
         user.organizations.push({
           organizationId: organizationIdToAddTo,
           permissions: permissions._id,
-          role: role ?? usersConstants.SYSTEM_ROLES.admin.value,
+          role,
           isActive: !existingUserMongoDoc,
         });
 
