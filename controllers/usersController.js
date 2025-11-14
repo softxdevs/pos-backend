@@ -1,5 +1,7 @@
 const config = require('config');
 
+const mongoose = require('mongoose');
+
 const {
   usersConstants,
   generalConstant: {secretKeyLength, TOKEN_TYPES},
@@ -22,6 +24,7 @@ const {
   userUtils,
   otpUtils,
   generateRandomString,
+  isDocumentDuplicationError,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -69,9 +72,9 @@ module.exports = class UsersController {
       req,
     });
 
-    next(UsersResponsesFactories.userRegisteredSuccessfully());
+    UsersControllerHelpers.sendVerificationEmail({user})({req});
 
-    await UsersControllerHelpers.sendVerificationEmail({user})({req});
+    return UsersResponsesFactories.userRegisteredSuccessfully();
   }
 
   static async inviteUser(req, res, next) {
@@ -104,9 +107,9 @@ module.exports = class UsersController {
       req,
     });
 
-    next(UsersResponsesFactories.userInvitedSuccessfully());
+    UsersControllerHelpers.sendVerificationEmail({user})({req});
 
-    await UsersControllerHelpers.sendVerificationEmail({user})({req});
+    return UsersResponsesFactories.userInvitedSuccessfully();
   }
 
   static async verifyInvitedUser(req, res, next) {
