@@ -1,8 +1,11 @@
 const config = require('config');
+
 const mongoose = require('mongoose');
 
-const {usersConstants, accessConstants} = require('../constants');
-const {TOKEN_TYPES, secretKeyLength} = require('../constants/generalConstant');
+const {
+  usersConstants,
+  generalConstant: {secretKeyLength, TOKEN_TYPES},
+} = require('../constants');
 
 const {
   UsersErrorsFactories,
@@ -10,17 +13,18 @@ const {
   UsersResponsesFactories,
   GeneralResponsesFactories,
 } = require('../factories');
-const {PermissionsModel, UsersModel} = require('../models');
+const {UsersControllerHelpers} = require('../helpers');
+const {UsersModel} = require('../models');
 const {UsersServices, GeneralServices} = require('../services');
 
 const {
   jwtUtils,
   getLocaleFromCookie,
-  isDocumentDuplicationError,
   isEnvProd,
   userUtils,
   otpUtils,
   generateRandomString,
+  isDocumentDuplicationError,
 } = require('../utils');
 const actions = require('../utils/actions');
 const {getTokenHeaderName} = require('../utils/getTokenHeaderUtils');
@@ -61,186 +65,51 @@ module.exports = class UsersController {
   static async createUser(req, res, next) {
     const data = req.body;
 
-    let session = null;
+    const user = await UsersControllerHelpers.addUserToSystem({
+      dataToCreateOrUpdate: data,
+      role: usersConstants.SYSTEM_ROLES.admin.value,
+    })({
+      req,
+    });
 
-    try {
-      session = await mongoose.startSession();
-      session.startTransaction();
+    UsersControllerHelpers.sendVerificationEmail({user})({req});
 
-      const {user: createdUser, error: userCreationError} =
-        await UsersServices.createUser({
-          data,
-          session,
-          optionsInclude: ['organizations'],
-        })({req});
-      if (isDocumentDuplicationError({error: userCreationError})) {
-        throw UsersErrorsFactories.userAlreadyRegisteredErr();
-      }
-
-      if (userCreationError) throw userCreationError;
-
-      const {error: organizationError, organization} =
-        await UsersServices.createUserOrganization({
-          organizationData: {
-            organizationName: `${data.firstName}'s Organization`,
-            creatorId: createdUser._id,
-          },
-          session,
-        })({req});
-
-      if (organizationError) throw organizationError;
-
-      const organizationId = organization._id;
-
-      const {doc: permissions, error: createPermissionError} =
-        await GeneralServices.create({
-          model: PermissionsModel,
-          data: {
-            userId: createdUser._id,
-            organizationId,
-            levels: {
-              users: {
-                view: [accessConstants.ACCESS_LEVELS.all],
-                update: [accessConstants.ACCESS_LEVELS.all],
-              },
-              entities: {
-                view: [accessConstants.ACCESS_LEVELS.all],
-                update: [accessConstants.ACCESS_LEVELS.all],
-                remove: [accessConstants.ACCESS_LEVELS.all],
-              },
-            },
-          },
-          session,
-        })({req});
-
-      if (createPermissionError) throw createPermissionError;
-
-      createdUser.organizations.push({
-        organizationId,
-        permissions: permissions._id,
-        role: usersConstants.SYSTEM_ROLES.admin.value,
-        isActive: true,
-      });
-
-      const generatedToken = createdUser.generateToken({
-        type: TOKEN_TYPES.verification.value,
-      });
-
-      await createdUser.save({session});
-
-      await actions.users.verifyUser({
-        user: createdUser,
-        locale: getLocaleFromCookie({req}),
-        token: generatedToken,
-      });
-
-      await session.commitTransaction();
-
-      return UsersResponsesFactories.userRegisteredSuccessfully();
-    } catch (error) {
-      if (session) await session.abortTransaction();
-      throw error;
-    } finally {
-      if (session) session.endSession();
-    }
+    return UsersResponsesFactories.userRegisteredSuccessfully();
   }
 
   static async inviteUser(req, res, next) {
     const {email, role} = req.body;
+
     const token = req.extra.jwtToken;
 
     const organizationId = token.user.currentActiveOrganization.organizationId;
 
-    let session = null;
-    let invitedUser = null;
+    // Check if the user with the given email already exists
+    const {user: existingUser} = await UsersServices.getUserByEmail({
+      email,
+      optionsInclude: ['organizations'],
+    })({req});
 
-    try {
-      // Check if the user with the given email already exists
-      const {user: existingUser} = await UsersServices.getUserByEmail({
-        email,
-        optionsInclude: ['organizations'],
-      })({req});
+    const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
+      (org) => org.organizationId.toString() === organizationId
+    );
 
-      const isUserPartOfCurrentOrganization = existingUser?.organizations.some(
-        (org) => org.organizationId.toString() === organizationId
-      );
+    // If the user exists and is already part of the organization, return an error
+    if (isUserPartOfCurrentOrganization)
+      throw UsersErrorsFactories.userAlreadyRegisteredErr();
 
-      // If the user exists and is already part of the organization, return an error
-      if (isUserPartOfCurrentOrganization)
-        throw UsersErrorsFactories.userAlreadyRegisteredErr();
+    const user = await UsersControllerHelpers.addUserToSystem({
+      dataToCreateOrUpdate: {email},
+      existingUserMongoDoc: existingUser,
+      organizationIdToAddTo: organizationId,
+      role,
+    })({
+      req,
+    });
 
-      session = await mongoose.startSession();
-      session.startTransaction();
+    UsersControllerHelpers.sendInvitationEmail({user})({req});
 
-      if (existingUser) {
-        // Reuse the existing user if found
-        invitedUser = existingUser;
-      } else {
-        // Create a new user if not found
-        const {doc, error} = await GeneralServices.create({
-          data: {email},
-          model: UsersModel,
-          session,
-          options: {
-            fieldsInclusion: {include: ['organizations']},
-            bypassExtraQueries: true,
-          },
-        })({req});
-
-        if (error) throw error;
-        invitedUser = doc;
-      }
-
-      const {doc: permissions, error: createPermissionError} =
-        await GeneralServices.create({
-          model: PermissionsModel,
-          data: {
-            userId: invitedUser._id,
-            organizationId,
-            levels: {
-              users: {
-                view: [invitedUser._id],
-                update: [invitedUser._id],
-              },
-            },
-          },
-          session, // Pass session to ensure atomicity
-          options: {
-            bypassExtraQueries: true,
-          },
-        })({req});
-
-      if (createPermissionError) throw createPermissionError;
-
-      invitedUser.organizations.push({
-        organizationId,
-        permissions: permissions._id,
-        role,
-        isActive: !existingUser,
-      });
-
-      const generatedToken = invitedUser.generateToken({
-        type: TOKEN_TYPES.invitation.value,
-      });
-
-      await invitedUser.save({session}); // Save user within the session
-
-      await actions.users.inviteUser({
-        user: invitedUser,
-        locale: getLocaleFromCookie({req}),
-        token: generatedToken,
-      });
-
-      await session.commitTransaction(); // Commit the transaction
-
-      return UsersResponsesFactories.userInvitedSuccessfully();
-    } catch (error) {
-      if (session) await session.abortTransaction(); // Rollback the transaction on error
-
-      throw error;
-    } finally {
-      if (session) session.endSession(); // Ensure the session is always ended
-    }
+    return UsersResponsesFactories.userInvitedSuccessfully();
   }
 
   static async verifyInvitedUser(req, res, next) {
