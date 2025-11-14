@@ -9,7 +9,7 @@ const {
 const Queue = require('../queue');
 
 const {EMAIL_RATE_LIMIT_DELAY} = require('../../constants/generalConstant');
-const {logger} = require('../../middleware');
+const logger = require('../../middleware/loggerMiddleware');
 
 const resendApiKey = config.get('resendAPIKey');
 
