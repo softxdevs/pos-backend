@@ -107,7 +107,7 @@ module.exports = class UsersController {
       req,
     });
 
-    UsersControllerHelpers.sendVerificationEmail({user})({req});
+    UsersControllerHelpers.sendInvitationEmail({user})({req});
 
     return UsersResponsesFactories.userInvitedSuccessfully();
   }
