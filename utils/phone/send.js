@@ -1,7 +1,7 @@
 const config = require('config');
 const twilio = require('twilio');
 
-const {logger} = require('../../middleware');
+const logger = require('../../middleware/loggerMiddleware');
 
 const accountSid = config.get('twilioAccountSid');
 const authToken = config.get('twilioAuthToken');
