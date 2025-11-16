@@ -50,6 +50,10 @@ app.get('/awake', (req, res) => {
   res.json();
 });
 
+app.get("/debug-sentry", function mainHandler(req, res) {
+  throw new Error("My first Sentry error!");
+});
+
 // All other GET requests not handled before will return simple HTML
 app.use((req, res, next) => {
   if (req?.extra?.appResponse) return next();
